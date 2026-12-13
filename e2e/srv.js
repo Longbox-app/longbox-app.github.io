@@ -10,20 +10,20 @@ function tick() { DB.t = Math.max(DB.t + 1, Date.now()); return new Date(DB.t).t
 async function serve(ctx, opts = {}) {
   await ctx.route('https://www.googleapis.com/**', r => {
     const isbn = (new URL(r.request().url()).searchParams.get('q') || '').replace('isbn:', ''), b = BOOKS[isbn];
-    if (BOOKS.__down) return r.abort();
+    if (BOOKS.__down || BOOKS.__cors) return r.abort();
     if (BOOKS.__gb429 || (b && b.only && b.only !== 'gb')) return r.fulfill({ status: 429, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"error":{"code":429}}' });
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b && b.title ? { totalItems: 1, items: [{ volumeInfo: { title: b.title, subtitle: b.subtitle, authors: b.authors, publisher: b.publisher, pageCount: b.pageCount, language: 'de', imageLinks: b.thumbnail ? { thumbnail: b.thumbnail } : undefined } }] } : { totalItems: 0 }) });
   });
   // Deutsche Nationalbibliothek (SRU, oai_dc) und lobid: BOOKS[isbn].dnb = {title, creator: [...], publisher, date}
   await ctx.route('https://services.dnb.de/**', r => {
-    if (BOOKS.__down) return r.abort();
+    if (BOOKS.__down || BOOKS.__cors) return r.abort();
     const isbn = (decodeURIComponent(new URL(r.request().url()).searchParams.get('query') || '').match(/\d{13}/) || [''])[0], b = BOOKS[isbn] && BOOKS[isbn].dnb;
     const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const rec = b ? `<record><recordSchema>oai_dc</recordSchema><recordData><dc xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${x(b.title)}</dc:title>${(b.creator || []).map(c => `<dc:creator>${x(c)}</dc:creator>`).join('')}<dc:publisher>${x(b.publisher || '')}</dc:publisher><dc:date>${b.date || ''}</dc:date><dc:language>ger</dc:language><dc:identifier>${isbn}</dc:identifier></dc></recordData></record>` : '';
     r.fulfill({ status: 200, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' }, body: `<?xml version="1.0" encoding="UTF-8"?><searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><version>1.1</version><numberOfRecords>${b ? 1 : 0}</numberOfRecords><records>${rec}</records></searchRetrieveResponse>` });
   });
   await ctx.route('https://lobid.org/**', r => {
-    if (BOOKS.__down || BOOKS.__nolobid) return r.abort();
+    if (BOOKS.__down || BOOKS.__nolobid || BOOKS.__cors) return r.abort();
     const isbn = (decodeURIComponent(new URL(r.request().url()).searchParams.get('q') || '').match(/\d{13}/) || [''])[0], b = BOOKS[isbn] && BOOKS[isbn].lobid;
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ totalItems: b ? 1 : 0, member: b ? [b] : [] }) });
   });
@@ -65,7 +65,7 @@ async function serve(ctx, opts = {}) {
     const n = (u.searchParams.get('name') || '').toLowerCase();
     J(r, P.filter(c => c.lang === lang && c.name.toLowerCase().includes(n)).map(c => ({ id: c.id, localId: c.localId, name: c.name, image: c.image })));
   });
-  await ctx.route('https://openlibrary.org/**', r => { if (BOOKS.__down) return r.abort(); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });
+  await ctx.route('https://openlibrary.org/**', r => { if (BOOKS.__down || BOOKS.__cors) return r.abort(); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });
   await ctx.route('https://books.google.com/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#333"/></svg>' }));
   await ctx.route('http://mock.test/**', async r => {
     const p = new URL(r.request().url()).pathname.slice(1), b = JSON.parse(r.request().postData() || '{}');
@@ -87,6 +87,15 @@ async function serve(ctx, opts = {}) {
     const f = path.join(ROOT, p);
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: TYPES[p.split('.').pop()] || 'application/octet-stream' });
+  });
+  // nach mock.test registriert, damit diese Route Vorrang hat
+  // Eigene Server-Abfrage (Edge Function isbn): kommt an DNB und lobid heran, auch wenn der Browser gesperrt ist
+  await ctx.route('**/functions/v1/isbn**', r => {
+    BOOKS.__srv = (BOOKS.__srv || 0) + 1;
+    if (BOOKS.__down || BOOKS.__nosrv) return r.abort();
+    const isbn = new URL(r.request().url()).searchParams.get('isbn'), b = BOOKS[isbn] || {}, x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const d = b.dnb, dnb = d ? `<?xml version="1.0"?><searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><records><record><recordData><dc xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${x(d.title)}</dc:title>${(d.creator || []).map(c => `<dc:creator>${x(c)}</dc:creator>`).join('')}<dc:publisher>${x(d.publisher || '')}</dc:publisher><dc:date>${d.date || ''}</dc:date><dc:language>ger</dc:language></dc></recordData></record></records></searchRetrieveResponse>` : '<searchRetrieveResponse/>';
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ dnb, lobid: { member: b.lobid ? [b.lobid] : [] }, gb: { totalItems: 0 }, ol: {} }) });
   });
 }
 module.exports = { serve, DB, BOOKS, CARDS, URL: 'http://longbox.test/' };

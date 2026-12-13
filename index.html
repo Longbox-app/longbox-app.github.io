@@ -486,7 +486,7 @@ VIEWS.cm = v => {
   <div class="sec" style="border-top:1px solid var(--line);padding-top:12px">
    ${c.var ? `<div class="kv"><span>Variante</span><span>${esc(c.var)}</span></div>` : ''}
    ${c.cond ? `<div class="kv"><span>Zustand</span><span>${esc(c.cond)}</span></div>` : ''}
-   ${c.price || c.bought ? `<div class="kv"><span>Gekauft</span><span>${[eur(c.price), fmtM(c.bought)].filter(Boolean).join(' · ')}</span></div>` : ''}
+   ${c.price ? `<div class="kv"><span>Preis</span><span>${eur(c.price)}</span></div>` : ''}
    ${c.isbn ? `<div class="kv"><span>${c.isbn.length === 13 && /^97[89]/.test(c.isbn) ? 'ISBN' : 'Barcode'}</span><span>${esc(c.isbn)}</span></div>` : ''}
    ${c.readAt && c.st === 'd' ? `<div class="kv"><span>Gelesen</span><span>${fmtD(c.readAt)}</span></div>` : ''}
    ${c.note ? `<p class="sm" style="white-space:pre-wrap">${esc(c.note)}</p>` : ''}
@@ -750,7 +750,7 @@ VIEWS.form = () => {
   <label class="f">Autoren und Zeichner<input class="in" data-f="au" value="${esc(f.au || '')}"></label>
   <div class="grid2"><label class="f">Format<select class="in" data-f="fmt">${Object.entries(FMT).map(([k, n]) => `<option value="${k}" ${f.fmt === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Sprache<select class="in" data-f="lang"><option value="de" ${f.lang !== 'en' ? 'selected' : ''}>Deutsch</option><option value="en" ${f.lang === 'en' ? 'selected' : ''}>Englisch</option></select></label></div>
   <div class="grid2"><label class="f">Variante<input class="in" data-f="var" value="${esc(f.var || '')}" placeholder="z. B. Variant B"></label><label class="f">Zustand<select class="in" data-f="cond"><option value="">-</option>${COND.map(x => `<option ${f.cond === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
-  <div class="grid2"><label class="f">Kaufpreis (€)<input class="in" data-f="price" inputmode="decimal" value="${esc(f.price != null && f.price !== '' ? String(f.price).replace('.', ',') : '')}"></label><label class="f">Gekauft im<input class="in" type="month" data-f="bought" value="${esc(f.bought || '')}"></label></div>
+  <label class="f">Preis (€, freiwillig)<input class="in" data-f="price" inputmode="decimal" value="${esc(f.price != null && f.price !== '' ? String(f.price).replace('.', ',') : '')}"></label>
   <label class="f">Herausgeber in Deutschland<input class="in" data-f="verlag" value="${esc(f.verlag || '')}" placeholder="z. B. Panini"></label>
   <label class="f">Lesestatus<select class="in" data-f="st">${Object.entries(STL).map(([k, n]) => `<option value="${k}" ${f.st === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
   <label class="f">Notiz<textarea class="in" data-f="note" rows="3">${esc(f.note || '')}</textarea></label>
@@ -836,47 +836,63 @@ function isbn13(s) {
 const isIsbn = s => /^97[89]\d{10}$/.test(s);
 async function getJ(url, ms = 8000) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
-  try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) return null; return await r.json(); } finally { clearTimeout(t); }
+  try { const r = await fetch(url, { signal: ac.signal }); if (r.status === 404) return null; if (!r.ok) throw new Error('http ' + r.status); return await r.json(); } finally { clearTimeout(t); }
 }
 // Buchdaten zu einer ISBN: mehrere Quellen gleichzeitig. Google Books ohne Schlüssel ist oft gesperrt (Tageslimit für alle),
 // deshalb zusätzlich Deutsche Nationalbibliothek (alle deutschen Bücher), lobid (hbz-Verbund) und Open Library.
 const ISRC = {
-  async gb(isbn) {
-    const j = await getJ('https://www.googleapis.com/books/v1/volumes?q=isbn:' + isbn, 7000);
+  async gb(isbn, raw) {
+    const j = raw !== undefined ? raw : await getJ('https://www.googleapis.com/books/v1/volumes?q=isbn:' + isbn, 7000);
     const v = j && j.items && j.items[0] && j.items[0].volumeInfo; if (!v || !v.title) return null;
     const im = v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail);
     return { t: [v.title, v.subtitle].filter(Boolean).join(': '), au: (v.authors || []).join(', '), verlag: v.publisher || '', date: v.publishedDate || '', pages: v.pageCount || 0, img: im ? im.replace(/^http:/, 'https:').replace('&edge=curl', '') : '', lang: v.language || '' };
   },
-  async dnb(isbn) {
+  async dnb(isbn, raw) {
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 7000);
     try {
-      const r = await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=1&query=num%3D' + isbn, { signal: ac.signal });
-      if (!r.ok) return null;
-      const x = new DOMParser().parseFromString(await r.text(), 'application/xml'), DC = 'http://purl.org/dc/elements/1.1/';
+      let txt = raw;
+      if (raw === undefined) { const r = await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=1&query=num%3D' + isbn, { signal: ac.signal }); if (!r.ok) throw new Error('http ' + r.status); txt = await r.text(); }
+      if (!txt) return null;
+      const x = new DOMParser().parseFromString(txt, 'application/xml'), DC = 'http://purl.org/dc/elements/1.1/';
       const g = n => [...x.getElementsByTagNameNS(DC, n)].map(e => e.textContent.trim()).filter(Boolean);
       const t = g('title')[0]; if (!t) return null;
       const pubs = g('publisher'), d = (g('date')[0] || '').match(/\d{4}/);
       return { t: dnbTitle(t), au: g('creator').map(a => a.replace(/\s*\[.*?\]/g, '').replace(/^([^,]+),\s*(.+)$/, '$2 $1')).slice(0, 4).join(', '), verlag: (pubs[0] || '').replace(/^.*:\s*/, ''), date: d ? d[0] : '', pages: 0, img: '', lang: (g('language')[0] || '').slice(0, 2) === 'ge' ? 'de' : (g('language')[0] || '') === 'eng' ? 'en' : '' };
     } finally { clearTimeout(tm); }
   },
-  async lobid(isbn) {
-    const j = await getJ('https://lobid.org/resources/search?format=json&size=1&q=isbn%3A' + isbn, 7000);
+  async lobid(isbn, raw) {
+    const j = raw !== undefined ? raw : await getJ('https://lobid.org/resources/search?format=json&size=1&q=isbn%3A' + isbn, 7000);
     const v = j && j.member && j.member[0]; if (!v || !v.title) return null;
     const pub = (v.publication || [])[0] || {};
     const au = (v.contribution || []).map(c => c.agent && c.agent.label).filter(Boolean).map(a => a.replace(/^([^,]+),\s*(.+)$/, '$2 $1'));
     const part = (v.isPartOf || [])[0], num = part && part.numbering;
     return { t: [v.title, ...(v.otherTitleInformation || [])].join(': ') + (num ? ' ' + num : ''), au: au.slice(0, 4).join(', '), verlag: (pub.publishedBy || [])[0] || '', date: pub.startDate || '', pages: 0, img: '', lang: '' };
   },
-  async ol(isbn) {
-    const j = await getJ('https://openlibrary.org/api/books?bibkeys=ISBN:' + isbn + '&format=json&jscmd=data', 7000);
+  async ol(isbn, raw) {
+    const j = raw !== undefined ? raw : await getJ('https://openlibrary.org/api/books?bibkeys=ISBN:' + isbn + '&format=json&jscmd=data', 7000);
     const v = j && j['ISBN:' + isbn]; if (!v || !v.title) return null;
     return { t: [v.title, v.subtitle].filter(Boolean).join(': '), au: (v.authors || []).map(a => a.name).join(', '), verlag: (v.publishers || [])[0] ? v.publishers[0].name : '', date: v.publish_date || '', pages: v.number_of_pages || 0, img: v.cover ? (v.cover.large || v.cover.medium || '') : '', lang: '' };
   }
 };
 // DNB-Titel: "Absolute Superman. 1, Der letzte Staub von Krypton / Jason Aaron ; ..." → ohne Verantwortlichenangabe
 function dnbTitle(t) { return t.replace(/\s+\/\s+.*$/, '').replace(/\s*\.\s*(\d+)\s*[,:]\s*/, ' $1: ').replace(/\s*;\s*(\d+)\s*$/, ' $1').replace(/\s+/g, ' ').trim(); }
+const SRCN = { dnb: 'Nationalbibliothek', lobid: 'lobid', gb: 'Google Books', ol: 'Open Library', srv: 'Longbox-Server' };
+// Server-Abfrage (Supabase Edge Function "isbn"): fragt die Datenbanken ohne Browser-Sperren (CORS) ab
+async function isbnSrv(isbn) {
+  const C = window.LONGBOX_CONFIG || {}; if (!C.supabaseUrl || !C.supabaseKey) return null;
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000);
+  try { const r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/isbn?isbn=' + isbn, { headers: { apikey: C.supabaseKey }, signal: ac.signal }); if (!r.ok) throw new Error('http ' + r.status); return await r.json(); } finally { clearTimeout(t); }
+}
 async function lookIsbn(isbn) {
-  const R = await Promise.all(['dnb', 'lobid', 'gb', 'ol'].map(k => ISRC[k](isbn).catch(() => null)));
+  const K4 = ['dnb', 'lobid', 'gb', 'ol'], st = {};
+  const run = (k, raw) => ISRC[k](isbn, raw).then(v => { if (v || st[k] !== 'ok') st[k] = v ? 'ok' : (st[k] || 'none'); return v; }, () => { st[k] = st[k] || 'err'; return null; });
+  let R = await Promise.all(K4.map(k => run(k)));
+  if (!R.some(Boolean) || !R[0]) {
+    // Direkt nichts oder ohne Nationalbibliothek: über den eigenen Server noch einmal
+    let j = null; try { j = await isbnSrv(isbn); st.srv = j ? 'ok' : 'none'; } catch (e) { st.srv = 'err'; }
+    if (j) { const R2 = await Promise.all(K4.map(k => j[k] != null ? ISRC[k](isbn, j[k]).catch(() => null) : Promise.resolve(null))); R = R.map((v, i) => v || R2[i]); K4.forEach((k, i) => { if (R2[i]) st[k] = 'ok'; }); }
+  }
+  LASTLOOK = st;
   const [dnb, lob, gb, ol] = R, L = R.filter(Boolean);
   if (!L.length) return null;
   const best = dnb || lob || gb || ol;
@@ -887,17 +903,24 @@ async function lookIsbn(isbn) {
   if (!volOf(out.t)) { const w = L.find(o => volOf(o.t)); if (w && norm(w.t).startsWith(norm(out.t).slice(0, 8))) out.t = w.t; }
   // deutsches Buch ohne Bild: Cover vom Verzeichnis lieferbarer Bücher (über die DNB)
   if (!out.img && /^9783/.test(isbn)) out.img = 'https://portal.dnb.de/opac/mvb/cover?isbn=' + isbn;
-  out.src = ['dnb', 'lobid', 'gb', 'ol'].filter((k, i) => R[i]);
+  out.src = K4.filter((k, i) => R[i]);
   return out;
 }
+let LASTLOOK = {};
+// Welche Datenbank hat geantwortet? Für den Hinweis, wenn nichts gefunden wurde
+const lookInfo = () => Object.entries(LASTLOOK).map(([k, v]) => SRCN[k] + ': ' + (v === 'ok' ? 'gefunden' : v === 'none' ? 'kennt sie nicht' : 'nicht erreichbar')).join(' · ');
+// US-Hefte: Verlag aus dem UPC-Barcode (die ersten Ziffern gehören dem Verlag)
+const UPCP = [['75960', 'marvel', 'Marvel'], ['76194', 'dc', 'DC'], ['70985', 'image', 'Image'], ['76156', 'dh', 'Dark Horse'], ['84416', 'boom', 'BOOM!']];
+function upcPub(code) { const c = code.replace(/^0/, ''); return UPCP.find(([p]) => c.startsWith(p) || code.startsWith(p)); }
 async function onCode(code) {
   code = isbn13(code);
   const have = Object.values(S.c).find(c => c.isbn === code);
   if (have) { toast('Den hast du schon: ' + cTitle(have)); U.st = [{ k: 'cm', id: have.id }]; render(); return; }
   U.f = newF({ isbn: code });
   if (!isIsbn(code)) {
-    U.fmsg = 'Das ist kein ISBN-Barcode (eher ein US-Heft oder eine Zeitschrift). Den kennen die Buchdatenbanken nicht. Wähl unten die Reihe und tippe auf Speichern, die Nummer ist schon gespeichert.'; U.ferr = 0;
-    U.f.fmt = 'heft'; U.st[U.st.length - 1] = { k: 'form' }; render(); return;
+    const up = upcPub(code);
+    U.fmsg = (up ? 'Das ist ein US-Heft von ' + up[2] + ' (Barcode ' + code + '). ' : 'Das ist kein ISBN-Barcode (Barcode ' + code + '), eher ein US-Heft oder eine Zeitschrift. ') + 'US-Hefte stehen in keiner offenen Datenbank. Tipp den Namen der Reihe ein, Vorschläge erscheinen beim Tippen, dazu die Heftnummer, dann Speichern.'; U.ferr = 0;
+    U.f.fmt = 'heft'; U.f.lang = 'en'; if (up && K.PUB[up[1]]) U.f.pub = up[1]; U.st[U.st.length - 1] = { k: 'form' }; render(); return;
   }
   U.scbusy = 1; scSt('Comic wird gesucht …');
   let d = null;
@@ -914,7 +937,7 @@ async function onCode(code) {
     render(); scrollTo(0, 0);
     return;
   }
-  U.fmsg = !navigator.onLine ? 'Keine Verbindung. Wähl die Reihe und tippe auf Speichern, die ISBN ist schon gespeichert.' : 'Diese ISBN habe ich in keiner Buchdatenbank gefunden. Tipp die Reihe ein (Vorschläge erscheinen beim Tippen) und tippe auf Speichern. Die ISBN ist schon gespeichert.'; U.ferr = 0;
+  U.fmsg = !navigator.onLine ? 'Keine Verbindung. Wähl die Reihe und tippe auf Speichern, die ISBN ist schon gespeichert.' : 'Gelesen: ISBN ' + code + '. Diesen Comic habe ich in keiner Buchdatenbank gefunden (' + lookInfo() + '). Tipp die Reihe ein, Vorschläge erscheinen beim Tippen, dann Speichern.'; U.ferr = 0;
   U.st[U.st.length - 1] = { k: 'form' }; render(); scrollTo(0, 0);
   const n = $('#fsn'); if (n) n.focus();
 }
@@ -927,7 +950,7 @@ function guessPub(t) {
   if (/\b(manga|carlsen manga|tokyopop|egmont manga)\b/.test(n)) return 'manga';
   return 'andere';
 }
-function newF(o) { return Object.assign({ id: uid(), t: '', s: '', sn: '', n: '', pub: '', au: '', fmt: 'pb', lang: 'de', var: '', cond: '', price: '', bought: today().slice(0, 7), verlag: '', st: 'u', stars: 0, note: '', isbn: '', img: '' }, o || {}); }
+function newF(o) { return Object.assign({ id: uid(), t: '', s: '', sn: '', n: '', pub: '', au: '', fmt: 'pb', lang: 'de', var: '', cond: '', price: '', verlag: '', st: 'u', stars: 0, note: '', isbn: '', img: '' }, o || {}); }
 
 /* Cover-Foto verkleinern (Hochformat, 360 px hoch, JPEG) */
 async function shrink(file) {

@@ -10,6 +10,7 @@ BOOKS.__gb429 = 1;
 // Titelformen wie im DNB-Katalog (oai_dc)
 BOOKS['9783741645310'] = { dnb: { title: 'Absolute Superman. 1, Der letzte Staub von Krypton / Autor: Jason Aaron ; Zeichner: Rafa Sandoval ; Übersetzung: Christian Heiß', creator: ['Aaron, Jason [Verfasser]', 'Sandoval, Rafa [Illustrator]'], publisher: 'Stuttgart : Panini Verlags GmbH', date: '2025' } };
 BOOKS['9783741650000'] = { lobid: { title: 'Captain America', otherTitleInformation: ['Unsere geheimen Kriege'], contribution: [{ agent: { label: 'Zdarsky, Chip' } }, { agent: { label: 'Schiti, Valerio' } }], publication: [{ publishedBy: ['Panini'], startDate: '2026' }], isPartOf: [{ numbering: '1' }] } };
+BOOKS['9783741699990'] = { dnb: { title: 'Absolute Batman. 1, Der Zoo / Scott Snyder', creator: ['Snyder, Scott'], publisher: 'Panini', date: '2025' } };
 BOOKS['9783741636554'] = { dnb: { title: 'Captain America. 1, Der Anschlag / J. Michael Straczynski', creator: ['Straczynski, J. Michael'], publisher: 'Panini', date: '2024' } };
 (async () => {
   const br = await chromium.launch();
@@ -98,6 +99,24 @@ BOOKS['9783741636554'] = { dnb: { title: 'Captain America. 1, Der Anschlag / J. 
   // 7) ganz ohne Netz
   BOOKS.__down = 1; await tap('[data-a="scan"]'); await p.fill('#scn', '9783741602222'); await tap('[data-a="scnum"]'); await p.waitForTimeout(400); BOOKS.__down = 0;
   t((await txt()).includes('Buchdatenbank') || (await txt()).includes('Keine Verbindung'), 'ohne Netz: Formular mit Hinweis');
+
+  // 8) Browser darf DNB/lobid nicht abfragen (CORS): der eigene Server springt ein
+  BOOKS.__cors = 1; BOOKS.__srv = 0; await p.evaluate(() => { window.LONGBOX_CONFIG = { supabaseUrl: 'https://x.supabase.co', supabaseKey: 'sb_publishable_x' }; });
+  await tap('[data-a="scan"]'); await p.fill('#scn', '9783741699990'); await tap('[data-a="scnum"]'); await p.waitForTimeout(1500); BOOKS.__cors = 0;
+  t(BOOKS.__srv >= 1 && await p.evaluate(() => Object.values(S.c).some(c => c.isbn === '9783741699990' && c.s === 'abs-batman' && c.n === 1)), 'gesperrter Browser: über den Server gefunden und eingetragen');
+  // 9) nichts gefunden: Hinweis nennt Nummer und Datenbanken
+  await tap('[data-a="scan"]'); await p.fill('#scn', '9783741603333'); await tap('[data-a="scnum"]'); await p.waitForTimeout(600);
+  let tx = await txt();
+  t(tx.includes('Gelesen: ISBN 9783741603333') && tx.includes('Nationalbibliothek: kennt sie nicht'), 'nicht gefunden: Nummer und Datenbanken genannt');
+  t(!/Gekauft/.test(tx), 'kein Gekauft im Formular');
+  // 10) US-Heft (UPC von Marvel)
+  await tap('[data-a="back"]'); await tap('[data-a="scan"]'); await p.fill('#scn', '759606201233'); await tap('[data-a="scnum"]'); await p.waitForTimeout(400);
+  tx = await txt();
+  t(tx.includes('US-Heft von Marvel') && await p.evaluate(() => U.f && U.f.pub === 'marvel' && U.f.lang === 'en'), 'US-Barcode: Marvel erkannt, Englisch');
+  // 11) Comic-Seite ohne Gekauft
+  const any = await p.evaluate(() => Object.keys(S.c)[0]);
+  await p.evaluate(id => { U.st = [{ k: 'cm', id }]; render(); }, any);
+  t(!/Gekauft/.test(await txt()), 'Comic-Seite ohne Gekauft');
 
   t(!errs.length, 'keine JS-Fehler: ' + errs.join(' | '));
   console.log(ok + ' ok, ' + bad + ' Fehler');

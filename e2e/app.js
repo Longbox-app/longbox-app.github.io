@@ -154,7 +154,7 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   await p.fill('#fsn', 'Mein Indie-Comic'); await p.fill('[data-f="n"]', '2'); await tap('[data-a="fsave"]');
   t((await txt()).includes('MEIN INDIE-COMIC'), 'eigene Reihe gespeichert');
   await scanIsbn('76194134182900111');
-  t((await txt()).includes('kein ISBN-Barcode'), 'US-Barcode');
+  t((await txt()).includes('US-Heft von DC'), 'US-Barcode');
   await tap('[data-a="back"]');
   BOOKS.__down = 1; await scanIsbn('9783741699999'); BOOKS.__down = 0;
   t((await txt()).includes('Keine Verbindung') || (await txt()).includes('in keiner Buchdatenbank'), 'ohne Netz: Hinweis');
