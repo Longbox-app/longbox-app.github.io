@@ -744,7 +744,7 @@ VIEWS.form = () => {
   <div class="col">
   <label class="f">Reihe<input class="in" data-f="sn" id="fsn" value="${esc(s ? s.n : f.sn || '')}" placeholder="z. B. Absolute Batman" autocomplete="off"></label>
   <div class="xs" id="fsm" style="margin-top:-6px">${s ? `Erkannt: <b>${esc(s.n)}</b> (${esc(pubName(s.pub))}) <button class="lk" data-a="fsx" style="min-height:0;padding:0 0 0 6px">nicht richtig?</button>` : ''}</div>
-  <div id="fss">${s ? '' : fSugg(f.sn || f.t)}</div>
+  <div id="fss">${s ? (U.cvAlt && U.cvAlt.length ? `<div class="xs mut" style="margin:-4px 0 6px">Oder vielleicht:</div><div class="chips" style="flex-wrap:wrap">${U.cvAlt.filter(id => SERM[id] && id !== f.s).map(id => `<button class="chip" data-a="fpick" data-v="${id}">${esc(SERM[id].n)}</button>`).join('')}</div>` : '') : fSugg(f.sn || f.t)}</div>
   <div class="grid2"><label class="f">Band<input class="in" data-f="n" inputmode="numeric" value="${esc(f.n || '')}"></label><label class="f">Verlag<select class="in" data-f="pub">${Object.entries(K.PUB).map(([k, v]) => `<option value="${k}" ${(f.pub || (s && s.pub) || 'andere') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label></div>
   <label class="f">Titel der Ausgabe (optional)<input class="in" data-f="t" value="${esc(f.t || '')}" placeholder="z. B. Die Stadt der Fledermäuse"></label>
   <label class="f">Autoren und Zeichner<input class="in" data-f="au" value="${esc(f.au || '')}"></label>
@@ -765,12 +765,74 @@ function fSugg(t) {
   return L.length ? `<div class="xs mut" style="margin:-4px 0 6px">Meinst du:</div><div class="chips" style="flex-wrap:wrap">${L.map(s => `<button class="chip" data-a="fpick" data-v="${s.id}">${esc(s.n)}</button>`).join('')}</div>` : '';
 }
 
+
+/* ---------- Cover lesen (Texterkennung auf dem Gerät, ohne Datenbank) ---------- */
+const CSTOP = new Set(['the', 'der', 'die', 'das', 'und', 'and', 'von', 'of', 'ein', 'eine', 'des', 'den', 'dem', 'band', 'vol']);
+function lev1(a, b) { // höchstens ein Fehler (Texterkennung verwechselt oft einen Buchstaben)
+  if (a === b) return true; if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return d + (a.length - i) + (b.length - j) <= 1;
+}
+function coverGuess(text) {
+  const W = norm(text).split(' ').filter(w => w.length >= 3), WS = new Set(W);
+  const has = w => WS.has(w) || (w.length >= 5 && W.some(x => x.length >= 4 && lev1(x, w)));
+  const out = [];
+  for (const s of K.SER) {
+    let best = 0;
+    for (const nm of [s.n, ...s.al]) {
+      const ws = [...new Set(norm(nm.replace(/\(.*?\)/g, '')).split(' ').filter(w => w.length >= 3 && !CSTOP.has(w)))];
+      if (!ws.length) continue;
+      const hit = ws.filter(has);
+      if (hit.length === ws.length || (ws.length >= 3 && hit.length >= ws.length - 1)) best = Math.max(best, hit.join('').length * (hit.length === ws.length ? 1 : 0.5));
+    }
+    const au = s.au.map(a => norm(a).split(' ').pop()).filter(l => l.length >= 4 && has(l)).length;
+    const paren = (s.n.match(/\((.*?)\)/) || ['', ''])[1];
+    const pw = norm(paren).split(' ').filter(w => w.length >= 4 && has(w)).length;
+    const sc = best + (best ? (au + pw) * 6 : 0) + (!best && au ? au * 2 : 0);
+    if (sc >= 6) out.push({ s, sc, au: au + pw });
+  }
+  out.sort((a, b) => b.sc - a.sc || (a.s.f.includes('e') ? -1 : 1));
+  const m = String(text).match(/(?:#|\bno\.?|\bnr\.?|\bband|\bbd\.?|\bvol\.?)\s*(\d{1,3})\b/i);
+  // Steht ein Autor auf dem Cover, der nicht zur besten Reihe gehört (z. B. eine Ausgabe, die nicht im Katalog ist): nur vorschlagen
+  const AU = new Set(K.SER.flatMap(x => x.au.map(a => norm(a).split(' ').pop()).filter(l => l.length >= 5)));
+  const other = [...AU].some(l => has(l)) && out[0] && !out[0].au;
+  return { list: out.slice(0, 4).map(x => x.s), n: m ? +m[1] : 0, sure: !!out[0] && !other };
+}
+async function coverRead(canvas) {
+  const w = await kOcrW();
+  const a = (await w.recognize(canvas)).data.text || '';
+  const b = (await w.recognize(kCrop(canvas, 0, 0.4))).data.text || '';
+  const c = (await w.recognize(kCrop(canvas, 0.75, 1))).data.text || '';
+  const d = (await w.recognize(kCrop(canvas, 0.86, 1, 0, 1, 3))).data.text || '';
+  return [a, b, c, d].join('\n');
+}
+// Foto vom Cover: Reihe und Band erkennen, Foto als Cover übernehmen
+async function coverPhoto(file) {
+  if (!U.f) U.f = newF({ fmt: 'pb' });
+  readF();
+  try { U.f.img = await shrink(file); } catch (e) { toast('Das Foto ließ sich nicht laden.'); return; }
+  U.fmsg = 'Ich lese das Cover … (beim ersten Mal lädt die Texterkennung, das dauert etwas)'; U.ferr = 0;
+  if (!U.st.length) U.st.push({ k: 'form' }); else if (cur().k !== 'form') U.st[U.st.length - 1] = { k: 'form' };
+  U.keep = 1; render();
+  let g = { list: [], n: 0 };
+  try { g = coverGuess(await coverRead(await kFileCanvas(file))); } catch (e) { console.warn(e); }
+  const f = U.f; if (!f) return;
+  if (g.n && !f.n) f.n = g.n;
+  if (g.list.length && !g.sure) { U.cvAlt = null; U.fmsg = 'Auf dem Cover habe ich keine Reihe sicher erkannt. Tipp unten auf einen Vorschlag oder den Namen der Reihe ein.'; if (!f.sn) f.sn = g.list[0].n.replace(/\s*\(.*\)/, ''); U.keep = 1; render(); return; }
+  if (g.list.length && !f.s) { const s = g.list[0]; Object.assign(f, { s: s.id, sn: '', pub: s.pub }); }
+  U.cvAlt = g.list.slice(1).map(s => s.id);
+  U.fmsg = g.list.length ? 'Vom Cover erkannt: ' + SERM[f.s].n + (f.n ? ', Band ' + f.n : '') + '. Bitte prüfen' + (f.n ? '' : ' und die Bandnummer eintragen') + ', dann "In die Sammlung".' : 'Auf dem Cover habe ich keine bekannte Reihe gefunden. Tipp den Namen der Reihe ein, Vorschläge erscheinen beim Tippen.';
+  U.keep = 1; render();
+}
+
 /* ---------- Scanner ---------- */
 VIEWS.scan = () => `<h1 style="margin:6px 0 12px">BARCODE SCANNEN</h1><div class="col">
   <div class="scan"><video id="scv" playsinline muted autoplay></video><i></i></div>
   <p id="scst" class="sm mut" style="margin:0" role="status">${U.scmsg ? esc(U.scmsg) : 'Kamera wird gestartet …'}</p>
   <button class="btn w full" id="scre" data-a="scre" hidden>Kamera neu starten</button>
   <label class="btn w full">${ico('cam', 18)} Foto vom Barcode<input type="file" id="scf" accept="image/*" capture="environment" hidden></label>
+  <label class="btn w full">${ico('cam', 18)} Cover fotografieren (erkennt die Reihe)<input type="file" id="scc" accept="image/*" capture="environment" hidden></label>
   <div class="row"><input class="in" id="scn" inputmode="numeric" placeholder="ISBN oder Nummer eintippen" autocomplete="off"><button class="btn" data-a="scnum" style="flex:none">Suchen</button></div>
   <p class="xs mut" style="margin:0">Die ISBN steht über oder unter dem Barcode auf der Rückseite (beginnt mit 978).</p></div>`;
 let SC = null, BDET = null;
@@ -919,7 +981,7 @@ async function onCode(code) {
   U.f = newF({ isbn: code });
   if (!isIsbn(code)) {
     const up = upcPub(code);
-    U.fmsg = (up ? 'Das ist ein US-Heft von ' + up[2] + ' (Barcode ' + code + '). ' : 'Das ist kein ISBN-Barcode (Barcode ' + code + '), eher ein US-Heft oder eine Zeitschrift. ') + 'US-Hefte stehen in keiner offenen Datenbank. Tipp den Namen der Reihe ein, Vorschläge erscheinen beim Tippen, dazu die Heftnummer, dann Speichern.'; U.ferr = 0;
+    U.fmsg = (up ? 'Das ist ein US-Heft von ' + up[2] + ' (Barcode ' + code + '). ' : 'Das ist kein ISBN-Barcode (Barcode ' + code + '), eher ein US-Heft oder eine Zeitschrift. ') + 'US-Hefte stehen in keiner offenen Datenbank. Tippe oben auf "Cover fotografieren", dann erkenne ich die Reihe am Cover. Oder tipp den Namen der Reihe ein.'; U.ferr = 0;
     U.f.fmt = 'heft'; U.f.lang = 'en'; if (up && K.PUB[up[1]]) U.f.pub = up[1]; U.st[U.st.length - 1] = { k: 'form' }; render(); return;
   }
   U.scbusy = 1; scSt('Comic wird gesucht …');
@@ -937,7 +999,8 @@ async function onCode(code) {
     render(); scrollTo(0, 0);
     return;
   }
-  U.fmsg = !navigator.onLine ? 'Keine Verbindung. Wähl die Reihe und tippe auf Speichern, die ISBN ist schon gespeichert.' : 'Gelesen: ISBN ' + code + '. Diesen Comic habe ich in keiner Buchdatenbank gefunden (' + lookInfo() + '). Tipp die Reihe ein, Vorschläge erscheinen beim Tippen, dann Speichern.'; U.ferr = 0;
+  if (/^978(3741|3833|3957)/.test(code) && !U.f.verlag) U.f.verlag = 'Panini';
+  U.fmsg = !navigator.onLine ? 'Keine Verbindung. Wähl die Reihe und tippe auf Speichern, die ISBN ist schon gespeichert.' : 'Gelesen: ISBN ' + code + '. Diesen Comic habe ich in keiner Buchdatenbank gefunden (' + lookInfo() + '). Tippe oben auf "Cover fotografieren", dann erkenne ich die Reihe am Cover. Oder tipp die Reihe ein, Vorschläge erscheinen beim Tippen.'; U.ferr = 0;
   U.st[U.st.length - 1] = { k: 'form' }; render(); scrollTo(0, 0);
   const n = $('#fsn'); if (n) n.focus();
 }
@@ -1119,6 +1182,8 @@ document.addEventListener('change', async e => {
   if (t.dataset.a2 === 'shelf') { S.set.shelf = t.checked ? 1 : 0; save(); return; }
   if (t.dataset.a2 === 'fown') { const id = cur().id, m = S.m[id] = S.m[id] || {}; if (t.value) m.own = t.value; else delete m.own; clean(id); save(); return; }
   if (t.id === 'scf') { const f = t.files && t.files[0]; if (f) scanFile(f); t.value = ''; return; }
+  if (t.id === 'scc') { const f = t.files && t.files[0]; t.value = ''; if (f) { scanStop(); U.f = null; U.cvAlt = null; coverPhoto(f); } return; }
+  if (t.id === 'cimg' && U.f && !U.f.s && !S.c[U.f.id]) { const f = t.files && t.files[0]; t.value = ''; if (f) coverPhoto(f); return; }
   if (t.id === 'cimg') { const f = t.files && t.files[0]; if (!f) return; readF(); try { U.f.img = await shrink(f); } catch (err) { toast('Das Foto ließ sich nicht laden.'); } t.value = ''; U.keep = 1; render(); }
 });
 document.addEventListener('keydown', e => {
