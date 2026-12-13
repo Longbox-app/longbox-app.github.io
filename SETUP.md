@@ -6,14 +6,14 @@ Longbox läuft im Browser und wird wie armoire und Lumi auf den Home-Bildschirm 
 
 GitHub Pages ist für private Repos nur mit einem bezahlten GitHub-Konto möglich. Deshalb das Repo einmal auf öffentlich stellen (wie bei armoire):
 
-1. In Safari github.com öffnen und das Repo **Longbox** aufrufen.
+1. In Safari https://github.com/Longbox-app/longbox-app.github.io öffnen.
 2. Oben auf **Settings** tippen (eventuell erst auf "···" tippen).
 3. Ganz nach unten scrollen bis **Danger Zone**.
 4. Auf **Change visibility** tippen, dann **Change to public** wählen und bestätigen.
 5. Wieder nach oben scrollen und links (bzw. im Menü) auf **Pages** tippen.
 6. Bei **Source**: "Deploy from a branch" wählen.
-7. Bei **Branch** den Zweig wählen, in dem die App liegt (siehe Nachricht von Claude), Ordner **/ (root)**, dann **Save**.
-8. Nach ein bis zwei Minuten steht oben die Adresse, voraussichtlich **https://marv1n120.github.io/Longbox/**.
+7. Bei **Branch** den Zweig **claude/festive-galileo-u8yxt4** wählen, Ordner **/ (root)**, dann **Save**.
+8. Nach ein bis zwei Minuten steht oben die Adresse, **https://longbox-app.github.io/**.
 
 ## Teil B: Tabelle in Supabase anlegen
 
@@ -27,7 +27,7 @@ GitHub Pages ist für private Repos nur mit einem bezahlten GitHub-Konto möglic
 
 1. In Supabase links auf **Authentication**, dann **URL Configuration**.
 2. Unter **Redirect URLs** auf **Add URL** tippen.
-3. `https://marv1n120.github.io/Longbox/` eintragen und speichern.
+3. `https://longbox-app.github.io/` eintragen und speichern.
 4. Die **Site URL** bleibt die von armoire.
 
 ## Teil D: Auf den Home-Bildschirm

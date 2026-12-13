@@ -47,3 +47,6 @@ Leseordnungen für Events zum Abhaken, Autoren folgen, Streaming-Anbieter ("Wo l
 ## Tests
 `node e2e/app.js` (82 Prüfungen, auch Star Wars und Neu angekündigt: Scan, Erkennung, Reihe, Vorschläge, Filme, Lesestapel, Wunschliste, Katalog, Regal, Bearbeiten, Abgleich zweier Geräte, alle Knöpfe, 320/390 px, keine JS-Fehler). Dateien über `e2e/srv.js` (Playwright-route, Google Books/Open Library und Supabase nachgebaut, `e2e/mock-supabase.js` aus Lumi). SQL geprüft gegen Postgres 16 mit nachgebautem auth (fremde user_id wird überschrieben, anderer Nutzer sieht nichts, anon gesperrt). Gegen echtes Google Books, echte Kamera und echtes Supabase noch nicht getestet.
 - Filmtermine in der Zukunft stammen aus dem Wissensstand von Mitte 2026 und können sich verschoben haben.
+
+## Hosting (13.12.2026)
+Repo `Longbox-app/longbox-app.github.io` (GitHub-Organisation Longbox-app, gehört Marvin; vorher Marv1n120/Longbox). Adresse https://longbox-app.github.io (ohne Marvins Namen). GitHub Pages aus Branch `claude/festive-galileo-u8yxt4`, Ordner root. Konto und Daten unverändert im Supabase-Projekt von armoire. In Supabase muss https://longbox-app.github.io/ unter Redirect URLs stehen. Termin-Aufgabe trig_01XyDFJv8CRkCn5sFRdvgVYg zeigt auf das neue Repo.
