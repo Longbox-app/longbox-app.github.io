@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Longbox">
+<title>Longbox</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--ink:#14161c;--bg:#fff;--sand:#f4f2ec;--red:#e23b2e;--yel:#ffd400;--mut:#5b606c;--line:#e3e5ea;--blue:#1d4ed8;--grn:#1f8a57}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;min-height:calc(100% + env(safe-area-inset-top))}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--mut)}
+.ht{background-image:radial-gradient(var(--ink) 1.1px,transparent 1.3px);background-size:7px 7px}
+.hr{background-image:radial-gradient(var(--red) 1.4px,transparent 1.6px);background-size:8px 8px}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);display:grid;grid-template-columns:52px 1fr 52px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid transparent}
+header.top.sh{border-bottom-color:var(--line)}
+.logo{font-family:Anton,sans-serif;font-size:26px;letter-spacing:1px;text-align:center;line-height:1}
+.logo i{font-style:normal;color:var(--red)}
+.ib{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.ib.y{background:var(--yel);box-shadow:3px 3px 0 var(--ink)}
+.ib svg{display:block}
+main{padding:8px 16px 24px}
+h1,h2,h3{margin:0;font-weight:400;font-family:Anton,sans-serif;letter-spacing:.5px;line-height:1.05}
+h1{font-size:30px}
+h2{font-size:20px;text-transform:uppercase}
+.sec{margin-top:26px}
+.sec>h2{margin-bottom:10px}
+.sub{font-size:12px;color:var(--mut);margin:-6px 0 12px}
+.mut{color:var(--mut)}
+.sm{font-size:13px}
+.xs{font-size:12px}
+.b{font-weight:700}
+.row{display:flex;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:12px}
+.grow{flex:1;min-width:0}
+.card{border:2px solid var(--ink);border-radius:16px;padding:14px;background:#fff}
+.card.sh{box-shadow:4px 4px 0 var(--ink)}
+.soft{background:var(--sand);border-radius:16px;padding:14px}
+.btn{height:46px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--yel);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn.sh{box-shadow:3px 3px 0 var(--ink)}
+.btn.w{background:#fff}
+.btn.k{background:var(--ink);color:#fff}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5}
+.lk{background:none;border:none;padding:8px 0;font-size:13px;color:var(--mut);text-decoration:underline;min-height:40px;text-align:left}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:19px;border:2px solid var(--ink);background:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--yel)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-width:0;height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:13px;padding:0 6px}
+.seg button.on{background:var(--ink);color:var(--yel);box-shadow:3px 3px 0 var(--red)}
+.in{width:100%;height:46px;border:2px solid var(--ink);border-radius:12px;padding:0 12px;background:#fff;font-size:16px}
+textarea.in{height:auto;min-height:80px;padding:10px 12px}
+select.in{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2314161c' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cov{position:relative;overflow:hidden;border:2px solid var(--ink);border-radius:4px;background:var(--ink);flex:none}
+.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.cov .ct{position:absolute;left:6px;right:6px;top:6px;bottom:22%;font-family:Anton,sans-serif;color:#fff;line-height:1.05;text-transform:uppercase;overflow:hidden;overflow-wrap:normal;word-break:normal}
+.cov .cn{position:absolute;right:6px;bottom:4px;font-family:Anton,sans-serif;color:var(--yel);line-height:1}
+.cov .dt{position:absolute;inset:0;opacity:.2}
+.cov.big{box-shadow:5px 5px 0 var(--ink)}
+.cov.ghost{background:#fff;border-style:dashed}
+.cov.ghost .cn{color:var(--ink);right:50%;transform:translateX(50%);bottom:auto;top:35%}
+.hs{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.tile{width:104px;flex:none;background:none;border:none;padding:0;text-align:left}
+.tile .tn{font-size:12px;font-weight:700;margin-top:6px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .tr{font-size:11px;color:var(--mut);line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.li{display:flex;gap:12px;align-items:center;width:100%;background:none;border:none;border-bottom:1px solid var(--line);padding:10px 0;text-align:left;min-height:56px}
+.li:last-child{border-bottom:none}
+.prog{display:flex;gap:4px;margin:8px 0}
+.prog i{flex:1;height:10px;border-radius:3px;background:var(--ink)}
+.prog i.g{background:none;border:1.5px solid var(--ink);opacity:.45;background-image:radial-gradient(var(--ink) 1px,transparent 1.2px);background-size:5px 5px}
+.bar{height:10px;border-radius:5px;border:2px solid var(--ink);overflow:hidden;background:#fff}
+.bar i{display:block;height:100%;background:var(--ink)}
+.stars{display:flex;gap:2px}
+.stars button{background:none;border:none;padding:4px;min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:8px;font-size:11px;font-weight:700;background:var(--ink);color:#fff;letter-spacing:.5px}
+.pill.l{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.pill.y{background:var(--yel);color:var(--ink)}
+.cd{border:2px solid var(--ink);border-radius:10px;padding:5px 8px;background:var(--yel);text-align:center;flex:none;min-width:54px}
+.cd b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:20px;line-height:1}
+.cd span{font-size:10px;font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:4px 0}
+.kv span:first-child{color:var(--mut)}
+.kv span:last-child{font-weight:700;text-align:right}
+.empty{text-align:center;padding:36px 12px}
+.empty h2{text-transform:none;font-size:26px;margin-bottom:8px}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+nav.bot div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.bot button{height:60px;border:none;background:#fff;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+nav.bot button.on{background:var(--yel);font-weight:700}
+.shelf{background:var(--sand);border-radius:16px;padding:14px 12px 0;margin-bottom:14px}
+.shelf .sp{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;padding-bottom:0;scrollbar-width:none;min-height:180px}
+.shelf .sp::-webkit-scrollbar{display:none}
+.shelf .board{height:10px;background:var(--ink);border-radius:2px;margin:0 -12px}
+.spine{flex:none;width:30px;border:2px solid var(--ink);border-bottom:none;border-radius:3px 3px 0 0;display:flex;align-items:center;justify-content:flex-start;padding:8px 0;writing-mode:vertical-rl;transform:rotate(180deg);font-family:Anton,sans-serif;color:#fff;font-size:12px;letter-spacing:.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.spine b{font-weight:400;color:var(--yel);margin-bottom:8px;flex:none}
+.spine span{overflow:hidden;text-overflow:ellipsis}
+.scan{position:relative;border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.scan video{width:100%;height:100%;object-fit:cover;display:block}
+.scan i{position:absolute;left:10%;right:10%;top:25%;bottom:25%;border:3px solid var(--yel);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.msg{padding:10px 12px;border-radius:12px;font-size:13px;background:var(--sand)}
+.msg.err{background:#fde8e6;color:#8a1d14}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:50;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;max-width:90%;display:flex;gap:12px;align-items:center}
+.toast button{background:none;border:none;color:var(--yel);font-weight:700;padding:6px}
+#upd{display:none;position:fixed;top:0;left:0;right:0;z-index:60;background:var(--yel);border-bottom:2px solid var(--ink);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;text-align:center;font-weight:700;font-size:13px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;min-height:48px}
+.sw input{appearance:none;width:52px;height:30px;border-radius:15px;border:2px solid var(--ink);background:#fff;position:relative;flex:none}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:left .15s}
+.sw input:checked{background:var(--yel)}
+.sw input:checked::after{left:25px}
+.fl{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.fl:last-child{border-bottom:none}
+.ck{width:44px;height:44px;flex:none;border-radius:12px;border:2px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.ck.on{background:var(--ink)}
+.ck.w{background:var(--yel)}
+.err{color:#8a1d14;font-size:13px}
+.ok{font-size:13px;color:var(--grn)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="upd" role="button" data-a="upd">Neue Version da. Tippen zum Aktualisieren.</div>
+<div id="app"></div>
+<script src="katalog.js"></script>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+'use strict';
+/* ========== Grundlagen ========== */
+const K = window.KAT;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const fmtD = k => { if (!k) return ''; const [y, m, d] = k.split('-').map(Number); return d ? d + '. ' + MON[m - 1] + ' ' + y : m ? MON[m - 1] + ' ' + y : String(y); };
+const fmtM = k => { if (!k) return ''; const [y, m] = k.split('-').map(Number); return m ? MON[m - 1] + ' ' + y : String(y); };
+const daysTo = k => Math.round((Date.parse(k + 'T00:00:00') - Date.parse(today() + 'T00:00:00')) / 864e5);
+const eur = v => v === '' || v == null || isNaN(+v) ? '' : (+v).toFixed(2).replace('.', ',') + ' €';
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
+const hashN = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const SERM = Object.fromEntries(K.SER.map(s => [s.id, s]));
+const FILMM = Object.fromEntries(K.FILM.map(f => [f.id, f]));
+const pubName = p => (K.PUB[p] || K.PUB.andere)[0];
+const pubCol = p => (K.PUB[p] || K.PUB.andere)[1];
+const COVC = ['#e23b2e', '#1d4ed8', '#1f8a57', '#14161c', '#d9480f', '#7c3aed', '#0e7490', '#b45309'];
+
+/* IndexedDB */
+let DBP = null;
+function idb() { return DBP || (DBP = new Promise((ok, no) => { const r = indexedDB.open('longbox', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); })); }
+async function kvGet(k) { const d = await idb(); return new Promise((ok, no) => { const r = d.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function kvSet(k, v) { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
+
+/* Zustand. c: Comics {id: Teil}, m: Filme/Serien {film-id: {st, stars, own, at}}, of: eigene Filme, w: Wunschliste, set: Einstellungen */
+const DEF = { v: 1, c: {}, m: {}, of: {}, w: [], set: { shelf: 1, view: 'list' } };
+let S = clone(DEF);
+const U = { tab: 'samm', st: [], q: '', pub: '', fw: 'marvel', fo: 'rel', toast: null };
+function fixS() {
+  for (const k of Object.keys(DEF)) if (S[k] == null) S[k] = clone(DEF[k]);
+  S.set = Object.assign(clone(DEF.set), S.set || {});
+  for (const c of Object.values(S.c)) { if (!c.st) c.st = 'u'; if (c.stars == null) c.stars = 0; }
+  if (!Array.isArray(S.w)) S.w = [];
+}
+let saveT;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => kvSet('state', S).catch(() => {}), 200); if (typeof cDirty === 'function') cDirty(); }
+
+/* ========== Symbole ========== */
+const IC = {
+  back: '<path d="M15 5l-7 7 7 7"/>', scan: '<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 8v8M10 8v8M13 8v8M16 8v8"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  box: '<path d="M3 8h18v12H3zM3 8l2-4h14l2 4M9 12h6"/>', stack: '<path d="M4 6h16M4 12h16M4 18h16"/>', film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>', heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  check: '<path d="M5 12l5 5 9-10"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'
+};
+const ico = (n, s = 20, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${n === 'more' ? c : 'none'}" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
+const STAR = (on, s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9z" fill="${on ? '#ffd400' : '#fff'}" stroke="#14161c" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const starsRO = (n, s = 14) => n ? `<span class="stars" role="img" aria-label="${n} von 5 Sternen">${[1, 2, 3, 4, 5].map(i => STAR(i <= n, s)).join('')}</span>` : '';
+
+/* ========== Cover (Foto oder gezeichnet) ========== */
+function cov(o, w = 104, h = 156, cls = '') {
+  // o: {t: Titel, n: Nummer, pub, img}
+  // Schrift so wählen, dass das längste Wort in die Breite passt (Anton ist schmal: ca. 0,5 em je Buchstabe)
+  const lw = Math.max(4, ...String(o.t).split(/\s+/).map(x => x.length));
+  const fs = Math.max(8, Math.min(Math.round(w / 7), Math.floor((w - 12) / (lw * 0.52)))), ns = Math.round(w / 3.6);
+  const bg = COVC[hashN(norm(o.t)) % COVC.length];
+  const img = o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+  return `<div class="cov ${cls}" style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
+}
+function ghost(n, w = 44, h = 66) { return `<div class="cov ghost" style="width:${w}px;height:${h}px" aria-hidden="true"><div class="cn" style="font-size:${Math.round(w / 2.6)}px">${esc(n)}</div></div>`; }
+const filmCov = (f, w = 52, h = 76) => cov({ t: f.n, pub: f.u === 'mcu' || f.u === 'marvel' ? 'marvel' : /^dc/.test(f.u) ? 'dc' : 'andere' }, w, h);
+
+/* ========== Comics: Reihen, Bände ========== */
+const FMT = { heft: 'Heft', pb: 'Paperback', hc: 'Hardcover', omni: 'Omnibus / Sammelband', sonder: 'Sonderausgabe', abs: 'Absolute Edition' };
+const COND = ['Neu', 'Wie neu', 'Gut', 'Gebraucht', 'Beschädigt'];
+const STL = { u: 'Ungelesen', r: 'Lese ich', d: 'Gelesen', x: 'Abgebrochen' };
+const serKey = c => c.s || 'own:' + norm(c.sn || c.t);
+const serName = c => c.s && SERM[c.s] ? SERM[c.s].n : (c.sn || c.t || 'Ohne Titel');
+const cTitle = c => serName(c) + (c.n ? ' · Band ' + c.n : '');
+const cPub = c => c.pub || (c.s && SERM[c.s] ? SERM[c.s].pub : 'andere');
+const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img }, w, h, cls);
+function serMatch(text) {
+  const t = ' ' + norm(text) + ' ';
+  if (t.trim().length < 3) return null;
+  let best = null, bl = 0;
+  for (const s of K.SER) for (const nm of [s.n, ...s.al]) {
+    const n = norm(nm.replace(/\(.*?\)/g, ''));
+    if (n.length >= 4 && t.includes(' ' + n + ' ') && n.length > bl) { best = s; bl = n.length; }
+  }
+  return best;
+}
+function volOf(text) {
+  const s = String(text || '');
+  let m = s.match(/(?:band|bd\.?|vol\.?|volume|nr\.?|no\.?|teil|#)\s*(\d{1,3})\b/i);
+  if (m) return +m[1];
+  m = s.match(/\s(\d{1,3})\s*(?:[:\-–(]|$)/);
+  return m && +m[1] < 400 ? +m[1] : 0;
+}
+// Gruppen der Sammlung: je Reihe die Bände
+function groups() {
+  const G = {};
+  for (const c of Object.values(S.c)) {
+    const k = serKey(c);
+    (G[k] = G[k] || { k, s: c.s || '', n: serName(c), pub: cPub(c), items: [] }).items.push(c);
+  }
+  for (const g of Object.values(G)) {
+    g.items.sort((a, b) => (a.n || 0) - (b.n || 0) || (a.added || 0) - (b.added || 0));
+    const nums = [...new Set(g.items.map(c => +c.n).filter(Boolean))];
+    g.max = nums.length ? Math.max(...nums) : 0;
+    g.miss = []; for (let i = 1; i < g.max; i++) if (!nums.includes(i)) g.miss.push(i);
+    const r = g.items.filter(c => c.stars); g.stars = r.length ? r.reduce((a, c) => a + c.stars, 0) / r.length : 0;
+    g.read = g.items.filter(c => c.st === 'd').length;
+    g.drop = g.items.some(c => c.st === 'x');
+    g.added = Math.max(...g.items.map(c => c.added || 0));
+  }
+  return G;
+}
+const ownSer = () => new Set(Object.values(S.c).map(c => c.s).filter(Boolean));
+const wishSer = () => new Set(S.w.filter(w => !w.got).map(w => w.s).filter(Boolean));
+
+/* ========== Vorschläge ========== */
+// Gewicht einer Bewertung: gut bewertet zählt mehr, schlecht bewertet zählt dagegen
+const wOf = st => !st ? 0.8 : st >= 5 ? 2 : st === 4 ? 1.5 : st === 3 ? 0.6 : -0.8;
+function recs(seedSer, seedFilms, lim = 12) {
+  // seedSer: [[Reihen-id, Gewicht, Name]], seedFilms: [[Film, Gewicht]]
+  const own = ownSer(), sc = {};
+  const add = (id, v, why, wv) => { if (own.has(id)) return; const o = sc[id] || (sc[id] = { v: 0, why: '', wv: -1e9 }); o.v += v; if (wv > o.wv && v > 0) { o.wv = wv; o.why = why; } };
+  for (const [sid, w, name] of seedSer) {
+    const a = SERM[sid]; if (!a) continue;
+    for (const b of K.SER) {
+      if (b.id === sid) continue;
+      if (a.line && a.line === b.line) add(b.id, 3 * w, 'Gleiche Linie wie ' + name, 3 * w + 0.3);
+      const ch = a.ch.filter(x => b.ch.includes(x));
+      if (ch.length) add(b.id, 1.5 * w * ch.length, 'Auch mit ' + (K.CH[ch[0]] ? K.CH[ch[0]][0] : ch[0]), 1.5 * w * ch.length);
+      const au = a.au.filter(x => b.au.includes(x));
+      if (au.length) add(b.id, 1.1 * w * au.length, 'Auch von ' + au[0], 1.1 * w * au.length + 0.1);
+      if (a.pub === b.pub) add(b.id, 0.15 * w, '', -1);
+    }
+  }
+  for (const [f, w] of seedFilms) {
+    f.from.forEach((sid, i) => add(sid, (2.6 - i * 0.3) * w, 'Vorlage zu ' + f.n, (2.6 - i * 0.3) * w + 0.2));
+    for (const b of K.SER) { const ch = f.ch.filter(x => b.ch.includes(x)); if (ch.length) add(b.id, 0.6 * w * Math.min(2, ch.length), 'Wie in ' + f.n, 0.6 * w * ch.length); }
+  }
+  return Object.entries(sc).filter(([, o]) => o.v > 0.9 && o.why).sort((a, b) => b[1].v - a[1].v || (SERM[b[0]].f.includes('e') - SERM[a[0]].f.includes('e'))).slice(0, lim).map(([id, o]) => ({ s: SERM[id], why: o.why, v: o.v }));
+}
+function mySeeds() {
+  const G = Object.values(groups()), ss = [];
+  for (const g of G) if (g.s) ss.push([g.s, wOf(Math.round(g.stars)) * (g.drop ? 0.3 : 1) * (1 + Math.min(g.items.length, 5) * 0.08), g.n]);
+  const fs = [];
+  for (const [id, m] of Object.entries(S.m)) { const f = FILMM[id]; if (f && m.st === 'seen' && (m.stars || 0) !== 0) { const w = wOf(m.stars); if (w > 0) fs.push([f, w * 0.8]); } }
+  return [ss, fs];
+}
+function nextUp() {
+  // Weiter lesen bzw. kaufen: in jeder Reihe der nächste Band oder eine Lücke
+  const out = [];
+  for (const g of Object.values(groups())) {
+    if (g.drop || (g.stars && g.stars < 2.5)) continue;
+    const one = g.s && SERM[g.s] && SERM[g.s].f.includes('1');
+    const wished = S.w.find(w => !w.got && (w.s ? w.s === g.s : norm(w.sn) === norm(g.n)) && (!w.n || w.n === g.max + 1 || g.miss.includes(w.n)));
+    if (g.miss.length) out.push({ g, n: g.miss[0], gap: 1, wished });
+    else if (!one && g.max) out.push({ g, n: g.max + 1, gap: 0, wished });
+  }
+  return out.sort((a, b) => b.g.added - a.g.added);
+}
+// Filme passend zu einem Comic (Vorlage oder gleiche Figuren)
+function filmsFor(sids, chs, lim = 4) {
+  const sc = [];
+  for (const f of allFilms()) {
+    let v = 0;
+    for (const s of sids) if (f.from.includes(s)) v += 3;
+    v += f.ch.filter(x => chs.includes(x)).length;
+    if (v) sc.push([f, v]);
+  }
+  return sc.sort((a, b) => b[1] - a[1] || (b[0].d > a[0].d ? 1 : -1)).slice(0, lim).map(x => x[0]);
+}
+const allFilms = () => K.FILM.concat(Object.values(S.of).map(f => Object.assign({ ch: [], from: [], o: 0, own: 1 }, f)));
+const fOf = id => FILMM[id] || (S.of[id] ? Object.assign({ ch: [], from: [], o: 0, own: 1 }, S.of[id]) : null);
+const fm = id => S.m[id] || {};
+const upcoming = f => f.d > today();
+
+/* ========== Ansichten ========== */
+const VIEWS = {};
+function go(v) { U.st.push(v); render(); scrollTo(0, 0); }
+function back() { U.st.pop(); scanSync(); render(); }
+const cur = () => U.st[U.st.length - 1];
+const TABS = [['samm', 'Sammlung', 'box'], ['stap', 'Lesestapel', 'stack'], ['film', 'Filme', 'film'], ['ent', 'Entdecken', 'spark'], ['wun', 'Wünsche', 'heart']];
+function render() {
+  try { render0(); } catch (e) {
+    console.error(e);
+    $('#app').innerHTML = `<main><div class="card" style="margin-top:40px"><h2>Da ist etwas schiefgelaufen</h2><p class="sm">${esc(e && e.message)}</p><button class="btn" data-a="home">Zur Sammlung</button></div></main>`;
+  }
+}
+function render0() {
+  const v = cur();
+  const sy = scrollY;
+  const head = v ? `<header class="top"><button class="ib" data-a="back" aria-label="Zurück">${ico('back')}</button><div class="logo">LONGBOX<i>.</i></div><button class="ib y" data-a="scan" aria-label="Comic scannen">${ico('scan')}</button></header>`
+    : `<header class="top"><button class="ib" data-a="menu" aria-label="Menü">${ico('more')}</button><div class="logo">LONGBOX<i>.</i></div><button class="ib y" data-a="scan" aria-label="Comic scannen">${ico('scan')}</button></header>`;
+  const body = v ? VIEWS[v.k](v) : VIEWS[U.tab]();
+  const nav = `<nav class="bot"><div>${TABS.map(([k, n, i]) => `<button class="${!v && U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${n}">${ico(i, 20)}<span>${n}</span></button>`).join('')}</div></nav>`;
+  const t = U.toast ? `<div class="toast" role="status"><span>${esc(U.toast.t)}</span>${U.toast.u ? '<button data-a="undo">Rückgängig</button>' : ''}</div>` : '';
+  $('#app').innerHTML = head + `<main>${body}</main>` + nav + t;
+  if (U.keep) { scrollTo(0, sy); U.keep = 0; }
+  scanSync();
+}
+function toast(t, u) { U.toast = { t, u }; clearTimeout(toast.t); toast.t = setTimeout(() => { U.toast = null; const n = $('.toast'); if (n) n.remove(); }, u ? 7000 : 3000); }
+
+/* ---------- Sammlung ---------- */
+VIEWS.samm = () => {
+  const G = Object.values(groups());
+  if (!G.length) return `<div class="empty"><div style="display:flex;justify-content:center;margin:10px 0 22px">${cov({ t: 'Deine Longbox', pub: 'marvel' }, 120, 180, 'big')}</div><h2>Deine Sammlung ist leer</h2><p class="sm mut" style="margin:0 0 18px">Scanne den Barcode auf der Rückseite deines Comics. Deutsche Ausgaben haben eine ISBN, die erkennt Longbox.</p>
+    <div class="col"><button class="btn sh full" data-a="scan">${ico('scan')} Ersten Comic scannen</button><button class="btn w full" data-a="addcat">Im Katalog suchen</button><button class="btn w full" data-a="addman">Selbst eintragen</button></div>
+    ${CL.st === 'out' ? `<div class="soft" style="margin-top:24px;text-align:left"><b>Schon ein Konto aus armoire oder Lumi?</b><p class="sm" style="margin:4px 0 10px">Melde dich mit denselben Daten an, dann ist deine Sammlung auf allen Geräten.</p><button class="btn w" data-a="konto">Anmelden</button></div>` : ''}</div>`;
+  const pubs = [...new Set(G.map(g => g.pub))];
+  const q = norm(U.q);
+  let L = G.filter(g => (!U.pub || g.pub === U.pub) && (!q || norm(g.n + ' ' + g.items.map(c => (c.t || '') + ' ' + (c.au || '')).join(' ')).includes(q)));
+  L.sort((a, b) => b.added - a.added);
+  const n = Object.keys(S.c).length, rd = Object.values(S.c).filter(c => c.st === 'd').length;
+  const shelfOn = S.set.shelf && S.set.view === 'shelf';
+  return `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px"><div><h1>SAMMLUNG</h1><div class="xs mut">${n} ${n === 1 ? 'Comic' : 'Comics'} · ${rd} gelesen · ${G.length} ${G.length === 1 ? 'Reihe' : 'Reihen'}</div></div><button class="ib" data-a="add" aria-label="Comic hinzufügen">${ico('plus')}</button></div>
+  <div style="position:relative;margin:14px 0 10px"><input class="in" id="q" type="search" placeholder="Suchen: Titel, Reihe, Autor" value="${esc(U.q)}" autocomplete="off" style="padding-left:40px"><span style="position:absolute;left:12px;top:13px">${ico('search', 18)}</span></div>
+  <div class="chips"><button class="chip ${!U.pub ? 'on' : ''}" data-a="pub" data-v="">Alle</button>${pubs.map(p => `<button class="chip ${U.pub === p ? 'on' : ''}" data-a="pub" data-v="${p}">${esc(pubName(p))}</button>`).join('')}</div>
+  ${S.set.shelf ? `<div class="seg" style="margin:10px 0 6px"><button class="${!shelfOn ? 'on' : ''}" data-a="sview" data-v="list">Liste</button><button class="${shelfOn ? 'on' : ''}" data-a="sview" data-v="shelf">Regal</button></div>` : ''}
+  <div id="sl">${shelfOn ? shelfHTML(L) : listHTML(L)}</div>`;
+};
+function listHTML(L) {
+  if (!L.length) return `<p class="sm mut" style="margin-top:20px">Nichts gefunden.</p>`;
+  return `<div style="margin-top:8px">${L.map(g => {
+    const c0 = g.items[g.items.length - 1];
+    const nums = g.items.map(c => c.n).filter(Boolean);
+    const info = nums.length ? (nums.length === 1 ? 'Band ' + nums[0] : 'Band ' + [...new Set(nums)].sort((a, b) => a - b).join(', ')) : g.items.length + (g.items.length === 1 ? ' Ausgabe' : ' Ausgaben');
+    return `<button class="li" data-a="ser" data-v="${esc(g.k)}">${cCov(c0, 48, 72)}<div class="grow"><div class="xs b" style="color:${pubCol(g.pub)}">${esc(pubName(g.pub).toUpperCase())}</div><div class="b" style="line-height:1.25">${esc(g.n)}</div><div class="xs mut">${esc(info)}${g.miss.length ? ` · <span style="color:var(--red);font-weight:700">Band ${g.miss.join(', ')} fehlt</span>` : ''}</div>${g.stars ? starsRO(Math.round(g.stars), 12) : ''}</div><span class="xs b">${g.read}/${g.items.length}</span></button>`;
+  }).join('')}</div>`;
+}
+function shelfHTML(L) {
+  if (!L.length) return `<p class="sm mut" style="margin-top:20px">Nichts gefunden.</p>`;
+  const by = {};
+  for (const g of L) (by[g.pub] = by[g.pub] || []).push(g);
+  return Object.entries(by).map(([p, gs]) => `<div class="shelf"><div class="xs b" style="margin-bottom:8px">${esc(pubName(p).toUpperCase())}</div><div class="sp">${gs.sort((a, b) => a.n.localeCompare(b.n)).flatMap(g => g.items.map(c => {
+    const h = 140 + (hashN(serKey(c)) % 4) * 10 + (c.fmt === 'hc' || c.fmt === 'omni' ? 14 : c.fmt === 'heft' ? -24 : 0), w = c.fmt === 'omni' ? 40 : c.fmt === 'heft' ? 22 : 30;
+    return `<button class="spine" style="height:${h}px;width:${w}px;background:${COVC[hashN(norm(serName(c))) % COVC.length]}" data-a="cm" data-v="${c.id}" aria-label="${esc(cTitle(c))}">${c.n ? `<b>${c.n}</b>` : ''}<span>${esc(serName(c))}</span></button>`;
+  })).join('')}</div><div class="board"></div></div>`).join('');
+}
+
+/* ---------- Reihe ---------- */
+VIEWS.ser = v => {
+  const g = groups()[v.id];
+  if (!g) return `<p class="sm" style="margin-top:20px">Diese Reihe ist nicht mehr in deiner Sammlung.</p>`;
+  const s = g.s ? SERM[g.s] : null;
+  const nx = nextUp().find(x => x.g.k === g.k);
+  const r = s ? recs([[s.id, 1.5, s.n]], [], 8) : [];
+  const fl = s ? filmsFor([s.id], s.ch, 4) : [];
+  return `<div class="xs b" style="color:${pubCol(g.pub)};margin-top:6px">${esc(pubName(g.pub).toUpperCase())}${s && s.line ? ' · ' + esc(K.LINE[s.line].toUpperCase()) : ''}</div>
+  <h1 style="margin:4px 0 4px">${esc(g.n.toUpperCase())}</h1>
+  ${s ? `<div class="sm mut">${esc(s.au.join(', '))}</div>` : ''}
+  <div class="card sh" style="margin-top:16px"><div class="row" style="justify-content:space-between"><span class="b">${g.items.length} ${g.items.length === 1 ? 'Ausgabe' : 'Ausgaben'} · ${g.read} gelesen</span>${g.miss.length ? `<span class="xs b" style="color:var(--red)">Band ${g.miss.join(', ')} fehlt</span>` : ''}</div>
+  ${g.max > 1 ? `<div class="prog">${Array.from({ length: g.max }, (_, i) => `<i class="${g.miss.includes(i + 1) ? 'g' : ''}"></i>`).join('')}</div>` : ''}
+  ${nx ? `<div class="row" style="margin-top:10px"><div class="grow"><div class="b">${nx.gap ? 'Lücke: Band ' + nx.n : 'Als Nächstes: Band ' + nx.n}</div><div class="xs mut">${nx.wished ? (nx.wished.date ? 'Auf der Wunschliste, erscheint ' + fmtD(nx.wished.date) : 'Auf der Wunschliste') : 'Hast du ihn schon? Ein Tippen trägt ihn ein.'}</div></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn w" data-a="quick" data-v="${esc(g.k)}|${nx.n}" style="flex:1">Habe ich</button>${nx.wished ? '' : `<button class="btn" data-a="wquick" data-v="${esc(g.k)}|${nx.n}" style="flex:1">Wunschliste</button>`}</div>` : ''}</div>
+  <div class="sec"><h2>Deine Bände</h2><div class="hs">${g.items.map(c => `<button class="tile" data-a="cm" data-v="${c.id}">${cCov(c, 104, 156)}<div class="tn">${c.n ? 'Band ' + c.n : esc(c.t || serName(c))}</div><div class="tr">${STL[c.st]}${c.var ? ' · ' + esc(c.var) : ''}</div></button>`).join('')}</div></div>
+  ${recRow(r, 'Könnte dir auch gefallen', '')}
+  ${filmRow(fl, 'Auf dem Bildschirm')}`;
+};
+function recRow(r, title, sub) {
+  if (!r.length) return '';
+  const ws = wishSer();
+  return `<div class="sec"><h2>${esc(title)}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}<div class="hs">${r.map(x => `<button class="tile" data-a="kat" data-v="${x.s.id}">${cov({ t: x.s.n.replace(/\s*\(.*\)/, ''), pub: x.s.pub }, 104, 156)}<div class="tn">${esc(x.s.n)}</div><div class="tr">${ws.has(x.s.id) ? 'Auf der Wunschliste' : esc(x.why)}</div></button>`).join('')}</div></div>`;
+}
+function filmRow(fl, title) {
+  if (!fl.length) return '';
+  return `<div class="sec"><h2>${esc(title)}</h2><div class="col" style="gap:0">${fl.map(f => filmLine(f)).join('')}</div></div>`;
+}
+function filmLine(f, opts = {}) {
+  const m = fm(f.id), up = upcoming(f), d = up ? daysTo(f.d) : 0;
+  const st = m.st === 'seen' ? 'Gesehen' + (m.stars ? '' : '') : m.st === 'want' ? (up ? 'Gemerkt' : 'Will ich sehen') : '';
+  return `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(f.id)}" style="background:none;border:none;padding:0;text-align:left">${filmCov(f, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${opts.num ? `<span class="mut">${opts.num}. </span>` : ''}${esc(f.n)}</div><div class="xs mut">${f.t === 's' ? 'Serie' : 'Film'} · ${up ? fmtD(f.d) : f.d.slice(0, 4)}${st ? ' · <b style="color:var(--ink)">' + st + '</b>' : ''}</div>${m.stars ? starsRO(m.stars, 12) : ''}</div></button>
+  ${up ? `<div class="cd"><b>${d}</b><span>${d === 1 ? 'Tag' : 'Tage'}</span></div>` : `<button class="ck ${m.st === 'seen' ? 'on' : ''}" data-a="fseen" data-v="${esc(f.id)}" aria-label="${m.st === 'seen' ? 'Gesehen, tippen zum Zurücknehmen' : 'Als gesehen markieren'}">${ico('check', 20, m.st === 'seen' ? '#ffd400' : '#14161c')}</button>`}</div>`;
+}
+
+/* ---------- Comic ---------- */
+VIEWS.cm = v => {
+  const c = S.c[v.id];
+  if (!c) return `<p class="sm" style="margin-top:20px">Dieser Comic ist nicht mehr in deiner Sammlung.</p>`;
+  const s = c.s ? SERM[c.s] : null, g = groups()[serKey(c)];
+  const nx = nextUp().find(x => x.g.k === serKey(c));
+  const r = s ? recs([[s.id, Math.max(0.6, wOf(c.stars) + 0.5), s.n]], [], 8) : [];
+  const fl = s ? filmsFor([s.id], s.ch, 3) : [];
+  const ch = s ? s.ch.filter(x => K.CH[x]) : [];
+  const shopQ = encodeURIComponent((s ? s.n.replace(/\s*\(.*\)/, '') : serName(c)) + ' Figur');
+  return `<div class="soft" style="margin-top:6px;display:flex;gap:16px;align-items:flex-end;position:relative;overflow:hidden"><div class="ht" style="position:absolute;right:-40px;top:-40px;width:190px;height:190px;border-radius:95px;opacity:.13"></div>
+   ${cCov(c, 122, 184, 'big')}
+   <div class="col" style="gap:6px;min-width:0;position:relative"><span class="pill" style="align-self:flex-start">${esc(pubName(cPub(c)).toUpperCase())}${s && s.line ? ' · ' + esc(K.LINE[s.line].split(' ')[0].toUpperCase()) : ''}</span>
+   <h1 style="font-size:26px">${esc(serName(c).toUpperCase())}</h1>${c.n ? `<div class="b">Band ${c.n}</div>` : ''}
+   ${c.t && norm(c.t) !== norm(serName(c)) && norm(c.t) !== norm(cTitle(c)) ? `<div class="xs">${esc(c.t)}</div>` : ''}
+   <div class="xs mut">${[c.verlag, FMT[c.fmt], c.lang === 'en' ? 'Englisch' : 'Deutsch'].filter(Boolean).map(esc).join(' · ')}${c.au ? '<br>' + esc(c.au) : ''}</div></div></div>
+  <div class="seg" style="margin-top:18px">${['u', 'r', 'd'].map(k => `<button class="${c.st === k ? 'on' : ''}" data-a="cst" data-v="${k}">${STL[k]}</button>`).join('')}</div>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="sm mut">Deine Wertung</span><div class="stars" role="radiogroup" aria-label="Wertung">${[1, 2, 3, 4, 5].map(i => `<button data-a="cstar" data-v="${i}" role="radio" aria-checked="${c.stars === i}" aria-label="${i} ${i === 1 ? 'Stern' : 'Sterne'}">${STAR(i <= c.stars)}</button>`).join('')}</div></div>
+  ${c.st === 'x' ? '<div class="msg" style="margin-top:6px">Abgebrochen. Die Reihe taucht nicht mehr bei "Weiter lesen" auf.</div>' : ''}
+  ${g && (g.max > 1 || nx) ? `<div class="card sh" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="font-size:19px">Deine Reihe</h2>${g.miss.length ? `<span class="xs b" style="color:var(--red)">Band ${g.miss.join(', ')} fehlt</span>` : `<span class="xs mut">${g.items.length} ${g.items.length === 1 ? 'Ausgabe' : 'Ausgaben'}</span>`}</div>
+   ${g.max > 1 ? `<div class="prog">${Array.from({ length: g.max }, (_, i) => `<i class="${g.miss.includes(i + 1) ? 'g' : ''}"></i>`).join('')}</div>` : ''}
+   ${nx ? `<div class="row" style="margin-top:8px"><div class="grow"><div class="b">${nx.gap ? 'Dir fehlt Band ' + nx.n : 'Als Nächstes: Band ' + nx.n}</div><div class="xs mut">${nx.wished ? (nx.wished.date ? 'Erscheint am ' + fmtD(nx.wished.date) : 'Auf der Wunschliste') : 'Noch nicht in deiner Sammlung'}</div></div>${nx.wished ? '' : `<button class="btn" data-a="wquick" data-v="${esc(serKey(c))}|${nx.n}">Wunschliste</button>`}</div>` : ''}
+   <button class="lk" data-a="ser" data-v="${esc(serKey(c))}">Ganze Reihe ansehen</button></div>` : ''}
+  ${recRow(r, 'Könnte dir gefallen', s && s.line ? 'Aus der gleichen Linie, mit den gleichen Figuren oder vom gleichen Team' : '')}
+  ${filmRow(fl, 'Auf dem Bildschirm')}
+  <div class="sec" style="border-top:1px solid var(--line);padding-top:12px">
+   ${c.var ? `<div class="kv"><span>Variante</span><span>${esc(c.var)}</span></div>` : ''}
+   ${c.cond ? `<div class="kv"><span>Zustand</span><span>${esc(c.cond)}</span></div>` : ''}
+   ${c.price || c.bought ? `<div class="kv"><span>Gekauft</span><span>${[eur(c.price), fmtM(c.bought)].filter(Boolean).join(' · ')}</span></div>` : ''}
+   ${c.isbn ? `<div class="kv"><span>${c.isbn.length === 13 && /^97[89]/.test(c.isbn) ? 'ISBN' : 'Barcode'}</span><span>${esc(c.isbn)}</span></div>` : ''}
+   ${c.readAt && c.st === 'd' ? `<div class="kv"><span>Gelesen</span><span>${fmtD(c.readAt)}</span></div>` : ''}
+   ${c.note ? `<p class="sm" style="white-space:pre-wrap">${esc(c.note)}</p>` : ''}
+   ${c.lent ? `<div class="kv"><span>Verliehen an</span><span>${esc(c.lent.to)} · seit ${fmtD(c.lent.at)}</span></div><button class="lk" data-a="lback">Ist zurück</button>` : ''}
+   <div class="row" style="flex-wrap:wrap;gap:4px 18px;margin-top:6px"><button class="lk" data-a="edit" data-v="${c.id}">Bearbeiten</button>${c.st !== 'x' ? '<button class="lk" data-a="cst" data-v="x">Abgebrochen</button>' : ''}${c.lent ? '' : '<button class="lk" data-a="lend">Verliehen?</button>'}</div>
+   ${ch.length ? `<div class="row" style="flex-wrap:wrap;gap:4px 18px">${ch.slice(0, 3).map(x => `<button class="lk" data-a="ch" data-v="${x}">Alles zu ${esc(K.CH[x][0])}</button>`).join('')}</div>` : ''}
+   <a class="lk" style="display:inline-flex;align-items:center;gap:6px" href="https://www.google.de/search?tbm=shop&q=${shopQ}" target="_blank" rel="noopener">${esc((s ? s.n.replace(/\s*\(.*\)/, '') : serName(c)))} als Figur finden ${ico('ext', 13)}</a>
+  </div>`;
+};
+
+/* ---------- Katalog-Reihe (nicht in der Sammlung) ---------- */
+VIEWS.kat = v => {
+  const s = SERM[v.id]; if (!s) return '';
+  const g = Object.values(groups()).find(x => x.s === s.id);
+  if (g) return VIEWS.ser({ id: g.k });
+  const w = S.w.find(x => !x.got && x.s === s.id);
+  const fl = filmsFor([s.id], s.ch, 4), r = recs([[s.id, 1, s.n]], [], 8);
+  const tg = [s.f.includes('e') ? 'Guter Einstieg' : '', s.f.includes('k') ? 'Klassiker' : '', s.f.includes('1') ? 'Abgeschlossen' : ''].filter(Boolean);
+  return `<div class="soft" style="margin-top:6px;display:flex;gap:16px;align-items:flex-end">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 110, 165, 'big')}<div class="col" style="gap:6px;min-width:0"><span class="pill" style="align-self:flex-start">${esc(pubName(s.pub).toUpperCase())}</span><h1 style="font-size:24px">${esc(s.n.toUpperCase())}</h1><div class="xs mut">${esc(s.au.join(', '))}${s.line ? '<br>' + esc(K.LINE[s.line]) : ''}</div><div class="row" style="flex-wrap:wrap;gap:6px">${tg.map(t => `<span class="pill l">${t}</span>`).join('')}</div></div></div>
+  <div class="row" style="margin-top:16px"><button class="btn w" data-a="addser" data-v="${s.id}" style="flex:1">Habe ich</button>${w ? '<span class="pill y" style="flex:1;height:46px;justify-content:center;border:2px solid var(--ink)">Auf der Wunschliste</span>' : `<button class="btn sh" data-a="wser" data-v="${s.id}" style="flex:1">Wunschliste</button>`}</div>
+  ${filmRow(fl, 'Auf dem Bildschirm')}
+  ${recRow(r, 'Ähnlich', '')}
+  <div class="sec"><a class="lk" href="https://www.google.de/search?q=${encodeURIComponent(s.n.replace(/\s*\(.*\)/, '') + ' Panini Comic')}" target="_blank" rel="noopener">Im Netz nach deutscher Ausgabe suchen</a></div>`;
+};
+
+/* ---------- Figur ---------- */
+VIEWS.ch = v => {
+  const c = K.CH[v.id]; if (!c) return '';
+  const own = ownSer(), ent = c[2].split(',').map(x => SERM[x]).filter(Boolean);
+  const more = K.SER.filter(s => s.ch.includes(v.id) && !c[2].split(',').includes(s.id));
+  const fl = allFilms().filter(f => f.ch.includes(v.id)).sort((a, b) => a.d < b.d ? -1 : 1);
+  return `<div class="xs b" style="color:${pubCol(c[1])};margin-top:6px">${esc(pubName(c[1]).toUpperCase())}</div><h1 style="margin:4px 0 0">${esc(c[0].toUpperCase())}</h1>
+  <div class="sec"><h2>Wo fange ich an?</h2><div class="sub">In dieser Reihenfolge, von leicht zugänglich bis speziell</div><div class="card sh" style="padding:4px 14px">${ent.map((s, i) => `<button class="li" data-a="kat" data-v="${s.id}"><span style="font-family:Anton,sans-serif;font-size:24px;width:26px">${i + 1}</span>${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(s.n)}</div><div class="xs mut">${esc(s.au.slice(0, 2).join(', '))}</div></div>${own.has(s.id) ? `<span class="pill y">Hast du</span>` : ''}</button>`).join('')}</div></div>
+  ${more.length ? `<div class="sec"><h2>Mehr mit ${esc(c[0])}</h2><div class="hs">${more.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au[0] || '')}</div></button>`).join('')}</div></div>` : ''}
+  ${filmRow(fl, 'Filme und Serien')}`;
+};
+
+/* ---------- Lesestapel ---------- */
+VIEWS.stap = () => {
+  const all = Object.values(S.c).filter(c => c.st === 'u' || c.st === 'r');
+  const reading = all.filter(c => c.st === 'r');
+  // Ungelesene: je Reihe der niedrigste Band zuerst (der ist als Nächstes dran), dann Reihen nach zuletzt gekauft
+  const by = {};
+  for (const c of all.filter(c => c.st === 'u')) (by[serKey(c)] = by[serKey(c)] || []).push(c);
+  const rows = Object.values(by).map(a => a.sort((x, y) => (x.n || 0) - (y.n || 0))).sort((a, b) => Math.max(...b.map(c => c.added || 0)) - Math.max(...a.map(c => c.added || 0)));
+  if (!all.length) return `<div class="empty"><h2>Alles gelesen</h2><p class="sm mut">Hier landen Comics, die du noch nicht gelesen hast, sortiert in der richtigen Lesereihenfolge.</p></div>`;
+  const cnt = all.length;
+  return `<h1 style="margin-top:4px">LESESTAPEL</h1><div class="xs mut">${cnt} ${cnt === 1 ? 'Comic wartet' : 'Comics warten'} auf dich</div>
+  ${reading.length ? `<div class="sec"><h2>Lese ich gerade</h2>${reading.map(c => stapLine(c, 1)).join('')}</div>` : ''}
+  ${rows.length ? `<div class="sec"><h2>Als Nächstes</h2><div class="sub">Je Reihe der Band, der dran ist</div>${rows.map(a => stapLine(a[0], 0, a.length - 1)).join('')}</div>` : ''}`;
+};
+function stapLine(c, rd, more) {
+  return `<div class="fl"><button class="row grow" data-a="cm" data-v="${c.id}" style="background:none;border:none;padding:0;text-align:left">${cCov(c, 48, 72)}<div class="grow"><div class="b" style="line-height:1.25">${esc(cTitle(c))}</div><div class="xs mut">${esc(pubName(cPub(c)))}${more ? ` · danach noch ${more} ${more === 1 ? 'Band' : 'Bände'}` : ''}</div></div></button>
+  <button class="btn ${rd ? '' : 'w'}" data-a="${rd ? 'sdone' : 'sread'}" data-v="${c.id}" style="height:44px;padding:0 12px;font-size:12px">${rd ? 'Fertig' : 'Anfangen'}</button></div>`;
+}
+
+/* ---------- Filme ---------- */
+const FW = { marvel: ['mcu', 'marvel'], dc: ['dcu', 'dceu', 'dc'], andere: ['andere', 'eigen'] };
+VIEWS.film = () => {
+  const L = allFilms();
+  const seen = L.filter(f => fm(f.id).st === 'seen').length;
+  const up = L.filter(f => upcoming(f)).sort((a, b) => a.d < b.d ? -1 : 1);
+  let body = '';
+  if (U.fw === 'bald') {
+    body = up.length ? `<div class="sub" style="margin-top:12px">Termine kommen von den Studios und können sich noch ändern. Merk dir, was du sehen willst.</div>${['marvel', 'dc', 'andere'].map(w => { const a = up.filter(f => FW[w].includes(f.u || 'eigen')); return a.length ? `<div class="sec"><h2>Bald bei ${w === 'andere' ? 'anderen' : w === 'dc' ? 'DC' : 'Marvel'}</h2>${a.map(f => filmLineMerk(f)).join('')}</div>` : ''; }).join('')}` : '<p class="sm mut">Gerade ist nichts angekündigt.</p>';
+  } else if (U.fw === 'mine') {
+    const a = L.filter(f => fm(f.id).st).sort((x, y) => (fm(y.id).at || 0) - (fm(x.id).at || 0));
+    const want = a.filter(f => fm(f.id).st === 'want'), sn = a.filter(f => fm(f.id).st === 'seen');
+    const owned = L.filter(f => fm(f.id).own);
+    body = !a.length && !owned.length ? '<p class="sm mut" style="margin-top:16px">Noch nichts eingetragen. Markiere Filme als gesehen oder merk sie dir.</p>'
+      : `${want.length ? `<div class="sec"><h2>Will ich sehen</h2>${want.map(f => filmLine(f)).join('')}</div>` : ''}${sn.length ? `<div class="sec"><h2>Gesehen</h2>${sn.map(f => filmLine(f)).join('')}</div>` : ''}${owned.length ? `<div class="sec"><h2>In deiner Sammlung</h2>${owned.map(f => filmLine(f)).join('')}</div>` : ''}`;
+  } else {
+    const ws = FW[U.fw];
+    const groupsF = ws.map(w => [w, L.filter(f => (f.u || 'eigen') === w)]).filter(x => x[1].length);
+    body = groupsF.map(([w, a]) => {
+      const chrono = w === 'mcu' && U.fo === 'chr';
+      a = a.slice().sort((x, y) => chrono ? (x.o || 99) - (y.o || 99) : x.d < y.d ? -1 : 1);
+      const s = a.filter(f => fm(f.id).st === 'seen').length, rel = a.filter(f => !upcoming(f)).length;
+      return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:6px"><h2>${esc(K.WORLD[w] || 'Eigene Einträge')}</h2><span class="xs b">${s}/${rel}</span></div>
+      <div class="bar" style="margin-bottom:8px"><i style="width:${rel ? Math.round(s / rel * 100) : 0}%"></i></div>
+      ${w === 'mcu' ? `<div class="seg" style="margin:10px 0 4px"><button class="${U.fo !== 'chr' ? 'on' : ''}" data-a="fo" data-v="rel">Nach Erscheinen</button><button class="${U.fo === 'chr' ? 'on' : ''}" data-a="fo" data-v="chr">Nach Handlung</button></div>` : ''}
+      ${a.map((f, i) => filmLine(f, { num: chrono ? i + 1 : 0 })).join('')}</div>`;
+    }).join('');
+  }
+  return `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px"><div><h1>FILME & SERIEN</h1><div class="xs mut">${seen} gesehen${up.length ? ' · ' + up.length + ' kommen noch' : ''}</div></div><button class="ib" data-a="fadd" aria-label="Eigenen Film eintragen">${ico('plus')}</button></div>
+  <div class="chips" style="margin-top:14px">${[['marvel', 'Marvel'], ['dc', 'DC'], ['andere', 'Andere'], ['bald', 'Bald'], ['mine', 'Meine']].map(([k, n]) => `<button class="chip ${U.fw === k ? 'on' : ''}" data-a="fw" data-v="${k}">${n}</button>`).join('')}</div>${body}`;
+};
+function filmLineMerk(f) {
+  const m = fm(f.id), d = daysTo(f.d);
+  return `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(f.id)}" style="background:none;border:none;padding:0;text-align:left">${filmCov(f, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${esc(f.n)}</div><div class="xs mut">${f.t === 's' ? 'Serie' : 'Kino'} · ${fmtD(f.d)}</div><div class="xs"><b>${d} ${d === 1 ? 'Tag' : 'Tage'}</b></div></div></button>
+  <button class="btn ${m.st === 'want' ? 'k' : 'w'}" data-a="fwant" data-v="${esc(f.id)}" style="height:44px;padding:0 12px;font-size:12px">${m.st === 'want' ? 'Gemerkt' : 'Merken'}</button></div>`;
+}
+VIEWS.fl = v => {
+  const f = fOf(v.id); if (!f) return '';
+  const m = fm(f.id), up = upcoming(f);
+  const r = recs([], [[f, 1.4]], 10);
+  const src = f.from.map(x => SERM[x]).filter(Boolean);
+  const own = ownSer();
+  const ch = f.ch.filter(x => K.CH[x]);
+  return `<div class="soft" style="margin-top:6px;display:flex;gap:16px;align-items:flex-end">${filmCov(f, 110, 160)}<div class="col" style="gap:6px;min-width:0"><span class="pill" style="align-self:flex-start">${esc((K.WORLD[f.u] || 'Eigener Eintrag').toUpperCase())}</span><h1 style="font-size:24px">${esc(f.n.toUpperCase())}</h1><div class="xs mut">${f.t === 's' ? 'Serie' : 'Film'} · ${fmtD(f.d)}</div>${up ? `<div class="cd" style="align-self:flex-start"><b>${daysTo(f.d)}</b><span>Tage</span></div>` : ''}</div></div>
+  ${up ? `<div class="msg" style="margin-top:14px">Erscheint am ${fmtD(f.d)}. Der Termin kann sich noch ändern.</div>` : ''}
+  <div class="seg" style="margin-top:16px"><button class="${m.st === 'seen' ? 'on' : ''}" data-a="fst" data-v="seen" ${up ? 'disabled style="opacity:.4"' : ''}>Gesehen</button><button class="${m.st === 'want' ? 'on' : ''}" data-a="fst" data-v="want">${up ? 'Merken' : 'Will ich sehen'}</button></div>
+  ${m.st === 'seen' ? `<div class="row" style="justify-content:space-between;margin-top:8px"><span class="sm mut">Deine Wertung</span><div class="stars" role="radiogroup" aria-label="Wertung">${[1, 2, 3, 4, 5].map(i => `<button data-a="fstar" data-v="${i}" role="radio" aria-checked="${m.stars === i}" aria-label="${i} ${i === 1 ? 'Stern' : 'Sterne'}">${STAR(i <= (m.stars || 0))}</button>`).join('')}</div></div>` : ''}
+  ${up ? '' : `<label class="f" style="margin-top:12px">In deiner Sammlung<select class="in" data-a2="fown">${[['', 'Nein'], ['dvd', 'DVD'], ['bd', 'Blu-ray'], ['4k', '4K Blu-ray'], ['dig', 'Digital gekauft'], ['steel', 'Steelbook']].map(([k, n]) => `<option value="${k}" ${(m.own || '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
+  ${src.length ? `<div class="sec"><h2>Die Vorlage</h2><div class="sub">Auf diesen Comics beruht ${f.t === 's' ? 'die Serie' : 'der Film'}</div><div class="hs">${src.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au[0] || '')}</div></button>`).join('')}</div></div>` : ''}
+  ${recRow(r.filter(x => !f.from.includes(x.s.id)), 'Wenn dir das gefällt', 'Diese Comics könnten dir auch gefallen')}
+  ${ch.length ? `<div class="row" style="flex-wrap:wrap;gap:4px 18px;margin-top:16px">${ch.slice(0, 4).map(x => `<button class="lk" data-a="ch" data-v="${x}">Alles zu ${esc(K.CH[x][0])}</button>`).join('')}</div>` : ''}
+  ${f.own ? `<button class="lk" data-a="fdel" data-v="${esc(f.id)}">Eigenen Eintrag löschen</button>` : ''}`;
+};
+
+/* ---------- Entdecken ---------- */
+VIEWS.ent = () => {
+  const [ss, fs] = mySeeds();
+  const nx = nextUp().slice(0, 12);
+  const r = recs(ss, fs, 14);
+  const fav = Object.entries(S.m).filter(([id, m]) => m.st === 'seen' && m.stars >= 4 && FILMM[id]).sort((a, b) => (b[1].stars - a[1].stars) || ((b[1].at || 0) - (a[1].at || 0)))[0];
+  const fr = fav ? recs([], [[FILMM[fav[0]], 1.5]], 8) : [];
+  const up = allFilms().filter(f => upcoming(f) && fm(f.id).st === 'want').sort((a, b) => a.d < b.d ? -1 : 1).slice(0, 3);
+  const wsoon = S.w.filter(w => !w.got && w.date && w.date >= today()).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 3);
+  const chs = Object.entries(K.CH);
+  const empty = !ss.length && !fs.length;
+  return `<h1 style="margin-top:4px">ENTDECKEN</h1>
+  ${empty ? `<div class="soft" style="margin-top:14px"><b>So lernt Longbox dich kennen</b><p class="sm" style="margin:4px 0 0">Trag deine Comics ein, bewerte sie mit Sternen und markiere Filme als gesehen. Je mehr du bewertest, desto besser passen die Vorschläge.</p></div>` : ''}
+  ${nx.length ? `<div class="sec"><h2>Nächste Bände</h2><div class="sub">Was in deinen Reihen als Nächstes kommt oder fehlt</div><div class="hs">${nx.map(x => `<button class="tile" data-a="ser" data-v="${esc(x.g.k)}">${cov({ t: x.g.n.replace(/\s*\(.*\)/, ''), n: x.n, pub: x.g.pub }, 104, 156, x.gap ? '' : '')}<div class="tn">${esc(x.g.n)} ${x.n}</div><div class="tr" style="${x.gap ? 'color:var(--red);font-weight:700' : ''}">${x.gap ? 'Lücke in deiner Reihe' : x.wished ? (x.wished.date ? 'Erscheint ' + fmtD(x.wished.date) : 'Auf der Wunschliste') : 'Als Nächstes'}</div></button>`).join('')}</div></div>` : ''}
+  ${recRow(r, 'Könnte dir gefallen', ss.length ? 'Aus deiner Sammlung, deinen Sternen und deinen Filmen' : 'Aus den Filmen, die du gesehen hast')}
+  ${fav && fr.length ? recRow(fr, 'Weil du ' + FILMM[fav[0]].n + ' magst', 'Diese Comics passen dazu') : ''}
+  ${wsoon.length || up.length ? `<div class="sec"><h2>Bald</h2>${wsoon.map(w => `<div class="fl"><button class="row grow" data-a="wl" data-v="${w.id}" style="background:none;border:none;padding:0;text-align:left">${cov({ t: wTitle(w), n: w.n, pub: w.pub || (w.s && SERM[w.s] ? SERM[w.s].pub : '') }, 44, 64)}<div class="grow"><div class="b">${esc(wTitle(w))}${w.n ? ' · Band ' + w.n : ''}</div><div class="xs mut">Comic · ${fmtD(w.date)}</div></div></button><div class="cd"><b>${daysTo(w.date)}</b><span>Tage</span></div></div>`).join('')}${up.map(f => filmLine(f)).join('')}</div>` : ''}
+  <div class="sec"><h2>Wo fange ich an?</h2><div class="sub">Einstieg nach Figur</div><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${chs.map(([k, c]) => `<button class="chip" data-a="ch" data-v="${k}">${esc(c[0])}</button>`).join('')}</div></div>`;
+};
+
+/* ---------- Wunschliste ---------- */
+const wTitle = w => w.s && SERM[w.s] ? SERM[w.s].n : (w.sn || 'Ohne Titel');
+VIEWS.wun = () => {
+  const open = S.w.filter(w => !w.got), got = S.w.filter(w => w.got);
+  open.sort((a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : (a.date || '9999') > (b.date || '9999') ? 1 : (b.at || 0) - (a.at || 0));
+  return `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px"><div><h1>WUNSCHLISTE</h1><div class="xs mut">${open.length} ${open.length === 1 ? 'Wunsch' : 'Wünsche'}</div></div><button class="ib" data-a="wadd" aria-label="Wunsch hinzufügen">${ico('plus')}</button></div>
+  ${!open.length ? `<div class="empty"><h2>Noch keine Wünsche</h2><p class="sm mut">Tippe bei einem Vorschlag auf "Wunschliste" oder trag hier selbst etwas ein, auch mit Erscheinungstermin.</p><button class="btn sh" data-a="wadd">Wunsch eintragen</button></div>` : `<div style="margin-top:12px">${open.map(w => wLine(w)).join('')}</div>`}
+  ${got.length ? `<div class="sec"><h2>Gekauft</h2>${got.slice(0, 20).map(w => `<div class="fl"><div class="grow"><div class="b mut" style="text-decoration:line-through">${esc(wTitle(w))}${w.n ? ' · Band ' + w.n : ''}</div></div><button class="lk" data-a="wdel" data-v="${w.id}">Entfernen</button></div>`).join('')}</div>` : ''}`;
+};
+function wLine(w) {
+  const d = w.date ? daysTo(w.date) : null;
+  return `<div class="fl"><button class="row grow" data-a="wl" data-v="${w.id}" style="background:none;border:none;padding:0;text-align:left">${cov({ t: wTitle(w), n: w.n, pub: w.pub || (w.s && SERM[w.s] ? SERM[w.s].pub : '') }, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${esc(wTitle(w))}${w.n ? ' · Band ' + w.n : ''}</div><div class="xs mut">${w.date ? (d > 0 ? 'Erscheint am ' + fmtD(w.date) : d === 0 ? 'Erscheint heute' : 'Erschienen am ' + fmtD(w.date)) : 'Ohne Termin'}${w.note ? ' · ' + esc(w.note) : ''}</div></div></button>
+  ${d != null && d > 0 ? `<div class="cd"><b>${d}</b><span>${d === 1 ? 'Tag' : 'Tage'}</span></div>` : `<button class="btn w" data-a="wbuy" data-v="${w.id}" style="height:44px;padding:0 12px;font-size:12px">Gekauft</button>`}</div>`;
+}
+VIEWS.wl = v => {
+  const w = S.w.find(x => x.id === v.id); if (!w) return '';
+  U.wf = U.wf && U.wf.id === w.id ? U.wf : clone(w);
+  return wForm(U.wf, 0);
+};
+VIEWS.wnew = () => wForm(U.wf, 1);
+function wForm(f, isNew) {
+  return `<h1 style="margin:6px 0 14px">${isNew ? 'WUNSCH EINTRAGEN' : 'WUNSCH'}</h1><div class="col">
+  <label class="f">Reihe oder Titel<input class="in" data-w="sn" value="${esc(f.s && SERM[f.s] ? SERM[f.s].n : f.sn || '')}" placeholder="z. B. Absolute Batman" autocomplete="off"></label>
+  <div class="grid2"><label class="f">Band<input class="in" data-w="n" inputmode="numeric" value="${esc(f.n || '')}"></label><label class="f">Erscheint am<input class="in" type="date" data-w="date" value="${esc(f.date || '')}"></label></div>
+  <label class="f">Notiz<input class="in" data-w="note" value="${esc(f.note || '')}" placeholder="z. B. Variant-Cover, Händler"></label>
+  <label class="f">Link (optional)<input class="in" data-w="link" type="url" value="${esc(f.link || '')}" placeholder="https://"></label>
+  ${f.link ? `<a class="lk" href="${esc(f.link)}" target="_blank" rel="noopener">Link öffnen</a>` : ''}
+  <button class="btn sh full" data-a="wsave">Speichern</button>
+  ${isNew ? '' : `<button class="btn w full" data-a="wbuy" data-v="${f.id}">Gekauft: in die Sammlung</button><button class="lk" data-a="wdel" data-v="${f.id}">Wunsch löschen</button>`}</div>`;
+}
+
+/* ---------- Hinzufügen und Bearbeiten ---------- */
+VIEWS.add = () => `<h1 style="margin:6px 0 14px">COMIC HINZUFÜGEN</h1><div class="col">
+  <button class="btn sh full" data-a="scan">${ico('scan')} Barcode scannen</button>
+  <button class="btn w full" data-a="addcat">${ico('search')} Im Katalog suchen</button>
+  <button class="btn w full" data-a="addman">${ico('edit')} Selbst eintragen</button>
+  <p class="sm mut">Deutsche Ausgaben (Panini, Splitter, Carlsen …) haben eine ISBN, die Longbox in Buchdatenbanken nachschlägt. US-Hefte haben einen anderen Barcode, die trägst du am besten selbst ein.</p></div>`;
+VIEWS.cat = () => {
+  const q = norm(U.cq || '');
+  const own = ownSer();
+  const L = q ? K.SER.filter(s => norm([s.n, ...s.al, ...s.au, ...s.ch.map(c => K.CH[c] ? K.CH[c][0] : '')].join(' ')).includes(q)) : K.SER.filter(s => s.f.includes('e'));
+  return `<h1 style="margin:6px 0 12px">KATALOG</h1><input class="in" id="cq" type="search" placeholder="Reihe, Figur oder Autor" value="${esc(U.cq || '')}" autocomplete="off">
+  <div class="sub" style="margin:10px 0 4px">${q ? L.length + ' Treffer' : 'Gute Einstiege. Tippe oben, um zu suchen.'}</div>
+  <div id="cl">${catList(L, own)}</div>
+  <p class="sm mut">Nicht dabei? <button class="lk" data-a="addman">Selbst eintragen</button></p>`;
+};
+const catList = (L, own) => L.slice(0, 60).map(s => `<button class="li" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(s.n)}</div><div class="xs mut">${esc(pubName(s.pub))} · ${esc(s.au.slice(0, 2).join(', '))}</div></div>${own.has(s.id) ? '<span class="pill y">Hast du</span>' : ''}</button>`).join('');
+VIEWS.form = () => {
+  const f = U.f, s = f.s ? SERM[f.s] : null, isNew = !S.c[f.id];
+  return `<h1 style="margin:6px 0 12px">${isNew ? 'NEUER COMIC' : 'BEARBEITEN'}</h1>
+  ${U.fmsg ? `<div class="msg ${U.ferr ? 'err' : ''}" style="margin-bottom:12px">${esc(U.fmsg)}</div>` : ''}
+  <div class="row" style="align-items:flex-end;margin-bottom:14px">${cov({ t: s ? s.n.replace(/\s*\(.*\)/, '') : f.sn || f.t || 'Comic', n: f.n, pub: f.pub || (s && s.pub), img: f.img }, 90, 135, 'big')}
+   <div class="col" style="gap:8px;margin-left:8px"><label class="btn w" style="height:44px;font-size:13px">${ico('cam', 18)} Cover fotografieren<input type="file" id="cimg" accept="image/*" capture="environment" hidden></label>${f.img ? '<button class="lk" data-a="cimgx">Cover entfernen</button>' : ''}</div></div>
+  <div class="col">
+  <label class="f">Reihe<input class="in" data-f="sn" id="fsn" value="${esc(s ? s.n : f.sn || '')}" placeholder="z. B. Absolute Batman" autocomplete="off"></label>
+  <div class="xs" id="fsm" style="margin-top:-6px">${s ? `Erkannt: <b>${esc(s.n)}</b> (${esc(pubName(s.pub))}) <button class="lk" data-a="fsx" style="min-height:0;padding:0 0 0 6px">nicht richtig?</button>` : ''}</div>
+  <div class="grid2"><label class="f">Band<input class="in" data-f="n" inputmode="numeric" value="${esc(f.n || '')}"></label><label class="f">Verlag<select class="in" data-f="pub">${Object.entries(K.PUB).map(([k, v]) => `<option value="${k}" ${(f.pub || (s && s.pub) || 'andere') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label></div>
+  <label class="f">Titel der Ausgabe (optional)<input class="in" data-f="t" value="${esc(f.t || '')}" placeholder="z. B. Die Stadt der Fledermäuse"></label>
+  <label class="f">Autoren und Zeichner<input class="in" data-f="au" value="${esc(f.au || '')}"></label>
+  <div class="grid2"><label class="f">Format<select class="in" data-f="fmt">${Object.entries(FMT).map(([k, n]) => `<option value="${k}" ${f.fmt === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Sprache<select class="in" data-f="lang"><option value="de" ${f.lang !== 'en' ? 'selected' : ''}>Deutsch</option><option value="en" ${f.lang === 'en' ? 'selected' : ''}>Englisch</option></select></label></div>
+  <div class="grid2"><label class="f">Variante<input class="in" data-f="var" value="${esc(f.var || '')}" placeholder="z. B. Variant B"></label><label class="f">Zustand<select class="in" data-f="cond"><option value="">-</option>${COND.map(x => `<option ${f.cond === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
+  <div class="grid2"><label class="f">Kaufpreis (€)<input class="in" data-f="price" inputmode="decimal" value="${esc(f.price != null && f.price !== '' ? String(f.price).replace('.', ',') : '')}"></label><label class="f">Gekauft im<input class="in" type="month" data-f="bought" value="${esc(f.bought || '')}"></label></div>
+  <label class="f">Herausgeber in Deutschland<input class="in" data-f="verlag" value="${esc(f.verlag || '')}" placeholder="z. B. Panini"></label>
+  <label class="f">Lesestatus<select class="in" data-f="st">${Object.entries(STL).map(([k, n]) => `<option value="${k}" ${f.st === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+  <label class="f">Notiz<textarea class="in" data-f="note" rows="3">${esc(f.note || '')}</textarea></label>
+  <label class="f">ISBN oder Barcode<input class="in" data-f="isbn" inputmode="numeric" value="${esc(f.isbn || '')}"></label>
+  <button class="btn sh full" data-a="fsave">Speichern</button>
+  ${isNew ? '' : '<button class="lk" data-a="fdelc" style="color:var(--red)">Aus der Sammlung löschen</button>'}</div>`;
+};
+
+/* ---------- Scanner ---------- */
+VIEWS.scan = () => `<h1 style="margin:6px 0 12px">BARCODE SCANNEN</h1><div class="col">
+  <div class="scan"><video id="scv" playsinline muted autoplay></video><i></i></div>
+  <p id="scst" class="sm mut" style="margin:0" role="status">${U.scmsg ? esc(U.scmsg) : 'Kamera wird gestartet …'}</p>
+  <label class="btn w full">${ico('cam', 18)} Foto vom Barcode<input type="file" id="scf" accept="image/*" capture="environment" hidden></label>
+  <div class="row"><input class="in" id="scn" inputmode="numeric" placeholder="ISBN oder Nummer eintippen" autocomplete="off"><button class="btn" data-a="scnum" style="flex:none">Suchen</button></div>
+  <p class="xs mut" style="margin:0">Die ISBN steht über oder unter dem Barcode auf der Rückseite (beginnt mit 978).</p></div>`;
+let SC = null, BDET = null;
+async function detector() {
+  if (BDET) return BDET;
+  const F = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+  try { if ('BarcodeDetector' in window) { const ok = await window.BarcodeDetector.getSupportedFormats(); if (ok.includes('ean_13')) return (BDET = new window.BarcodeDetector({ formats: F.filter(f => ok.includes(f)) })); } } catch (e) { }
+  if (!window.BarcodeDetectionAPI) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/barcode/ponyfill.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const A = window.BarcodeDetectionAPI;
+  A.setZXingModuleOverrides({ locateFile: p => 'vendor/barcode/' + p });
+  return (BDET = new A.BarcodeDetector({ formats: F }));
+}
+const okCode = c => /^\d{8}$|^\d{12,14}$/.test(c);
+function scSt(t) { const n = $('#scst'); if (n) n.textContent = t; }
+async function scanStart() {
+  if (SC) return;
+  SC = { on: 1 };
+  const me = SC, v = $('#scv');
+  try {
+    const det = await detector();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    if (SC !== me) { st.getTracks().forEach(t => t.stop()); return; }
+    me.st = st; v.srcObject = st; await v.play().catch(() => {});
+    scSt('Halte den Barcode in den Rahmen.');
+    const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+    const loop = async () => {
+      if (SC !== me) return;
+      if (v.videoWidth) {
+        const w = v.videoWidth, h = v.videoHeight, cw = Math.round(w * 0.8), ch = Math.round(h * 0.5);
+        c.width = cw; c.height = ch; x.drawImage(v, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, cw, ch);
+        try { const r = await det.detect(c); const hit = r.find(b => okCode(b.rawValue)); if (hit && SC === me) { scanStop(); onCode(hit.rawValue); return; } } catch (e) { }
+      }
+      me.t = setTimeout(loop, 220);
+    };
+    loop();
+  } catch (e) {
+    console.warn(e);
+    if (SC === me) scSt(e && e.name === 'NotAllowedError' ? 'Longbox darf die Kamera nicht benutzen. Erlaube den Zugriff in den Einstellungen (Safari › Kamera) oder nimm unten ein Foto vom Barcode auf.' : 'Die Kamera lässt sich hier nicht starten. Nimm unten ein Foto vom Barcode auf oder tippe die Nummer ein.');
+  }
+}
+function scanStop() { if (!SC) return; clearTimeout(SC.t); if (SC.st) SC.st.getTracks().forEach(t => t.stop()); SC = null; }
+function scanSync() { if ($('#scv')) scanStart(); else scanStop(); }
+async function scanFile(file) {
+  scSt('Ich lese den Barcode …');
+  try {
+    const det = await detector(), bm = await createImageBitmap(file), c = document.createElement('canvas'), s = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+    c.width = Math.round(bm.width * s); c.height = Math.round(bm.height * s); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    const r = await det.detect(c), hit = r.find(b => okCode(b.rawValue));
+    if (hit) { scanStop(); onCode(hit.rawValue); } else scSt('Auf dem Foto habe ich keinen Barcode gefunden. Versuch es näher und scharf, oder tippe die Nummer ein.');
+  } catch (e) { console.warn(e); scSt('Das Foto ließ sich nicht lesen. Tippe die Nummer unter dem Barcode ein.'); }
+}
+// ISBN-10 in ISBN-13 umwandeln
+function isbn13(s) {
+  s = String(s || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+  if (/^\d{9}[\dX]$/.test(s)) { const b = '978' + s.slice(0, 9); let t = 0; for (let i = 0; i < 12; i++) t += +b[i] * (i % 2 ? 3 : 1); return b + ((10 - t % 10) % 10); }
+  return s;
+}
+const isIsbn = s => /^97[89]\d{10}$/.test(s);
+async function getJ(url, ms = 8000) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) return null; return await r.json(); } finally { clearTimeout(t); }
+}
+// Buchdaten zu einer ISBN: zuerst Google Books, dann Open Library
+async function lookIsbn(isbn) {
+  let out = null;
+  try {
+    const j = await getJ('https://www.googleapis.com/books/v1/volumes?q=isbn:' + isbn);
+    const v = j && j.items && j.items[0] && j.items[0].volumeInfo;
+    if (v && v.title) {
+      const im = v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail);
+      out = { t: [v.title, v.subtitle].filter(Boolean).join(': '), au: (v.authors || []).join(', '), verlag: v.publisher || '', date: v.publishedDate || '', pages: v.pageCount || 0, img: im ? im.replace(/^http:/, 'https:').replace('&edge=curl', '') : '', lang: v.language };
+    }
+  } catch (e) { }
+  if (!out || !out.img) {
+    try {
+      const j = await getJ('https://openlibrary.org/api/books?bibkeys=ISBN:' + isbn + '&format=json&jscmd=data');
+      const v = j && j['ISBN:' + isbn];
+      if (v && v.title) {
+        const o = { t: [v.title, v.subtitle].filter(Boolean).join(': '), au: (v.authors || []).map(a => a.name).join(', '), verlag: (v.publishers || [])[0] ? v.publishers[0].name : '', date: v.publish_date || '', pages: v.number_of_pages || 0, img: v.cover ? (v.cover.large || v.cover.medium || '') : '' };
+        out = out ? Object.assign(o, out, { img: out.img || o.img }) : o;
+      }
+    } catch (e) { }
+  }
+  return out;
+}
+async function onCode(code) {
+  code = isbn13(code);
+  const have = Object.values(S.c).find(c => c.isbn === code);
+  if (have) { toast('Den hast du schon: ' + cTitle(have)); U.st = [{ k: 'cm', id: have.id }]; render(); return; }
+  U.f = newF({ isbn: code });
+  if (!isIsbn(code)) {
+    U.fmsg = 'Das ist kein ISBN-Barcode (eher ein US-Heft oder eine Zeitschrift). Den kennen die Buchdatenbanken nicht. Trag die Ausgabe bitte selbst ein, die Nummer ist schon gespeichert.'; U.ferr = 0;
+    U.f.fmt = 'heft'; U.st[U.st.length - 1] = { k: 'form' }; render(); return;
+  }
+  scSt('Comic wird gesucht …');
+  let d = null, net = 0;
+  try { d = await lookIsbn(code); } catch (e) { net = 1; }
+  if (!navigator.onLine) net = 1;
+  if (d) {
+    const s = serMatch(d.t) || serMatch(d.t + ' ' + d.au);
+    Object.assign(U.f, { t: d.t, au: d.au, verlag: d.verlag, img: d.img, lang: d.lang === 'en' ? 'en' : 'de', n: volOf(d.t) || '', s: s ? s.id : '', sn: s ? '' : d.t.replace(/\s*[:\-–]?\s*(band|bd\.?|vol\.?|#)\s*\d+.*$/i, '').replace(/\s+\d{1,3}\s*$/, '').trim(), pub: s ? s.pub : guessPub(d.t + ' ' + d.verlag), fmt: d.pages && d.pages < 60 ? 'heft' : 'pb' });
+    U.fmsg = s ? 'Gefunden. Prüf kurz die Angaben und tippe auf Speichern.' : 'Gefunden. Ich kenne die Reihe nicht sicher, bitte prüfe Reihe und Band.'; U.ferr = 0;
+  } else {
+    U.fmsg = net ? 'Keine Verbindung. Trag den Comic selbst ein, die ISBN ist schon gespeichert.' : 'Diese ISBN kennen die Buchdatenbanken noch nicht. Trag den Comic bitte selbst ein, die ISBN ist schon gespeichert.'; U.ferr = 0;
+  }
+  U.st[U.st.length - 1] = { k: 'form' }; render(); scrollTo(0, 0);
+}
+function guessPub(t) {
+  const n = norm(t);
+  if (/\b(batman|superman|wonder woman|joker|justice league|green lantern|flash|aquaman|harley|nightwing|dc)\b/.test(n)) return 'dc';
+  if (/\b(marvel|spider|avengers|x men|hulk|thor|iron man|captain america|deadpool|wolverine|daredevil|venom)\b/.test(n)) return 'marvel';
+  if (/\b(image|invincible|saga|spawn|walking dead)\b/.test(n)) return 'image';
+  if (/\b(manga|carlsen manga|tokyopop|egmont manga)\b/.test(n)) return 'manga';
+  return 'andere';
+}
+function newF(o) { return Object.assign({ id: uid(), t: '', s: '', sn: '', n: '', pub: '', au: '', fmt: 'pb', lang: 'de', var: '', cond: '', price: '', bought: today().slice(0, 7), verlag: '', st: 'u', stars: 0, note: '', isbn: '', img: '' }, o || {}); }
+
+/* Cover-Foto verkleinern (Hochformat, 360 px hoch, JPEG) */
+async function shrink(file) {
+  const bm = await createImageBitmap(file), h = Math.min(480, bm.height), w = Math.round(bm.width * h / bm.height);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(bm, 0, 0, w, h);
+  return c.toDataURL('image/jpeg', 0.72);
+}
+
+/* ---------- Menü und Einstellungen ---------- */
+VIEWS.menu = () => `<h1 style="margin:6px 0 14px">MENÜ</h1>
+  <div class="col">${acctCard()}
+  <div class="card col" style="gap:4px"><h2 style="font-size:18px">Einstellungen</h2>
+   <label class="sw"><span><b>Regal-Ansicht</b><br><span class="xs mut">In der Sammlung zwischen Liste und Regal wechseln</span></span><input type="checkbox" data-a2="shelf" ${S.set.shelf ? 'checked' : ''}></label></div>
+  <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
+  <button class="lk" data-a="legal">Datenschutz und Impressum</button>
+  <p class="xs mut">Longbox · Buchdaten von Google Books und Open Library. Filmtermine ohne Gewähr, sie können sich ändern.</p></div>`;
+VIEWS.legal = () => {
+  const L = CFG.legal || {};
+  return `<h1 style="margin:6px 0 14px">DATENSCHUTZ</h1><div class="col sm">
+  <p><b>Wer ist verantwortlich?</b><br>${L.name ? esc(L.name) + '<br>' + esc(L.strasse || '') + '<br>' + esc(L.ort || '') + '<br>' + esc(L.mail || '') : 'Angaben folgen.'}</p>
+  <p><b>Was wird gespeichert?</b><br>Deine Sammlung, Bewertungen, Filme und Wünsche liegen auf deinem Gerät. Mit Konto werden sie verschlüsselt übertragen und in einer Datenbank (Supabase, Server in Frankfurt) gespeichert, damit sie auf allen deinen Geräten gleich sind. Das Konto ist dasselbe wie bei armoire und Lumi. Nur du kannst deine Einträge sehen.</p>
+  <p><b>Buchdaten</b><br>Wenn du eine ISBN scannst, fragt Longbox Google Books und Open Library nach Titel und Cover. Dabei werden nur die ISBN und deine IP-Adresse übertragen. Cover-Bilder werden von dort geladen.</p>
+  <p><b>Kamera</b><br>Das Kamerabild zum Scannen wird nur auf deinem Gerät ausgewertet und nicht gespeichert. Ein Cover-Foto wird verkleinert bei deinem Comic gespeichert.</p>
+  <p><b>Links</b><br>"Als Figur finden" und Suchlinks öffnen Google in einem neuen Fenster. Erst dann gelten die Regeln von Google.</p>
+  <p><b>Löschen</b><br>Einträge löschst du in der App. Dein ganzes Konto kannst du in armoire unter Konto löschen, das löscht auch die Daten von Longbox.</p>
+  <p class="xs mut">Dieser Text ist keine Rechtsberatung.</p></div>`;
+};
+
+/* ---------- Eigener Film ---------- */
+VIEWS.fnew = () => `<h1 style="margin:6px 0 14px">EIGENER EINTRAG</h1><div class="col">
+  <label class="f">Titel<input class="in" id="fn_n" autocomplete="off"></label>
+  <div class="grid2"><label class="f">Art<select class="in" id="fn_t"><option value="f">Film</option><option value="s">Serie</option></select></label><label class="f">Erscheinungsdatum<input class="in" type="date" id="fn_d"></label></div>
+  <label class="f">Gehört zu<select class="in" id="fn_u"><option value="marvel">Marvel</option><option value="dc">DC</option><option value="andere" selected>Andere</option></select></label>
+  <button class="btn sh full" data-a="fsavef">Speichern</button></div>`;
+
+/* ========== Aktionen ========== */
+const H = {
+  home() { U.st = []; U.tab = 'samm'; render(); },
+  back() { back(); },
+  tab(v) { U.st = []; U.tab = v; U.toast = null; render(); scrollTo(0, 0); },
+  menu() { go({ k: 'menu' }); },
+  konto() { go({ k: 'menu' }); },
+  legal() { go({ k: 'legal' }); },
+  scan() { U.scmsg = ''; if (cur() && cur().k === 'scan') return; go({ k: 'scan' }); },
+  add() { go({ k: 'add' }); },
+  addcat() { U.cq = ''; go({ k: 'cat' }); },
+  addman() { U.f = newF(); U.fmsg = ''; go({ k: 'form' }); },
+  addser(v) { const s = SERM[v]; U.f = newF({ s: v, pub: s.pub, au: s.au.join(', '), n: s.f.includes('1') ? '' : 1 }); U.fmsg = 'Trag Band und Ausgabe ein und tippe auf Speichern.'; go({ k: 'form' }); },
+  pub(v) { U.pub = v; render(); },
+  sview(v) { S.set.view = v; save(); render(); },
+  ser(v) { go({ k: 'ser', id: v }); },
+  cm(v) { go({ k: 'cm', id: v }); },
+  kat(v) { go({ k: 'kat', id: v }); },
+  ch(v) { go({ k: 'ch', id: v }); },
+  fl(v) { go({ k: 'fl', id: v }); },
+  wl(v) { U.wf = null; go({ k: 'wl', id: v }); },
+  edit(v) { U.f = clone(S.c[v]); U.fmsg = ''; go({ k: 'form' }); },
+  cst(v) { const c = S.c[cur().id]; c.st = v; if (v === 'd' && !c.readAt) c.readAt = today(); if (v !== 'd') delete c.readAt; save(); U.keep = 1; render(); },
+  cstar(v) { const c = S.c[cur().id]; c.stars = c.stars === +v ? 0 : +v; if (c.stars && c.st === 'u') { c.st = 'd'; c.readAt = today(); } save(); U.keep = 1; render(); },
+  lend() { const c = S.c[cur().id]; const to = prompt('An wen hast du ihn verliehen?'); if (!to || !to.trim()) return; c.lent = { to: to.trim().slice(0, 40), at: today() }; save(); U.keep = 1; render(); },
+  lback() { delete S.c[cur().id].lent; save(); U.keep = 1; render(); },
+  sread(v) { S.c[v].st = 'r'; save(); U.keep = 1; render(); },
+  sdone(v) { const c = S.c[v]; c.st = 'd'; c.readAt = today(); save(); toast('Gelesen: ' + cTitle(c) + '. Tipp drauf für Sterne.'); U.keep = 1; render(); },
+  quick(v) {
+    const [k, n] = v.split('|'), g = groups()[k], c0 = g.items[g.items.length - 1];
+    const c = newF({ s: c0.s, sn: c0.sn, pub: c0.pub, au: c0.au, fmt: c0.fmt, lang: c0.lang, verlag: c0.verlag, n: +n, added: Date.now() });
+    S.c[c.id] = c; doneWish(c); save(); toast('Band ' + n + ' eingetragen.'); U.keep = 1; render();
+  },
+  wquick(v) {
+    const [k, n] = v.split('|'), g = groups()[k], c0 = g.items[0];
+    S.w.push({ id: uid(), s: c0.s, sn: c0.s ? '' : g.n, pub: g.pub, n: +n, date: '', note: '', at: Date.now() }); save();
+    toast('Band ' + n + ' steht auf der Wunschliste. Trag dort den Termin ein.'); U.keep = 1; render();
+  },
+  wser(v) { const s = SERM[v]; S.w.push({ id: uid(), s: v, pub: s.pub, n: s.f.includes('1') ? '' : 1, date: '', note: '', at: Date.now() }); save(); toast('Auf der Wunschliste.'); U.keep = 1; render(); },
+  wadd() { U.wf = { id: uid(), s: '', sn: '', n: '', date: '', note: '', link: '' }; go({ k: 'wnew' }); },
+  wsave() {
+    const f = U.wf; readW();
+    if (!f.s && !f.sn) { toast('Bitte einen Titel eintragen.'); return; }
+    const i = S.w.findIndex(x => x.id === f.id), o = Object.assign({ at: Date.now() }, i >= 0 ? S.w[i] : {}, f);
+    if (i >= 0) S.w[i] = o; else S.w.push(o);
+    U.wf = null; save(); back(); toast('Gespeichert.');
+  },
+  wdel(v) { const i = S.w.findIndex(x => x.id === v); if (i < 0) return; const o = S.w[i]; S.w.splice(i, 1); save(); U.undo = () => { S.w.splice(i, 0, o); save(); }; if (cur() && cur().k === 'wl') U.st.pop(); toast('Wunsch gelöscht.', 1); render(); },
+  wbuy(v) {
+    const w = S.w.find(x => x.id === v); if (!w) return; if (U.wf && U.wf.id === v) readW();
+    const s = w.s ? SERM[w.s] : null;
+    U.f = newF({ s: w.s || '', sn: w.s ? '' : w.sn, n: w.n || '', pub: w.pub || (s ? s.pub : ''), au: s ? s.au.join(', ') : '', note: w.note || '', wid: w.id });
+    U.fmsg = 'Prüf die Angaben und tippe auf Speichern. Der Wunsch wird dann abgehakt.'; U.ferr = 0;
+    U.st = [{ k: 'form' }]; render(); scrollTo(0, 0);
+  },
+  fsx() { U.f.s = ''; readF(); U.f.s = ''; U.keep = 1; render(); },
+  cimgx() { readF(); U.f.img = ''; U.keep = 1; render(); },
+  fsave() {
+    readF(); const f = U.f;
+    if (!f.s && !f.sn && !f.t) { U.fmsg = 'Bitte trag mindestens die Reihe ein.'; U.ferr = 1; render(); scrollTo(0, 0); return; }
+    if (!f.s && f.sn) { const m = serMatch(f.sn); if (m && norm(m.n.replace(/\(.*?\)/, '')).length >= norm(f.sn).length - 2) { f.s = m.id; f.sn = ''; } }
+    f.n = +f.n || ''; f.price = f.price === '' ? '' : +String(f.price).replace(',', '.') || '';
+    const isNew = !S.c[f.id];
+    if (isNew) f.added = Date.now();
+    if (f.st === 'd' && !f.readAt) f.readAt = today();
+    const wid = f.wid; delete f.wid;
+    S.c[f.id] = f; if (wid) { const w = S.w.find(x => x.id === wid); if (w) w.got = 1; } else if (isNew) doneWish(f);
+    save(); U.f = null;
+    U.st = [{ k: 'cm', id: f.id }]; render(); scrollTo(0, 0);
+    toast(isNew ? 'In deiner Sammlung.' : 'Gespeichert.');
+  },
+  fdelc() {
+    const id = U.f.id, o = S.c[id]; if (!o) return;
+    delete S.c[id]; save(); U.undo = () => { S.c[id] = o; save(); };
+    U.st = []; U.tab = 'samm'; toast('Gelöscht.', 1); render();
+  },
+  undo() { if (U.undo) { U.undo(); U.undo = null; } U.toast = null; render(); },
+  scnum() { const n = ($('#scn').value || '').replace(/[^0-9Xx]/g, ''); if (n.length < 8) { scSt('Bitte die ganze Nummer eintippen (10 oder 13 Ziffern).'); return; } scanStop(); onCode(n); },
+  fw(v) { U.fw = v; render(); },
+  fo(v) { U.fo = v; U.keep = 1; render(); },
+  fseen(v) { const m = S.m[v] = S.m[v] || {}; if (m.st === 'seen') { delete m.st; delete m.stars; } else { m.st = 'seen'; m.at = Date.now(); } clean(v); save(); U.keep = 1; render(); },
+  fwant(v) { const m = S.m[v] = S.m[v] || {}; m.st = m.st === 'want' ? '' : 'want'; m.at = Date.now(); clean(v); save(); U.keep = 1; render(); },
+  fst(v) { const id = cur().id, m = S.m[id] = S.m[id] || {}; if (m.st === v) { delete m.st; delete m.stars; } else { m.st = v; m.at = Date.now(); if (v !== 'seen') delete m.stars; } clean(id); save(); U.keep = 1; render(); },
+  fstar(v) { const id = cur().id, m = S.m[id]; m.stars = m.stars === +v ? 0 : +v; save(); U.keep = 1; render(); },
+  fadd() { go({ k: 'fnew' }); },
+  fsavef() {
+    const n = ($('#fn_n').value || '').trim(); if (!n) { toast('Bitte einen Titel eintragen.'); return; }
+    const id = 'own-' + uid(); S.of[id] = { id, n: n.slice(0, 80), t: $('#fn_t').value, d: $('#fn_d').value || today(), u: $('#fn_u').value === 'andere' ? 'eigen' : $('#fn_u').value === 'dc' ? 'dc' : 'marvel' };
+    save(); U.st = [{ k: 'fl', id }]; render();
+  },
+  fdel(v) { delete S.of[v]; delete S.m[v]; save(); U.st = []; render(); },
+  exp() {
+    const blob = new Blob([JSON.stringify({ app: 'Longbox', at: new Date().toISOString(), konto: CL.email || null, daten: S }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'longbox-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  },
+  upd() { location.reload(); }
+};
+function clean(id) { const m = S.m[id]; if (m && !m.st && !m.own && !m.stars) delete S.m[id]; }
+function doneWish(c) { const w = S.w.find(w => !w.got && (c.s ? w.s === c.s : norm(w.sn) === norm(c.sn)) && (!w.n || +w.n === +c.n)); if (w) { w.got = 1; toast('Wunsch abgehakt: ' + wTitle(w) + (w.n ? ' · Band ' + w.n : '')); } }
+function readF() {
+  document.querySelectorAll('[data-f]').forEach(n => { U.f[n.dataset.f] = n.value.trim(); });
+  if (U.f.sn && U.f.s && SERM[U.f.s] && norm(U.f.sn) !== norm(SERM[U.f.s].n)) U.f.s = '';
+  if (U.f.s) U.f.sn = '';
+}
+function readW() {
+  document.querySelectorAll('[data-w]').forEach(n => { U.wf[n.dataset.w] = n.value.trim(); });
+  const f = U.wf;
+  if (f.s && SERM[f.s] && norm(f.sn) !== norm(SERM[f.s].n)) f.s = '';
+  if (!f.s && f.sn) { const m = serMatch(f.sn); if (m && norm(m.n.replace(/\(.*?\)/, '')).length >= norm(f.sn).length - 2) { f.s = m.id; f.pub = m.pub; } }
+  if (f.s) f.sn = '';
+  f.n = +f.n || '';
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type === 'checkbox')) return;
+  const f = H[el.dataset.a]; if (!f) return;
+  e.preventDefault(); f(el.dataset.v, el);
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { U.q = t.value; const n = $('#sl'); if (n) { const G = Object.values(groups()), q = norm(U.q); const L = G.filter(g => (!U.pub || g.pub === U.pub) && (!q || norm(g.n + ' ' + g.items.map(c => (c.t || '') + ' ' + (c.au || '')).join(' ')).includes(q))).sort((a, b) => b.added - a.added); n.innerHTML = S.set.shelf && S.set.view === 'shelf' ? shelfHTML(L) : listHTML(L); } }
+  if (t.id === 'cq') { U.cq = t.value; const q = norm(U.cq); const L = q ? K.SER.filter(s => norm([s.n, ...s.al, ...s.au, ...s.ch.map(c => K.CH[c] ? K.CH[c][0] : '')].join(' ')).includes(q)) : K.SER.filter(s => s.f.includes('e')); const n = $('#cl'); if (n) n.innerHTML = catList(L, ownSer()); }
+  if (t.id === 'fsn' && U.f) { const m = serMatch(t.value); const n = $('#fsm'); if (n) n.innerHTML = m && norm(t.value).length >= norm(m.n.replace(/\(.*?\)/, '')).length - 2 ? `Erkannt: <b>${esc(m.n)}</b> (${esc(pubName(m.pub))})` : ''; if (m) { const p = document.querySelector('[data-f="pub"]'); if (p) p.value = m.pub; } }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.a2 === 'shelf') { S.set.shelf = t.checked ? 1 : 0; save(); return; }
+  if (t.dataset.a2 === 'fown') { const id = cur().id, m = S.m[id] = S.m[id] || {}; if (t.value) m.own = t.value; else delete m.own; clean(id); save(); return; }
+  if (t.id === 'scf') { const f = t.files && t.files[0]; if (f) scanFile(f); t.value = ''; return; }
+  if (t.id === 'cimg') { const f = t.files && t.files[0]; if (!f) return; readF(); try { U.f.img = await shrink(f); } catch (err) { toast('Das Foto ließ sich nicht laden.'); } t.value = ''; U.keep = 1; render(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'scn') { e.preventDefault(); H.scnum(); }
+  if (e.target.id === 'pw' || e.target.id === 'em') { e.preventDefault(); (CL.mode === 'new' ? H.signup : H.login)(); }
+});
+
+/* ========== Konto und Abgleich (Supabase, dasselbe Konto wie armoire und Lumi) ========== */
+const CFG = window.LONGBOX_CONFIG || {};
+const MDEF = { uid: '', cur: '', h: {}, mt: {} };
+let M = clone(MDEF);
+let sb = null;
+const CL = { st: 'off', uid: '', email: '', msg: '', err: '', step: 'login', busy: 0, again: 0, mode: 'in' };
+function stab(v) {
+  if (Array.isArray(v)) return '[' + v.map(stab).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stab(v[k])).join(',') + '}';
+  return JSON.stringify(v ?? null);
+}
+function hsh(v) { const s = stab(v); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length; }
+// Ein Eintrag je Comic (c/), je Film (m/), je eigenem Film (f/), dazu Wunschliste und Einstellungen
+function keysOf() {
+  const o = { w: S.w, set: S.set };
+  for (const [k, v] of Object.entries(S.c)) o['c/' + k] = v;
+  for (const [k, v] of Object.entries(S.m)) o['m/' + k] = v;
+  for (const [k, v] of Object.entries(S.of)) o['f/' + k] = v;
+  return o;
+}
+function setK(k, v) {
+  if (k === 'w') S.w = Array.isArray(v) ? v : [];
+  else if (k === 'set') S.set = Object.assign(clone(DEF.set), v || {});
+  else { const p = k.slice(0, 2), id = k.slice(2), T = p === 'c/' ? S.c : p === 'm/' ? S.m : p === 'f/' ? S.of : null; if (!T) return; if (v) T[id] = v; else delete T[id]; }
+}
+const saveM = () => kvSet('sync', M).catch(() => {});
+let dirtyT;
+function cDirty() {
+  if (!CL.uid) return;
+  const now = Date.now();
+  for (const [k, v] of Object.entries(keysOf())) if (M.h[k] !== hsh(v)) M.mt[k] = now;
+  for (const k of Object.keys(M.h)) if (!(k in keysOf())) M.mt[k] = now;
+  saveM();
+  clearTimeout(dirtyT); dirtyT = setTimeout(cSync, 1500);
+}
+async function cSync() {
+  if (!sb || !CL.uid) return;
+  if (CL.busy) { CL.again = 1; return; }
+  if (!navigator.onLine) { CL.msg = 'Offline. Wird abgeglichen, sobald du wieder online bist.'; acctR(); return; }
+  CL.busy = 1; CL.err = ''; acctR();
+  let changed = false;
+  try {
+    const first = !M.cur;
+    const from = M.cur ? new Date(Date.parse(M.cur) - 60000).toISOString() : '1970-01-01T00:00:00Z';
+    let maxT = M.cur || '';
+    for (let page = 0; ; page++) {
+      const { data, error } = await sb.from('longbox_records').select('k,data,deleted,updated_at').gt('updated_at', from).order('updated_at').range(page * 500, page * 500 + 499);
+      if (error) throw error;
+      const loc = keysOf();
+      for (const r of data) {
+        const rv = r.deleted ? null : r.data, rh = hsh(rv), lh = hsh(loc[r.k]);
+        if (rh !== lh) {
+          const localNewer = M.h[r.k] !== lh && (M.mt[r.k] || 0) > Date.parse(r.updated_at);
+          if (first || !localNewer) { setK(r.k, rv); M.h[r.k] = rh; delete M.mt[r.k]; changed = true; }
+        } else { M.h[r.k] = rh; delete M.mt[r.k]; }
+        if (r.updated_at > maxT) maxT = r.updated_at;
+      }
+      if (data.length < 500) break;
+    }
+    const all = keysOf(), rows = [];
+    for (const [k, v] of Object.entries(all)) if (M.h[k] !== hsh(v)) rows.push({ k, data: v ?? null, deleted: false });
+    for (const k of Object.keys(M.h)) if (!(k in all) && M.h[k] !== hsh(null)) rows.push({ k, data: null, deleted: true });
+    for (let i = 0; i < rows.length; i += 200) {
+      const part = rows.slice(i, i + 200);
+      const { data, error } = await sb.from('longbox_records').upsert(part, { onConflict: 'user_id,k' }).select('k,updated_at');
+      if (error) throw error;
+      for (const r of data) {
+        const row = part.find(x => x.k === r.k);
+        M.h[r.k] = hsh(row.deleted ? null : row.data); delete M.mt[r.k];
+        if (r.updated_at > maxT) maxT = r.updated_at;
+      }
+    }
+    for (const k of Object.keys(M.h)) if (M.h[k] === hsh(null) && !(k in all)) delete M.h[k];
+    M.cur = maxT || new Date().toISOString(); M.uid = CL.uid;
+    await saveM();
+    CL.msg = 'Abgeglichen um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    console.warn(e);
+    CL.err = /longbox_records|schema cache|does not exist|404/i.test(String(e && (e.message || e.code))) ? 'Auf dem Server fehlt noch die Tabelle für Longbox. Bitte supabase/setup.sql einmal im Supabase SQL Editor ausführen (Anleitung SETUP.md).' : 'Abgleich fehlgeschlagen. Deine Daten bleiben auf dem Gerät und werden später abgeglichen.';
+  }
+  CL.busy = 0;
+  if (changed) { fixS(); kvSet('state', S).catch(() => {}); U.keep = 1; render(); } else acctR();
+  if (CL.again) { CL.again = 0; setTimeout(cSync, 400); }
+}
+function acctR() { const n = $('#acct'); if (n) n.outerHTML = acctCard(); }
+function acctCard() {
+  if (CL.st === 'off') return `<div class="card col" id="acct"><h2 style="font-size:18px">Konto</h2><p class="sm mut" style="margin:0">Konten sind gerade nicht erreichbar. Longbox speichert alles auf diesem Gerät.</p></div>`;
+  const m = (CL.err ? `<div class="err">${esc(CL.err)}</div>` : '') + (CL.msg ? `<div class="ok">${esc(CL.msg)}</div>` : '');
+  if (CL.st === 'in' && CL.step === 'newpw') return `<div class="card col" id="acct"><h2 style="font-size:18px">Neues Passwort</h2><label class="f">Neues Passwort<input class="in" type="password" id="pw1" autocomplete="new-password"></label>${m}<button class="btn" data-a="newpw">Speichern</button></div>`;
+  if (CL.st === 'in') return `<div class="card col" id="acct"><h2 style="font-size:18px">Konto</h2><p class="sm" style="margin:0">Angemeldet als <b>${esc(CL.email)}</b>. Deine Sammlung wird zwischen deinen Geräten abgeglichen.</p>${m}<button class="btn w" data-a="syncnow" ${CL.busy ? 'disabled' : ''}>${CL.busy ? 'Wird abgeglichen …' : 'Jetzt abgleichen'}</button><button class="lk" data-a="logout">Abmelden</button></div>`;
+  const nw = CL.mode === 'new';
+  return `<div class="card col" id="acct"><h2 style="font-size:18px">Konto</h2>
+   <div class="seg"><button class="${nw ? '' : 'on'}" data-a="amode" data-v="in">Anmelden</button><button class="${nw ? 'on' : ''}" data-a="amode" data-v="new">Neues Konto</button></div>
+   <p class="sm mut" style="margin:0">${nw ? 'Neu hier? Trag deine E-Mail ein und denk dir ein Passwort aus (mindestens 8 Zeichen). Danach kommt eine Mail mit einem Link zum Bestätigen.' : 'Du hast schon ein Konto aus armoire oder Lumi? Dann meldest du dich hier mit denselben Daten an.'}</p>
+   <label class="f">E-Mail<input class="in" type="email" id="em" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(CL.email)}"></label>
+   <label class="f">${nw ? 'Neues Passwort (mind. 8 Zeichen)' : 'Passwort'}<input class="in" type="password" id="pw" autocomplete="${nw ? 'new-password' : 'current-password'}"></label>${m}
+   <button class="btn sh" data-a="${nw ? 'signup' : 'login'}" ${CL.busy ? 'disabled' : ''}>${nw ? 'Konto anlegen' : 'Anmelden'}</button>
+   ${nw ? '' : '<button class="lk" data-a="forgot">Passwort vergessen</button>'}</div>`;
+}
+const AUTHERR = m => /invalid login/i.test(m) ? 'E-Mail oder Passwort stimmt nicht.' : /not confirmed/i.test(m) ? 'Bitte bestätige zuerst deine E-Mail: Tippe auf den Link in der Mail (auch im Spam-Ordner nachsehen). Danach hier anmelden.' : /already registered/i.test(m) ? 'Für diese E-Mail gibt es schon ein Konto (vielleicht aus armoire oder Lumi). Bitte anmelden.' : /password should be at least|weak/i.test(m) ? 'Das Passwort ist zu kurz oder zu einfach. Nimm mindestens 8 Zeichen.' : /rate limit|too many/i.test(m) ? 'Zu viele Versuche. Bitte kurz warten.' : 'Das hat nicht geklappt: ' + m;
+function creds() { CL.email = ($('#em')?.value || '').trim(); return [CL.email, $('#pw')?.value || '']; }
+Object.assign(H, {
+  async login() {
+    const [email, password] = creds();
+    if (!email || !password) { CL.err = 'Bitte E-Mail und Passwort eintragen.'; CL.msg = ''; acctR(); return; }
+    CL.busy = 1; CL.err = ''; CL.msg = ''; acctR();
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    CL.busy = 0; if (error) CL.err = AUTHERR(error.message) + (/invalid login/i.test(error.message) ? ' Noch kein Konto? Tippe oben auf „Neues Konto“.' : ''); acctR();
+  },
+  amode(v) { CL.mode = v; CL.err = ''; CL.msg = ''; CL.email = ($('#em')?.value || CL.email || '').trim(); acctR(); },
+  async signup() {
+    const [email, password] = creds();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { CL.err = 'Bitte gib eine gültige E-Mail-Adresse ein.'; CL.msg = ''; acctR(); return; }
+    if (password.length < 8) { CL.err = 'Bitte wähle ein Passwort mit mindestens 8 Zeichen.'; CL.msg = ''; acctR(); return; }
+    CL.busy = 1; CL.err = ''; CL.msg = ''; acctR();
+    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+    CL.busy = 0;
+    if (error) { CL.err = AUTHERR(error.message); if (/already registered/i.test(error.message)) CL.mode = 'in'; }
+    else if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { CL.mode = 'in'; CL.err = 'Für diese E-Mail gibt es schon ein Konto (vielleicht aus armoire oder Lumi). Melde dich mit deinem Passwort an oder tippe auf „Passwort vergessen“.'; }
+    else if (!data.session) { CL.mode = 'in'; CL.msg = 'Fast geschafft: Bitte bestätige deine E-Mail über den Link in der Mail und melde dich dann hier an. Keine Mail da? Schau im Spam-Ordner nach.'; }
+    acctR();
+  },
+  async forgot() {
+    const [email] = creds();
+    if (!email) { CL.err = 'Bitte zuerst deine E-Mail eintragen.'; CL.msg = ''; acctR(); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    CL.err = error ? AUTHERR(error.message) : ''; CL.msg = error ? '' : 'Wir haben dir eine Mail zum Zurücksetzen geschickt.'; acctR();
+  },
+  async newpw() {
+    const pw = $('#pw1')?.value || '';
+    const { error } = await sb.auth.updateUser({ password: pw });
+    if (error) { CL.err = AUTHERR(error.message); CL.msg = ''; } else { CL.step = 'login'; CL.err = ''; CL.msg = 'Passwort geändert.'; }
+    render();
+  },
+  async logout() { await sb.auth.signOut(); CL.msg = 'Abgemeldet. Deine Daten bleiben auf diesem Gerät.'; acctR(); },
+  syncnow() { cSync(); }
+});
+async function onSession(sess) {
+  const id = sess?.user?.id || '';
+  if (!id) { CL.st = 'out'; CL.uid = ''; acctR(); if (!U.st.length && U.tab === 'samm' && !Object.keys(S.c).length) render(); return; }
+  CL.email = sess.user.email || ''; CL.st = 'in';
+  if (CL.uid === id) { acctR(); return; }
+  if (M.uid && M.uid !== id) {
+    if (!confirm('Auf diesem Gerät sind Daten eines anderen Kontos. Sollen sie durch die Daten dieses Kontos ersetzt werden?')) { await sb.auth.signOut(); return; }
+    S = clone(DEF); M = clone(MDEF); U.st = []; U.tab = 'samm'; await kvSet('state', S); await saveM(); render();
+  }
+  CL.uid = id;
+  acctR();
+  cSync();
+}
+async function cloudInit() {
+  if (!CFG.supabaseUrl || !CFG.supabaseKey || !window.supabase) return;
+  try {
+    // Gleicher Speicherschlüssel wie bei den anderen Apps nicht nötig: Jede App hat eine eigene Adresse und meldet sich einmal an.
+    sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'longbox-auth' } });
+    CL.st = 'out';
+    sb.auth.onAuthStateChange((ev, sess) => {
+      if (ev === 'PASSWORD_RECOVERY') { CL.step = 'newpw'; U.st = [{ k: 'menu' }]; render(); }
+      setTimeout(() => onSession(sess), 0);
+    });
+    const { data } = await sb.auth.getSession();
+    await onSession(data.session);
+  } catch (e) { console.warn(e); CL.st = 'off'; }
+}
+addEventListener('online', () => CL.uid && cSync());
+const flush = () => { clearTimeout(saveT); kvSet('state', S).catch(() => {}); };
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') { flush(); scanStop(); return; }
+  if (CL.uid) cSync();
+  scanSync();
+  if (window.__swr) window.__swr.update().catch(() => {});
+});
+addEventListener('scroll', () => { const h = $('header.top'); if (h) h.classList.toggle('sh', scrollY > 4); }, { passive: true });
+
+/* ========== Start ========== */
+(async function start() {
+  try { const s = await kvGet('state'); if (s) S = s; } catch (e) { }
+  try { const m = await kvGet('sync'); if (m) M = Object.assign(clone(MDEF), m); } catch (e) { }
+  fixS(); render();
+  cloudInit();
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(r => { window.__swr = r; }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) $('#upd').style.display = 'block'; });
+  }
+})();
+</script>
+</body>
+</html>

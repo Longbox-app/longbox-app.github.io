@@ -1,0 +1,36 @@
+# Longbox – Comics, Filme, Serien (Projektkontext für Claude Code)
+
+Besitzer: Marvin. Sprache der App und aller Antworten: Deutsch. Keine Emojis. Mobile-first PWA (iPhone, Home-Bildschirm). Marvin arbeitet nur am iPad: jeden Schritt, den er selbst machen muss, einzeln und einfach erklären. Ausgerichtet auf deutsche Ausgaben (ISBN).
+
+## Technik
+- `index.html` (HTML, CSS, Vanilla JS, kein Build), `katalog.js` (eigener Katalog: Reihen `SER`, Figuren `CH`, Filme/Serien `FILM`, Verlage `PUB`, Linien `LINE`, Welten `WORLD`), `config.js` (`LONGBOX_CONFIG`: Supabase-URL und publishable Key von armoire, Impressum `legal`), `manifest.json`, `sw.js` (bei jeder Veröffentlichung `VERSION` hochzählen, jetzt `longbox-v1`), `icon.svg` + PNGs (per Playwright aus icon.svg gerendert), `vendor/supabase.js` (2.120.0 UMD), `vendor/barcode/` (zxing-Ponyfill aus Lumi, MIT), `fonts/` (Anton, Archivo 400/500/700, OFL), `supabase/setup.sql`, `SETUP.md` (Anleitung für Marvin).
+- Zustand `S` in IndexedDB (db "longbox", store "kv", key "state"), Sync-Meta `M` unter "sync". `fixS()` ergänzt Felder. `render()` = try/catch um `render0()` mit Fehlerkarte.
+- UI: Event-Delegation `data-a`/`data-v`, Handler-Map `H`. Tabs `U.tab`: samm (Sammlung), stap (Lesestapel), film, ent (Entdecken), wun (Wünsche). Unteransichten als Stapel `U.st` ({k, id}), Ansichten in `VIEWS` (ser, cm, kat, ch, fl, wl, wnew, add, cat, form, scan, menu, legal, fnew). Zurück = `back()`.
+- Nie zwei globale Funktionen gleichen Namens (Lehre aus armoire). Cloud-Funktionen heißen `c…` (`cSync`, `cDirty`, `cloudInit`).
+
+## Design
+Mix aus Entwurf A (Rasterdruck) und C (Kiosk), Design-Board Artifact FoARJ37W8yaN7dHvrgxxTp ("A + C · Mix"). Weiß, Sand #f4f2ec, Tinte #14161c, Rot #e23b2e, Gelb #ffd400. Überschriften Anton in Großbuchstaben, Text Archivo. Dicke schwarze Rahmen, harte Versatzschatten (`.sh`), Rasterpunkte (`.ht`, `.hr`). Cover ohne Foto werden gezeichnet (`cov`: Farbe aus Hash des Namens `COVC`, Schriftgröße nach längstem Wort). Leiste unten mit Gelb für den aktiven Reiter.
+
+## Daten
+- `S.c[id]` Comic: s (Katalog-Reihe) oder sn (eigener Reihenname), n (Band), t (Titel der Ausgabe), pub, au, fmt (`FMT`: heft, pb, hc, omni, sonder, abs), lang, var (Variante), cond (`COND`), price, bought (YYYY-MM), verlag (deutscher Herausgeber), st (`STL`: u ungelesen, r lese ich, d gelesen, x abgebrochen), stars 0 bis 5, readAt, note, isbn, img (URL von Google Books/Open Library oder data-URL vom eigenen Foto, `shrink` 480 px JPEG), lent {to, at}, added.
+- `S.m[film-id]` {st: seen|want, stars, own (dvd, bd, 4k, dig, steel), at}. `S.of` eigene Filme {id 'own-…', n, t, d, u}. `S.w` Wunschliste [{id, s|sn, n, date, note, link, got, at}]. `S.set` {shelf (Regal-Ansicht an), view list|shelf}.
+- Reihen-Erkennung `serMatch` (Name und Aliasnamen, längster Treffer), Band `volOf` ("Bd. 1", "Band 1", "#1", Zahl am Ende).
+
+## Funktionen (Stand 13.12.2026)
+- Scannen: Kamera mit BarcodeDetector bzw. zxing (wie Lumi), Foto vom Barcode, Nummer eintippen. ISBN-10 wird zu 13 (`isbn13`). `lookIsbn`: Google Books, dann Open Library (Cover-Ergänzung). Kein ISBN-Barcode (US-Heft): Hinweis, selbst eintragen. Doppelt gescannt öffnet den vorhandenen Comic.
+- Comic-Seite wie im Entwurf: Status, Sterne (Sterne setzen ungelesen auf gelesen), Deine Reihe (Fortschritt, Lücken, nächster Band, Wunschliste), Könnte dir gefallen, Auf dem Bildschirm, Ausgabe-Details, Verliehen als kleiner Link (`lend`, `lback`), "Alles zu <Figur>", kleiner Link "<Reihe> als Figur finden" (Google Shopping).
+- Reihe (`ser`): alle Bände, "Habe ich" trägt den nächsten Band mit einem Tipp ein (`quick`), Wunschliste (`wquick`). Wunsch wird beim Eintragen abgehakt (`doneWish`).
+- Vorschläge `recs(seedSer, seedFilms)`: gleiche Linie (3), gemeinsame Figuren (1,5 je Figur), gleiche Autoren (1,1), Verlag (0,15), Film-Vorlagen (2,6 abnehmend), Figuren aus Filmen (0,6); Gewicht aus Sternen `wOf` (5 = 2, 4 = 1,5, 3 = 0,6, 1 bis 2 = −0,8, ohne = 0,8). Grund wird angezeigt ("Gleiche Linie wie …", "Vorlage zu …"). `nextUp`: Lücke oder nächster Band je Reihe (nicht bei abgeschlossenen `f:'1'`, abgebrochenen oder schlecht bewerteten).
+- Lesestapel: Lese ich gerade, dann je Reihe der niedrigste ungelesene Band ("danach noch n Bände"), Anfangen/Fertig.
+- Filme: Reiter Marvel/DC/Andere/Bald/Meine, Fortschritt je Welt, MCU nach Erscheinen oder nach Handlung (`o`), Gesehen-Haken, Countdown für kommende, Merken, eigene Einträge, Filmseite mit Wertung, "In deiner Sammlung" (Blu-ray usw.), "Die Vorlage" und "Wenn dir das gefällt".
+- Entdecken: Nächste Bände, Könnte dir gefallen, "Weil du <Lieblingsfilm> magst", Bald (Wünsche mit Termin, gemerkte Filme), Wo fange ich an (Figuren-Seiten `ch` mit Einstiegsreihenfolge aus `CH`).
+- Wunschliste mit Termin (Countdown), Link, "Gekauft: in die Sammlung" (`wbuy`).
+- Sammlung: Suche, Verlag-Chips, Liste oder Regal (Buchrücken nach Format, Schalter im Menü).
+- Konto wie Lumi (Reiter Anmelden/Neues Konto), Abgleich über Tabelle `longbox_records` (Schlüssel `c/<id>`, `m/<film>`, `f/<eigener Film>`, `w`, `set`), spätere Änderung gewinnt, erster Abgleich: Cloud gewinnt, Kontowechsel mit Rückfrage. Fehlt die Tabelle: Hinweis auf setup.sql. Datenexport JSON. Datenschutzseite.
+
+## Noch offen (von Marvin gewünscht)
+Leseordnungen für Events zum Abhaken, Autoren folgen, Streaming-Anbieter ("Wo läuft das?", bräuchte TMDB-Schlüssel), Abzeichen, Jahresrückblick wie Spotify Wrapped, Teilen. Erscheinungstermine von Panini automatisch (keine offene Schnittstelle bekannt; bisher von Hand in der Wunschliste).
+
+## Tests
+`node e2e/app.js` (76 Prüfungen: Scan, Erkennung, Reihe, Vorschläge, Filme, Lesestapel, Wunschliste, Katalog, Regal, Bearbeiten, Abgleich zweier Geräte, alle Knöpfe, 320/390 px, keine JS-Fehler). Dateien über `e2e/srv.js` (Playwright-route, Google Books/Open Library und Supabase nachgebaut, `e2e/mock-supabase.js` aus Lumi). SQL geprüft gegen Postgres 16 mit nachgebautem auth (fremde user_id wird überschrieben, anderer Nutzer sieht nichts, anon gesperrt). Gegen echtes Google Books, echte Kamera und echtes Supabase noch nicht getestet.
+- Filmtermine in der Zukunft stammen aus dem Wissensstand von Mitte 2026 und können sich verschoben haben.
