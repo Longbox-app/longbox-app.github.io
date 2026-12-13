@@ -391,6 +391,77 @@ window.KAT = (function () {
   ];
   const FILM = F.map(a => ({ id: a[0], n: a[1], d: a[2], u: a[3], t: a[4], ch: a[5] ? a[5].split(',') : [], from: a[6] ? a[6].split(',') : [], o: a[7] || 0, a: a[8] || '', m: (a[9] || '').includes('m') ? 1 : 0 }));
   const WORLD = { mcu: 'Marvel Cinematic Universe', marvel: 'Weitere Marvel', dcu: 'DC Universe (ab 2024)', dceu: 'DC Extended Universe', dc: 'Weitere DC', sw: 'Star Wars', andere: 'Andere Verlage' };
+
+  /* Bewertungen: Film-id → [Rotten Tomatoes % (Kritiker), Metacritic]. 0 = unbekannt. Serien: erste Staffel.
+     Stand siehe RSTAND, wird mit den Terminen alle zwei Wochen geprüft. */
+  const R = {
+    'mcu-iron-man': [94, 79], 'mcu-hulk': [67, 61], 'mcu-iron-man-2': [71, 57], 'mcu-thor': [77, 57], 'mcu-cap': [80, 66],
+    'mcu-avengers': [91, 69], 'mcu-iron-man-3': [79, 62], 'mcu-thor-2': [66, 54], 'mcu-cap-2': [90, 70], 'mcu-gotg': [92, 76],
+    'mcu-gotg-2': [85, 67], 'mcu-aou': [76, 66], 'mcu-antman': [83, 64], 'mcu-civil-war': [90, 75], 'mcu-bw': [79, 67],
+    'mcu-bp': [96, 88], 'mcu-spider-hc': [92, 73], 'mcu-ds': [89, 72], 'mcu-ragnarok': [93, 74], 'mcu-antman-2': [87, 70],
+    'mcu-iw': [85, 68], 'mcu-cm': [79, 64], 'mcu-endgame': [94, 78], 'mcu-ffh': [90, 69], 'mcu-shang': [91, 71],
+    'mcu-eternals': [47, 52], 'mcu-nwh': [93, 71], 'mcu-ds-2': [73, 60], 'mcu-thor-4': [63, 57], 'mcu-bp-2': [84, 67],
+    'mcu-quantumania': [46, 48], 'mcu-gotg-3': [82, 64], 'mcu-marvels': [62, 50], 'mcu-dp-wolverine': [78, 56],
+    'mcu-cap-4': [48, 42], 'mcu-thunderbolts': [88, 68], 'mcu-ff': [86, 65], 'mcu-spider-bnd': [90, 66],
+    'mcu-wandavision': [91, 77], 'mcu-fws': [84, 0], 'mcu-loki': [92, 74], 'mcu-hawkeye': [92, 66], 'mcu-moon-knight': [86, 69],
+    'mcu-ms-marvel': [98, 78], 'mcu-she-hulk': [80, 67], 'mcu-secret-invasion': [52, 63], 'mcu-agatha': [84, 0],
+    'mcu-dd-ba': [87, 68], 'mcu-ironheart': [85, 0], 'mcu-wonder-man': [91, 0], 'mcu-xmen97': [99, 0],
+    'nf-daredevil': [99, 0], 'sony-spider-2002': [90, 73], 'sony-spider-2': [93, 83], 'sony-spiderverse': [97, 87],
+    'sony-across': [95, 86], 'sony-venom': [30, 35], 'fox-xmen-dofp': [90, 75], 'fox-logan': [93, 77], 'fox-deadpool': [85, 65],
+    'fox-deadpool-2': [84, 66],
+    'dcu-superman': [83, 68], 'dcu-supergirl': [54, 50], 'dcu-clayface': [76, 59], 'dcu-lanterns': [91, 0],
+    'dceu-mos': [56, 55], 'dceu-bvs': [29, 44], 'dceu-ss': [26, 40], 'dceu-ww': [93, 76], 'dceu-jl': [39, 45],
+    'dceu-aquaman': [65, 55], 'dceu-shazam': [90, 71], 'dceu-bop': [79, 60], 'dceu-ww84': [58, 60], 'dceu-zsjl': [71, 54],
+    'dceu-tss': [90, 72], 'dceu-flash': [63, 55], 'dceu-blue-beetle': [78, 60], 'dceu-aquaman-2': [33, 42],
+    'dc-batman-89': [77, 69], 'dc-begins': [85, 70], 'dc-dark-knight': [94, 84], 'dc-dkr': [87, 78], 'dc-the-batman': [85, 72],
+    'dc-joker': [68, 59], 'dc-joker-2': [32, 45], 'dc-watchmen': [65, 56], 'dc-v': [73, 62],
+    'sw-1': [52, 51], 'sw-2': [65, 54], 'sw-3': [80, 68], 'sw-4': [93, 90], 'sw-5': [95, 82], 'sw-6': [83, 58],
+    'sw-7': [93, 80], 'sw-8': [91, 84], 'sw-9': [51, 53], 'sw-rogue': [84, 65], 'sw-solo': [69, 62], 'sw-mando-grogu': [62, 53],
+    'sw-andor': [96, 0], 'sw-mando': [93, 0], 'sw-skeleton': [94, 0], 'sw-ahsoka': [86, 0], 'sw-acolyte': [78, 0],
+    'am-the-boys': [85, 0], 'am-twd': [87, 0], 'hb-hellboy': [81, 72], 'sin-city-f': [78, 74], 'kick-ass-f': [76, 66],
+    'tf-one': [89, 65]
+  };
+  const RSTAND = '2026-12-13';
+
+  /* Spiele: id, Titel, Jahr, Metacritic, Plattformen, Figuren, passende Filme (ids), Welt/Verlag, kurze Beschreibung */
+  const GM = [
+    ['g-arkham-asylum', 'Batman: Arkham Asylum', 2009, 92, 'PS, Xbox, PC', 'batman,joker,harley', 'dc-dark-knight,dc-begins', 'dc', 'Batman allein in Arkham, Schleichen und Kämpfen'],
+    ['g-arkham-city', 'Batman: Arkham City', 2011, 96, 'PS, Xbox, PC, Switch', 'batman,joker,catwoman,penguin,harley', 'dc-dark-knight,dc-the-batman,dc-penguin', 'dc', 'Offenes Gotham, gilt als eines der besten Superheldenspiele'],
+    ['g-arkham-knight', 'Batman: Arkham Knight', 2015, 87, 'PS, Xbox, PC, Switch', 'batman,joker,penguin,nightwing', 'dc-the-batman,dc-dkr,dc-penguin', 'dc', 'Großes Gotham mit Batmobil'],
+    ['g-gotham-knights', 'Gotham Knights', 2022, 67, 'PS5, Xbox, PC', 'nightwing,batman', 'dc-the-batman', 'dc', 'Batmans Erben im Koop'],
+    ['g-injustice-2', 'Injustice 2', 2017, 87, 'PS, Xbox, PC', 'superman,batman,wonderwoman,flash,aquaman,joker,harley,supergirl', 'dceu-jl,dceu-zsjl,dcu-superman,dceu-ww', 'dc', 'Prügelspiel mit der Justice League'],
+    ['g-ssktjl', 'Suicide Squad: Kill the Justice League', 2024, 60, 'PS5, Xbox, PC', 'suicidesquad,harley,superman,flash', 'dceu-tss,dceu-ss,dcu-peacemaker-2', 'dc', 'Koop-Shooter mit Harley und Co.'],
+    ['g-lego-dc', 'LEGO DC Super-Villains', 2018, 76, 'PS, Xbox, PC, Switch', 'joker,harley,superman,batman', 'dceu-jl,dcu-superman', 'dc', 'Locker und lustig, gut zu zweit'],
+    ['g-spidey-2018', "Marvel's Spider-Man", 2018, 87, 'PS4, PS5, PC', 'spiderman', 'mcu-spider-hc,mcu-ffh,mcu-nwh,sony-spider-2002,sony-spider-2,mcu-spider-bnd', 'marvel', 'Durch New York schwingen, Insomniac'],
+    ['g-spidey-miles', "Marvel's Spider-Man: Miles Morales", 2020, 85, 'PS4, PS5, PC', 'miles,spiderman', 'sony-spiderverse,sony-across', 'marvel', 'Kürzer, mit Miles im Winter-New-York'],
+    ['g-spidey-2', "Marvel's Spider-Man 2", 2023, 90, 'PS5, PC', 'spiderman,miles,venom', 'sony-venom,mcu-nwh,sony-across,mcu-spider-bnd', 'marvel', 'Peter und Miles, Venom als Gegner'],
+    ['g-wolverine', "Marvel's Wolverine", 2026, 77, 'PS5', 'wolverine,xmen', 'fox-logan,mcu-dp-wolverine,fox-xmen-dofp,mcu-xmen97', 'marvel', 'Hart und blutig, von Insomniac'],
+    ['g-gotg', "Marvel's Guardians of the Galaxy", 2021, 80, 'PS, Xbox, PC, Switch', 'guardians', 'mcu-gotg,mcu-gotg-2,mcu-gotg-3', 'marvel', 'Story-Abenteuer als Star-Lord, viel Humor'],
+    ['g-midnight-suns', "Marvel's Midnight Suns", 2022, 82, 'PS, Xbox, PC', 'avengers,doctorstrange,wolverine,ironman,captainamerica,ghostrider', 'mcu-ds,mcu-ds-2,mcu-endgame', 'marvel', 'Rundentaktik mit Karten und Avengers'],
+    ['g-mua3', 'Marvel Ultimate Alliance 3', 2019, 73, 'Switch', 'avengers,xmen,guardians,spiderman', 'mcu-endgame,mcu-iw', 'marvel', 'Viele Helden, gut zu viert'],
+    ['g-mvc-inf', 'Marvel vs. Capcom: Infinite', 2017, 75, 'PS, Xbox, PC', 'avengers,thanos,ironman,captainmarvel', 'mcu-iw,mcu-endgame', 'marvel', 'Prügelspiel um die Infinity-Steine'],
+    ['g-lego-avengers', 'LEGO Marvel Super Heroes 2', 2017, 72, 'PS, Xbox, PC, Switch', 'avengers,guardians,spiderman', 'mcu-avengers,mcu-gotg-2,mcu-ragnarok', 'marvel', 'Locker und lustig, gut zu zweit'],
+    ['g-avengers', "Marvel's Avengers", 2020, 70, 'PS, Xbox, PC', 'avengers,msmarvel,ironman,hulk,thor,captainamerica', 'mcu-avengers,mcu-ms-marvel,mcu-marvels', 'marvel', 'Action-Abenteuer mit Ms. Marvel als Hauptfigur'],
+    ['g-rivals', 'Marvel Rivals', 2024, 80, 'PS5, Xbox, PC', 'spiderman,ironman,loki,thor,wanda,venom,guardians,deadpool', 'mcu-loki,mcu-thunderbolts', 'marvel', 'Kostenloser Team-Shooter'],
+    ['g-jedi-fo', 'Star Wars Jedi: Fallen Order', 2019, 81, 'PS, Xbox, PC', 'jedi,vader', 'sw-3,sw-kenobi,sw-rogue', 'sw', 'Junger Jedi auf der Flucht vor dem Imperium'],
+    ['g-jedi-survivor', 'Star Wars Jedi: Survivor', 2023, 85, 'PS5, Xbox, PC', 'jedi', 'sw-3,sw-andor,sw-kenobi', 'sw', 'Fortsetzung, größer und besser'],
+    ['g-squadrons', 'Star Wars: Squadrons', 2020, 79, 'PS, Xbox, PC', '', 'sw-rogue,sw-6,sw-4', 'sw', 'Im Cockpit von X-Wing und TIE'],
+    ['g-outlaws', 'Star Wars Outlaws', 2024, 76, 'PS5, Xbox, PC, Switch 2', '', 'sw-solo,sw-mando,sw-5', 'sw', 'Gaunerin in offener Welt zwischen Episode V und VI'],
+    ['g-lego-sw', 'LEGO Star Wars: Die Skywalker Saga', 2022, 82, 'PS, Xbox, PC, Switch', 'luke,vader,jedi', 'sw-4,sw-5,sw-6,sw-1,sw-7', 'sw', 'Alle neun Episoden zum Nachspielen'],
+    ['g-kotor', 'Star Wars: Knights of the Old Republic', 2003, 93, 'PC, Switch, Handy', 'jedi', 'sw-acolyte,sw-4', 'sw', 'Klassisches Rollenspiel, 4000 Jahre vor den Filmen'],
+    ['g-bf2', 'Star Wars Battlefront II', 2017, 68, 'PS, Xbox, PC', 'vader,luke', 'sw-7,sw-8,sw-6', 'sw', 'Große Schlachten aus allen Epochen'],
+    ['g-invincible', 'Invincible Presents: Atom Eve', 2023, 77, 'PC, Switch', 'invincible', 'am-invincible', 'andere', 'Visual Novel aus der Invincible-Welt'],
+    ['g-twd', 'The Walking Dead (Telltale)', 2012, 89, 'PS, Xbox, PC, Switch', '', 'am-twd', 'andere', 'Erzählspiel, deine Entscheidungen zählen'],
+    ['g-wolf', 'The Wolf Among Us', 2013, 85, 'PS, Xbox, PC, Switch', '', '', 'andere', 'Krimi aus Fables von Bill Willingham'],
+    ['g-tmnt', "TMNT: Shredder's Revenge", 2022, 87, 'PS, Xbox, PC, Switch', '', '', 'andere', 'Klassisches Prügelspiel, bis zu sechs zusammen'],
+    ['g-sifu', 'Sifu', 2022, 81, 'PS, Xbox, PC, Switch', '', 'mcu-shang', 'andere', 'Kung-Fu-Kämpfe, ähnlich wie Shang-Chi'],
+    ['g-sunset', 'Sunset Overdrive', 2014, 81, 'Xbox, PC', '', 'mcu-spider-hc', 'andere', 'Bunt und schnell, von den Spider-Man-Machern'],
+    ['g-infamous', 'inFAMOUS Second Son', 2014, 80, 'PS4', '', 'sony-venom,mcu-nwh', 'andere', 'Eigener Superheld mit Kräften, gut oder böse'],
+    ['g-prototype', 'Prototype', 2009, 79, 'PS, Xbox, PC', '', 'sony-venom', 'andere', 'Gestaltwandler, ähnlich wie Venom'],
+    ['g-hifi', 'Hi-Fi Rush', 2023, 87, 'PS5, Xbox, PC', '', 'mcu-gotg', 'andere', 'Kämpfen im Takt der Musik, Humor wie Guardians']
+  ];
+
+  const GAME = GM.map(a => ({ id: a[0], n: a[1], y: a[2], mc: a[3], pf: a[4], ch: a[5] ? a[5].split(',') : [], fl: a[6] ? a[6].split(',') : [], u: a[7], d: a[8] }));
   const STAND = '2026-12-13'; // letzte Aktualisierung der Termine
-  return { PUB, LINE, SER, CH, FILM, WORLD, STAND };
+  return { PUB, LINE, SER, CH, FILM, WORLD, STAND, R, RSTAND, GAME };
 })();

@@ -81,6 +81,10 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:70
 .cov.ghost .cn{color:var(--ink);right:50%;transform:translateX(50%);bottom:auto;top:35%}
 .hs{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
 .hs::-webkit-scrollbar{display:none}
+.mc{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-weight:700;font-family:Archivo,sans-serif;flex:none;border:2px solid var(--ink)}
+.rt{margin-top:14px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--bg,#fff)}
+.rtp{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 8px;border-radius:6px;color:#fff;font-weight:700;font-size:15px;border:2px solid var(--ink)}
+.tile.gt{width:150px}
 .tile{width:104px;flex:none;background:none;border:none;padding:0;text-align:left}
 .tile .tn{font-size:12px;font-weight:700;margin-top:6px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .tr{font-size:11px;color:var(--mut);line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -186,7 +190,7 @@ async function kvGet(k) { const d = await idb(); return new Promise((ok, no) => 
 async function kvSet(k, v) { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
 
 /* Zustand. c: Comics {id: Teil}, m: Filme/Serien {film-id: {st, stars, own, at}}, of: eigene Filme, w: Wunschliste, set: Einstellungen */
-const DEF = { v: 1, c: {}, m: {}, of: {}, w: [], k: {}, set: { shelf: 1, view: 'list' } };
+const DEF = { v: 1, c: {}, m: {}, of: {}, w: [], k: {}, gm: {}, set: { shelf: 1, view: 'list' } };
 let S = clone(DEF);
 const U = { tab: 'samm', st: [], q: '', pub: '', fw: 'marvel', fo: 'rel', toast: null };
 function fixS() {
@@ -450,7 +454,7 @@ function filmRow(fl, title) {
 function filmLine(f, opts = {}) {
   const m = fm(f.id), up = upcoming(f);
   const st = m.st === 'seen' ? 'Gesehen' + (m.stars ? '' : '') : m.st === 'want' ? (up ? 'Gemerkt' : 'Will ich sehen') : '';
-  return `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(f.id)}" style="background:none;border:none;padding:0;text-align:left">${filmCov(f, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${opts.num ? `<span class="mut">${opts.num}. </span>` : ''}${esc(f.n)}</div><div class="xs mut">${f.t === 's' ? 'Serie' : 'Film'} · ${up ? fmtF(f) : f.d.slice(0, 4)}${st ? ' · <b style="color:var(--ink)">' + st + '</b>' : ''}</div>${m.stars ? starsRO(m.stars, 12) : ''}</div></button>
+  return `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(f.id)}" style="background:none;border:none;padding:0;text-align:left">${filmCov(f, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${opts.num ? `<span class="mut">${opts.num}. </span>` : ''}${esc(f.n)}</div><div class="xs mut">${f.t === 's' ? 'Serie' : 'Film'} · ${up ? fmtF(f) : f.d.slice(0, 4)}${up ? '' : rtShort(f)}${st ? ' · <b style="color:var(--ink)">' + st + '</b>' : ''}</div>${m.stars ? starsRO(m.stars, 12) : ''}</div></button>
   ${up ? cdF(f) : `<button class="ck ${m.st === 'seen' ? 'on' : ''}" data-a="fseen" data-v="${esc(f.id)}" aria-label="${m.st === 'seen' ? 'Gesehen, tippen zum Zurücknehmen' : 'Als gesehen markieren'}">${ico('check', 20, m.st === 'seen' ? '#ffd400' : '#14161c')}</button>`}</div>`;
 }
 
@@ -517,7 +521,8 @@ VIEWS.ch = v => {
   return `<div class="xs b" style="color:${pubCol(c[1])};margin-top:6px">${esc(pubName(c[1]).toUpperCase())}</div><h1 style="margin:4px 0 0">${esc(c[0].toUpperCase())}</h1>
   <div class="sec"><h2>Wo fange ich an?</h2><div class="sub">In dieser Reihenfolge, von leicht zugänglich bis speziell</div><div class="card sh" style="padding:4px 14px">${ent.map((s, i) => `<button class="li" data-a="kat" data-v="${s.id}"><span style="font-family:Anton,sans-serif;font-size:24px;width:26px">${i + 1}</span>${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(s.n)}</div><div class="xs mut">${esc(s.au.slice(0, 2).join(', '))}</div></div>${own.has(s.id) ? `<span class="pill y">Hast du</span>` : ''}</button>`).join('')}</div></div>
   ${more.length ? `<div class="sec"><h2>Mehr mit ${esc(c[0])}</h2><div class="hs">${more.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au[0] || '')}</div></button>`).join('')}</div></div>` : ''}
-  ${filmRow(fl, 'Filme und Serien')}`;
+  ${filmRow(fl, 'Filme und Serien')}
+  ${gRow(gamesForCh(v.id), 'Spiele mit ' + c[0], 'Mit Metacritic-Wertung')}`;
 };
 
 /* ---------- Lesestapel ---------- */
@@ -583,12 +588,14 @@ VIEWS.fl = v => {
   const own = ownSer();
   const ch = f.ch.filter(x => K.CH[x]);
   return `<div class="soft" style="margin-top:6px;display:flex;gap:16px;align-items:flex-end">${filmCov(f, 110, 160)}<div class="col" style="gap:6px;min-width:0"><span class="pill" style="align-self:flex-start">${esc((K.WORLD[f.u] || 'Eigener Eintrag').toUpperCase())}</span><h1 style="font-size:24px">${esc(f.n.toUpperCase())}</h1><div class="xs mut">${f.t === 's' ? 'Serie' : 'Film'} · ${fmtF(f)}</div>${up ? `<div style="align-self:flex-start">${cdF(f)}</div>` : ''}</div></div>
+  ${up ? '' : ratingHTML(f)}
   ${up ? `<div class="msg" style="margin-top:14px">${f.m ? 'Geplant für ' + fmtM(f.d) + ', der genaue Tag steht noch nicht fest.' : 'Erscheint am ' + fmtD(f.d) + '.'} Der Termin kann sich noch ändern (Stand ${fmtD(K.STAND)}).</div>` : ''}
   <div class="seg" style="margin-top:16px"><button class="${m.st === 'seen' ? 'on' : ''}" data-a="fst" data-v="seen" ${up ? 'disabled style="opacity:.4"' : ''}>Gesehen</button><button class="${m.st === 'want' ? 'on' : ''}" data-a="fst" data-v="want">${up ? 'Merken' : 'Will ich sehen'}</button></div>
   ${m.st === 'seen' ? `<div class="row" style="justify-content:space-between;margin-top:8px"><span class="sm mut">Deine Wertung</span><div class="stars" role="radiogroup" aria-label="Wertung">${[1, 2, 3, 4, 5].map(i => `<button data-a="fstar" data-v="${i}" role="radio" aria-checked="${m.stars === i}" aria-label="${i} ${i === 1 ? 'Stern' : 'Sterne'}">${STAR(i <= (m.stars || 0))}</button>`).join('')}</div></div>` : ''}
   ${up ? '' : `<label class="f" style="margin-top:12px">In deiner Sammlung<select class="in" data-a2="fown">${[['', 'Nein'], ['dvd', 'DVD'], ['bd', 'Blu-ray'], ['4k', '4K Blu-ray'], ['dig', 'Digital gekauft'], ['steel', 'Steelbook']].map(([k, n]) => `<option value="${k}" ${(m.own || '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
   ${src.length ? `<div class="sec"><h2>Die Vorlage</h2><div class="sub">Auf diesen Comics beruht ${f.t === 's' ? 'die Serie' : 'der Film'}</div><div class="hs">${src.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au[0] || '')}</div></button>`).join('')}</div></div>` : ''}
   ${recRow(r.filter(x => !f.from.includes(x.s.id)), 'Wenn dir das gefällt', 'Diese Comics könnten dir auch gefallen')}
+  ${gRow(f.own ? [] : gamesForFilm(f), 'Spiele dazu', 'Mit Metacritic-Wertung der Kritiker')}
   ${ch.length ? `<div class="row" style="flex-wrap:wrap;gap:4px 18px;margin-top:16px">${ch.slice(0, 4).map(x => `<button class="lk" data-a="ch" data-v="${x}">Alles zu ${esc(K.CH[x][0])}</button>`).join('')}</div>` : ''}
   ${f.own ? `<button class="lk" data-a="fdel" data-v="${esc(f.id)}">Eigenen Eintrag löschen</button>` : ''}`;
 };
@@ -609,9 +616,76 @@ VIEWS.ent = () => {
   ${nx.length ? `<div class="sec"><h2>Nächste Bände</h2><div class="sub">Was in deinen Reihen als Nächstes kommt oder fehlt</div><div class="hs">${nx.map(x => `<button class="tile" data-a="ser" data-v="${esc(x.g.k)}">${cov({ t: x.g.n.replace(/\s*\(.*\)/, ''), n: x.n, pub: x.g.pub }, 104, 156, x.gap ? '' : '')}<div class="tn">${esc(x.g.n)} ${x.n}</div><div class="tr" style="${x.gap ? 'color:var(--red);font-weight:700' : ''}">${x.gap ? 'Lücke in deiner Reihe' : x.wished ? (x.wished.date ? 'Erscheint ' + fmtD(x.wished.date) : 'Auf der Wunschliste') : 'Als Nächstes'}</div></button>`).join('')}</div></div>` : ''}
   ${recRow(r, 'Könnte dir gefallen', ss.length ? 'Aus deiner Sammlung, deinen Sternen und deinen Filmen' : 'Aus den Filmen, die du gesehen hast')}
   ${fav && fr.length ? recRow(fr, 'Weil du ' + FILMM[fav[0]].n + ' magst', 'Diese Comics passen dazu') : ''}
+  ${empty ? gRow(K.GAME.filter(g => g.mc >= 87).sort((a, b) => b.mc - a.mc).map(g => ({ g, why: g.y + ' · ' + g.pf.split(',')[0] })), 'Spiele mit Superhelden', 'Die besten nach Metacritic') : gRow(gRecs(ss, fs), 'Spiele für dich', 'Aus deinen Filmen und Comics, mit Metacritic-Wertung')}
   ${newsHTML(5)}
   ${wsoon.length || up.length ? `<div class="sec"><h2>Bald</h2>${wsoon.map(w => `<div class="fl"><button class="row grow" data-a="wl" data-v="${w.id}" style="background:none;border:none;padding:0;text-align:left">${cov({ t: wTitle(w), n: w.n, pub: w.pub || (w.s && SERM[w.s] ? SERM[w.s].pub : '') }, 44, 64)}<div class="grow"><div class="b">${esc(wTitle(w))}${w.n ? ' · Band ' + w.n : ''}</div><div class="xs mut">Comic · ${fmtD(w.date)}</div></div></button><div class="cd"><b>${daysTo(w.date)}</b><span>Tage</span></div></div>`).join('')}${up.map(f => filmLine(f)).join('')}</div>` : ''}
   <div class="sec"><h2>Wo fange ich an?</h2><div class="sub">Einstieg nach Figur</div><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${chs.map(([k, c]) => `<button class="chip" data-a="ch" data-v="${k}">${esc(c[0])}</button>`).join('')}</div></div>`;
+};
+
+/* ---------- Spiele und Bewertungen ---------- */
+const GAMEM = Object.fromEntries((K.GAME || []).map(g => [g.id, g]));
+const gmOf = id => (S.gm || {})[id] || {};
+const mcCol = n => n >= 75 ? '#3bb54a' : n >= 50 ? '#ffd400' : '#e23b2e';
+const mcBox = (n, s = 30) => `<span class="mc" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.47)}px;background:${mcCol(n)};color:${n >= 50 && n < 75 ? '#14161c' : '#fff'}" aria-label="Metacritic ${n}">${n}</span>`;
+function ratingHTML(f) {
+  const r = (K.R || {})[f.id]; if (!r || (!r[0] && !r[1])) return '';
+  return `<div class="rt"><div class="row" style="gap:14px;flex-wrap:wrap">${r[0] ? `<div class="row" style="gap:8px"><span class="rtp" style="background:${r[0] >= 60 ? '#e23b2e' : '#3bb54a'}">${r[0]} %</span><div class="xs"><b>Rotten Tomatoes</b><br><span class="mut">${r[0] >= 60 ? 'Frisch' : 'Faul'}</span></div></div>` : ''}${r[1] ? `<div class="row" style="gap:8px">${mcBox(r[1], 34)}<div class="xs"><b>Metacritic</b><br><span class="mut">${r[1] >= 75 ? 'Sehr gut' : r[1] >= 61 ? 'Gut' : r[1] >= 40 ? 'Gemischt' : 'Schwach'}</span></div></div>` : ''}</div><div class="xs mut" style="margin-top:6px">Kritiker-Werte${f.t === 's' ? ' der ersten Staffel' : ''}, Stand ${fmtD(K.RSTAND || K.STAND)}</div></div>`;
+}
+const rtShort = f => { const r = (K.R || {})[f.id]; return r && r[0] ? ' · ' + r[0] + ' % RT' : ''; };
+// Vorschläge: aus gemochten Filmen (stark), Comics (Figuren) und der Welt, die man am meisten mag
+function gRecs(seedSer, seedFilms, lim = 10) {
+  const sc = {};
+  const add = (id, v, why, wv) => { const o = sc[id] || (sc[id] = { v: 0, why: '', wv: -1e9 }); o.v += v; if (wv > o.wv && v > 0 && why) { o.wv = wv; o.why = why; } };
+  const wc = { marvel: 0, dc: 0, sw: 0, andere: 0 };
+  for (const [f, w] of seedFilms) {
+    const u = f.u === 'mcu' || f.u === 'marvel' ? 'marvel' : /^dc/.test(f.u || '') ? 'dc' : f.u === 'sw' ? 'sw' : 'andere'; wc[u] += w;
+    for (const g of K.GAME) {
+      if (g.fl.includes(f.id)) add(g.id, 3 * w, 'Weil du ' + f.n + ' magst', 3 * w + 0.2);
+      const ch = f.ch.filter(x => g.ch.includes(x));
+      if (ch.length) add(g.id, 1.4 * w * Math.min(2, ch.length), 'Mit ' + (K.CH[ch[0]] ? K.CH[ch[0]][0] : ch[0]) + ' wie in ' + f.n, 1.4 * w * ch.length);
+    }
+  }
+  for (const [sid, w, name] of seedSer) {
+    const s = SERM[sid]; if (!s || w <= 0) continue;
+    for (const g of K.GAME) { const ch = s.ch.filter(x => g.ch.includes(x)); if (ch.length) add(g.id, 0.9 * w * Math.min(2, ch.length), 'Mit ' + (K.CH[ch[0]] ? K.CH[ch[0]][0] : ch[0]) + ' aus ' + name, 0.9 * w * ch.length); }
+  }
+  const WN = { marvel: 'Marvel', dc: 'DC', sw: 'Star Wars' };
+  for (const [u, v] of Object.entries(wc)) {
+    if (v < 2.5) continue;
+    for (const g of K.GAME) {
+      if (g.u === u && u !== 'andere') add(g.id, 0.5 * Math.min(v, 8), 'Du magst ' + WN[u] + (u === 'sw' ? '' : '-Filme'), 0.4 * v);
+      else if (g.u === 'andere' && u !== 'sw') add(g.id, 0.25 * Math.min(v, 8), 'Du magst Superhelden', 0.1 * v);
+    }
+  }
+  return Object.entries(sc).filter(([id, o]) => o.v > 0.9 && o.why && gmOf(id).st !== 'no' && gmOf(id).st !== 'done')
+    .map(([id, o]) => ({ g: GAMEM[id], why: o.why, v: o.v * Math.pow(GAMEM[id].mc / 80, 4) }))
+    .sort((a, b) => b.v - a.v || b.g.mc - a.g.mc).slice(0, lim);
+}
+const gTile = (g, why) => `<button class="tile gt" data-a="gm" data-v="${g.id}"><div style="position:relative">${cov({ t: g.n.replace(/^Marvel's |^Star Wars:? /, ''), pub: g.u === 'sw' ? 'starwars' : g.u }, 150, 92)}<div style="position:absolute;right:6px;bottom:6px">${mcBox(g.mc, 30)}</div></div><div class="tn">${esc(g.n)}</div><div class="tr">${gmOf(g.id).st === 'want' ? 'Will ich spielen' : esc(why)}</div></button>`;
+function gRow(list, title, sub) {
+  if (!list.length) return '';
+  return `<div class="sec"><h2>${esc(title)}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}<div class="hs">${list.map(x => gTile(x.g, x.why)).join('')}</div></div>`;
+}
+// Spiele zu einem Film bzw. einer Figur, beste Wertung zuerst
+const gamesForFilm = f => {
+  const sc = g => (f.ch.some(x => g.ch.includes(x)) ? 2 : 0) + (g.fl.includes(f.id) ? 1 : 0);
+  return K.GAME.filter(g => sc(g)).sort((a, b) => sc(b) - sc(a) || b.mc - a.mc).slice(0, 8).map(g => { const c = f.ch.find(x => g.ch.includes(x)); return { g, why: c && K.CH[c] ? 'Mit ' + K.CH[c][0] : 'Ähnliches Spiel' }; });
+};
+const gamesForCh = id => K.GAME.filter(g => g.ch.includes(id)).sort((a, b) => b.mc - a.mc).map(g => ({ g, why: g.y + ' · ' + g.pf.split(',')[0] }));
+VIEWS.gm = v => {
+  const g = GAMEM[v.id]; if (!g) return '';
+  const st = gmOf(g.id).st || '';
+  const fl = g.fl.map(id => FILMM[id]).filter(Boolean);
+  const ch = g.ch.filter(x => K.CH[x]);
+  const sim = K.GAME.filter(x => x.id !== g.id && (x.u === g.u || x.ch.some(c => g.ch.includes(c)))).sort((a, b) => (b.ch.filter(c => g.ch.includes(c)).length - a.ch.filter(c => g.ch.includes(c)).length) || b.mc - a.mc).slice(0, 8);
+  return `<div class="soft" style="margin-top:6px"><span class="pill">SPIEL · ${g.y}</span><h1 style="font-size:26px;margin-top:8px">${esc(g.n.toUpperCase())}</h1><p class="sm" style="margin:6px 0 0">${esc(g.d)}</p>
+  <div class="row" style="gap:10px;margin-top:12px">${mcBox(g.mc, 44)}<div class="xs"><b>Metacritic ${g.mc}</b><br><span class="mut">${g.mc >= 90 ? 'Herausragend' : g.mc >= 75 ? 'Sehr gut' : g.mc >= 61 ? 'Gut' : 'Gemischt'}, Kritiker-Wertung</span></div></div>
+  <div class="xs mut" style="margin-top:10px">Für ${esc(g.pf)}</div></div>
+  <div class="seg" style="margin-top:16px"><button class="${st === 'want' ? 'on' : ''}" data-a="gst" data-v="want">Will ich spielen</button><button class="${st === 'done' ? 'on' : ''}" data-a="gst" data-v="done">Gespielt</button><button class="${st === 'no' ? 'on' : ''}" data-a="gst" data-v="no">Nichts für mich</button></div>
+  ${fl.length ? filmRow(fl, 'Dazu passen') : ''}
+  ${gRow(sim.map(x => ({ g: x, why: x.y + ' · ' + x.pf.split(',')[0] })), 'Ähnliche Spiele', '')}
+  ${ch.length ? `<div class="row" style="flex-wrap:wrap;gap:4px 18px;margin-top:16px">${ch.slice(0, 4).map(x => `<button class="lk" data-a="ch" data-v="${x}">Alles zu ${esc(K.CH[x][0])}</button>`).join('')}</div>` : ''}
+  <a class="lk" style="display:inline-block;margin-top:12px" href="https://www.metacritic.com/search/${encodeURIComponent(g.n)}/" target="_blank" rel="noopener">Bei Metacritic ansehen</a>`;
 };
 
 /* ---------- Wunschliste ---------- */
@@ -869,7 +943,7 @@ VIEWS.menu = () => `<h1 style="margin:6px 0 14px">MENÜ</h1>
    <label class="sw"><span><b>Regal-Ansicht</b><br><span class="xs mut">In der Sammlung zwischen Liste und Regal wechseln</span></span><input type="checkbox" data-a2="shelf" ${S.set.shelf ? 'checked' : ''}></label></div>
   <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.k).length} Karten, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
   <button class="lk" data-a="legal">Datenschutz und Impressum</button>
-  <p class="xs mut">Longbox · Buchdaten von Deutscher Nationalbibliothek, lobid, Google Books und Open Library. Kartendaten von Scryfall, YGOPRODeck und TCGdex. Filmtermine ohne Gewähr, Stand ${fmtD(K.STAND)}. Sie werden alle zwei Wochen geprüft.</p></div>`;
+  <p class="xs mut">Longbox · Buchdaten von Deutscher Nationalbibliothek, lobid, Google Books und Open Library. Kartendaten von Scryfall, YGOPRODeck und TCGdex. Filmtermine, Kritiker-Werte (Rotten Tomatoes, Metacritic) und Spiele-Wertungen ohne Gewähr, Stand ${fmtD(K.STAND)}. Sie werden alle zwei Wochen geprüft.</p></div>`;
 VIEWS.legal = () => {
   const L = CFG.legal || {};
   return `<h1 style="margin:6px 0 14px">DATENSCHUTZ</h1><div class="col sm">
@@ -910,6 +984,8 @@ const H = {
   kat(v) { go({ k: 'kat', id: v }); },
   ch(v) { go({ k: 'ch', id: v }); },
   fl(v) { go({ k: 'fl', id: v }); },
+  gm(v) { go({ k: 'gm', id: v }); },
+  gst(v) { const id = U.st[U.st.length - 1].id; S.gm = S.gm || {}; const o = S.gm[id] || {}; if (o.st === v) delete S.gm[id]; else S.gm[id] = { st: v, at: Date.now() }; save(); U.keep = 1; render(); },
   wl(v) { U.wf = null; go({ k: 'wl', id: v }); },
   edit(v) { U.f = clone(S.c[v]); U.fmsg = ''; go({ k: 'form' }); },
   cst(v) { const c = S.c[cur().id]; c.st = v; if (v === 'd' && !c.readAt) c.readAt = today(); if (v !== 'd') delete c.readAt; save(); U.keep = 1; render(); },
@@ -1454,12 +1530,13 @@ function keysOf() {
   for (const [k, v] of Object.entries(S.m)) o['m/' + k] = v;
   for (const [k, v] of Object.entries(S.of)) o['f/' + k] = v;
   for (const [k, v] of Object.entries(S.k)) o['k/' + k] = v;
+  for (const [k, v] of Object.entries(S.gm || {})) o['g/' + k] = v;
   return o;
 }
 function setK(k, v) {
   if (k === 'w') S.w = Array.isArray(v) ? v : [];
   else if (k === 'set') S.set = Object.assign(clone(DEF.set), v || {});
-  else { const p = k.slice(0, 2), id = k.slice(2), T = p === 'c/' ? S.c : p === 'm/' ? S.m : p === 'f/' ? S.of : p === 'k/' ? S.k : null; if (!T) return; if (v) T[id] = v; else delete T[id]; }
+  else { const p = k.slice(0, 2), id = k.slice(2), T = p === 'c/' ? S.c : p === 'm/' ? S.m : p === 'f/' ? S.of : p === 'k/' ? S.k : p === 'g/' ? S.gm : null; if (!T) return; if (v) T[id] = v; else delete T[id]; }
 }
 const saveM = () => kvSet('sync', M).catch(() => {});
 let dirtyT;
