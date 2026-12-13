@@ -103,6 +103,7 @@ window.KAT = (function () {
     ['secret-invasion', 'Secret Invasion', 'marvel', '', 'avengers,skrulls', 'Brian Michael Bendis', '', '1'],
     ['avx', 'Avengers vs. X-Men', 'marvel', '', 'avengers,xmen', 'Jason Aaron,Jonathan Hickman', 'AvX', '1'],
     ['cap-winter-soldier', 'Captain America: Der Winter-Soldat', 'marvel', '', 'captainamerica,bucky', 'Ed Brubaker,Steve Epting', 'Winter Soldier,Winter-Soldat', 'e,k'],
+    ['cap-zdarsky', 'Captain America (Chip Zdarsky)', 'marvel', '', 'captainamerica,bucky', 'Chip Zdarsky,Valerio Schiti', 'Captain America', 'e'],
     ['cap-death', 'Captain America: Der Tod von Captain America', 'marvel', '', 'captainamerica,bucky', 'Ed Brubaker', 'Death of Captain America', ''],
     ['im-extremis', 'Iron Man: Extremis', 'marvel', '', 'ironman', 'Warren Ellis,Adi Granov', 'Extremis', 'e,1'],
     ['im-demon', 'Iron Man: Der Dämon in der Flasche', 'marvel', '', 'ironman', 'David Michelinie,Bob Layton', 'Demon in a Bottle', 'k,1'],

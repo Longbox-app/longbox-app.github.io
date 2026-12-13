@@ -53,6 +53,7 @@ h2{font-size:20px;text-transform:uppercase}
 .soft{background:var(--sand);border-radius:16px;padding:14px}
 .btn{height:46px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--yel);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
 .btn.sh{box-shadow:3px 3px 0 var(--ink)}
+.sbar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:15;padding:12px 0 4px;background:linear-gradient(rgba(255,255,255,0),var(--bg) 30%)}
 .btn.w{background:#fff}
 .btn.k{background:var(--ink);color:#fff}
 .btn.full{width:100%}
@@ -220,13 +221,16 @@ const serName = c => c.s && SERM[c.s] ? SERM[c.s].n : (c.sn || c.t || 'Ohne Tite
 const cTitle = c => serName(c) + (c.n ? ' · Band ' + c.n : '');
 const cPub = c => c.pub || (c.s && SERM[c.s] ? SERM[c.s].pub : 'andere');
 const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img }, w, h, cls);
-function serMatch(text) {
-  const t = ' ' + norm(text) + ' ';
+// Reihe zu einem Titel: längster passender Name; passt auch ein Autor (au), gewinnt diese Reihe
+function serMatch(text, au) {
+  const t = ' ' + norm(text) + ' ', a = ' ' + norm(au) + ' ';
   if (t.trim().length < 3) return null;
   let best = null, bl = 0;
   for (const s of K.SER) for (const nm of [s.n, ...s.al]) {
     const n = norm(nm.replace(/\(.*?\)/g, ''));
-    if (n.length >= 4 && t.includes(' ' + n + ' ') && n.length > bl) { best = s; bl = n.length; }
+    if (n.length < 4 || !t.includes(' ' + n + ' ')) continue;
+    const sc = n.length + (au && s.au.some(x => { const l = norm(x).split(' ').pop(); return l.length > 2 && a.includes(' ' + l + ' '); }) ? 100 : 0);
+    if (sc > bl) { best = s; bl = sc; }
   }
   return best;
 }
@@ -653,6 +657,7 @@ VIEWS.form = () => {
   <div class="col">
   <label class="f">Reihe<input class="in" data-f="sn" id="fsn" value="${esc(s ? s.n : f.sn || '')}" placeholder="z. B. Absolute Batman" autocomplete="off"></label>
   <div class="xs" id="fsm" style="margin-top:-6px">${s ? `Erkannt: <b>${esc(s.n)}</b> (${esc(pubName(s.pub))}) <button class="lk" data-a="fsx" style="min-height:0;padding:0 0 0 6px">nicht richtig?</button>` : ''}</div>
+  <div id="fss">${s ? '' : fSugg(f.sn || f.t)}</div>
   <div class="grid2"><label class="f">Band<input class="in" data-f="n" inputmode="numeric" value="${esc(f.n || '')}"></label><label class="f">Verlag<select class="in" data-f="pub">${Object.entries(K.PUB).map(([k, v]) => `<option value="${k}" ${(f.pub || (s && s.pub) || 'andere') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label></div>
   <label class="f">Titel der Ausgabe (optional)<input class="in" data-f="t" value="${esc(f.t || '')}" placeholder="z. B. Die Stadt der Fledermäuse"></label>
   <label class="f">Autoren und Zeichner<input class="in" data-f="au" value="${esc(f.au || '')}"></label>
@@ -663,14 +668,21 @@ VIEWS.form = () => {
   <label class="f">Lesestatus<select class="in" data-f="st">${Object.entries(STL).map(([k, n]) => `<option value="${k}" ${f.st === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
   <label class="f">Notiz<textarea class="in" data-f="note" rows="3">${esc(f.note || '')}</textarea></label>
   <label class="f">ISBN oder Barcode<input class="in" data-f="isbn" inputmode="numeric" value="${esc(f.isbn || '')}"></label>
-  <button class="btn sh full" data-a="fsave">Speichern</button>
-  ${isNew ? '' : '<button class="lk" data-a="fdelc" style="color:var(--red)">Aus der Sammlung löschen</button>'}</div>`;
+  ${isNew ? '' : '<button class="lk" data-a="fdelc" style="color:var(--red)">Aus der Sammlung löschen</button>'}</div>
+  <div class="sbar"><button class="btn sh full" data-a="fsave">${isNew ? 'In die Sammlung' : 'Speichern'}</button></div>`;
 };
+// Passende Reihen aus dem Katalog beim Tippen
+function fSugg(t) {
+  const q = norm(t); if (q.length < 2) return '';
+  const L = K.SER.filter(s => norm([s.n, ...s.al].join(' ')).includes(q)).slice(0, 5);
+  return L.length ? `<div class="xs mut" style="margin:-4px 0 6px">Meinst du:</div><div class="chips" style="flex-wrap:wrap">${L.map(s => `<button class="chip" data-a="fpick" data-v="${s.id}">${esc(s.n)}</button>`).join('')}</div>` : '';
+}
 
 /* ---------- Scanner ---------- */
 VIEWS.scan = () => `<h1 style="margin:6px 0 12px">BARCODE SCANNEN</h1><div class="col">
   <div class="scan"><video id="scv" playsinline muted autoplay></video><i></i></div>
   <p id="scst" class="sm mut" style="margin:0" role="status">${U.scmsg ? esc(U.scmsg) : 'Kamera wird gestartet …'}</p>
+  <button class="btn w full" id="scre" data-a="scre" hidden>Kamera neu starten</button>
   <label class="btn w full">${ico('cam', 18)} Foto vom Barcode<input type="file" id="scf" accept="image/*" capture="environment" hidden></label>
   <div class="row"><input class="in" id="scn" inputmode="numeric" placeholder="ISBN oder Nummer eintippen" autocomplete="off"><button class="btn" data-a="scnum" style="flex:none">Suchen</button></div>
   <p class="xs mut" style="margin:0">Die ISBN steht über oder unter dem Barcode auf der Rückseite (beginnt mit 978).</p></div>`;
@@ -710,7 +722,11 @@ async function scanStart() {
     loop();
   } catch (e) {
     console.warn(e);
-    if (SC === me) scSt(e && e.name === 'NotAllowedError' ? 'Longbox darf die Kamera nicht benutzen. Erlaube den Zugriff in den Einstellungen (Safari › Kamera) oder nimm unten ein Foto vom Barcode auf.' : 'Die Kamera lässt sich hier nicht starten. Nimm unten ein Foto vom Barcode auf oder tippe die Nummer ein.');
+    if (SC === me) {
+      scSt(e && e.name === 'NotAllowedError' ? 'Longbox darf die Kamera nicht benutzen. Erlaube den Zugriff in den Einstellungen (Safari › Kamera) oder nimm unten ein Foto vom Barcode auf.' : 'Die Kamera lässt sich hier nicht starten. Nimm unten ein Foto vom Barcode auf oder tippe die Nummer ein.');
+      if (me.st) me.st.getTracks().forEach(t => t.stop());
+      me.fail = 1; const b = $('#scre'); if (b) b.hidden = false;
+    }
   }
 }
 function scanStop() { if (!SC) return; clearTimeout(SC.t); if (SC.st) SC.st.getTracks().forEach(t => t.stop()); SC = null; }
@@ -735,27 +751,56 @@ async function getJ(url, ms = 8000) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
   try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) return null; return await r.json(); } finally { clearTimeout(t); }
 }
-// Buchdaten zu einer ISBN: zuerst Google Books, dann Open Library
-async function lookIsbn(isbn) {
-  let out = null;
-  try {
-    const j = await getJ('https://www.googleapis.com/books/v1/volumes?q=isbn:' + isbn);
-    const v = j && j.items && j.items[0] && j.items[0].volumeInfo;
-    if (v && v.title) {
-      const im = v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail);
-      out = { t: [v.title, v.subtitle].filter(Boolean).join(': '), au: (v.authors || []).join(', '), verlag: v.publisher || '', date: v.publishedDate || '', pages: v.pageCount || 0, img: im ? im.replace(/^http:/, 'https:').replace('&edge=curl', '') : '', lang: v.language };
-    }
-  } catch (e) { }
-  if (!out || !out.img) {
+// Buchdaten zu einer ISBN: mehrere Quellen gleichzeitig. Google Books ohne Schlüssel ist oft gesperrt (Tageslimit für alle),
+// deshalb zusätzlich Deutsche Nationalbibliothek (alle deutschen Bücher), lobid (hbz-Verbund) und Open Library.
+const ISRC = {
+  async gb(isbn) {
+    const j = await getJ('https://www.googleapis.com/books/v1/volumes?q=isbn:' + isbn, 7000);
+    const v = j && j.items && j.items[0] && j.items[0].volumeInfo; if (!v || !v.title) return null;
+    const im = v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail);
+    return { t: [v.title, v.subtitle].filter(Boolean).join(': '), au: (v.authors || []).join(', '), verlag: v.publisher || '', date: v.publishedDate || '', pages: v.pageCount || 0, img: im ? im.replace(/^http:/, 'https:').replace('&edge=curl', '') : '', lang: v.language || '' };
+  },
+  async dnb(isbn) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 7000);
     try {
-      const j = await getJ('https://openlibrary.org/api/books?bibkeys=ISBN:' + isbn + '&format=json&jscmd=data');
-      const v = j && j['ISBN:' + isbn];
-      if (v && v.title) {
-        const o = { t: [v.title, v.subtitle].filter(Boolean).join(': '), au: (v.authors || []).map(a => a.name).join(', '), verlag: (v.publishers || [])[0] ? v.publishers[0].name : '', date: v.publish_date || '', pages: v.number_of_pages || 0, img: v.cover ? (v.cover.large || v.cover.medium || '') : '' };
-        out = out ? Object.assign(o, out, { img: out.img || o.img }) : o;
-      }
-    } catch (e) { }
+      const r = await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=1&query=num%3D' + isbn, { signal: ac.signal });
+      if (!r.ok) return null;
+      const x = new DOMParser().parseFromString(await r.text(), 'application/xml'), DC = 'http://purl.org/dc/elements/1.1/';
+      const g = n => [...x.getElementsByTagNameNS(DC, n)].map(e => e.textContent.trim()).filter(Boolean);
+      const t = g('title')[0]; if (!t) return null;
+      const pubs = g('publisher'), d = (g('date')[0] || '').match(/\d{4}/);
+      return { t: dnbTitle(t), au: g('creator').map(a => a.replace(/\s*\[.*?\]/g, '').replace(/^([^,]+),\s*(.+)$/, '$2 $1')).slice(0, 4).join(', '), verlag: (pubs[0] || '').replace(/^.*:\s*/, ''), date: d ? d[0] : '', pages: 0, img: '', lang: (g('language')[0] || '').slice(0, 2) === 'ge' ? 'de' : (g('language')[0] || '') === 'eng' ? 'en' : '' };
+    } finally { clearTimeout(tm); }
+  },
+  async lobid(isbn) {
+    const j = await getJ('https://lobid.org/resources/search?format=json&size=1&q=isbn%3A' + isbn, 7000);
+    const v = j && j.member && j.member[0]; if (!v || !v.title) return null;
+    const pub = (v.publication || [])[0] || {};
+    const au = (v.contribution || []).map(c => c.agent && c.agent.label).filter(Boolean).map(a => a.replace(/^([^,]+),\s*(.+)$/, '$2 $1'));
+    const part = (v.isPartOf || [])[0], num = part && part.numbering;
+    return { t: [v.title, ...(v.otherTitleInformation || [])].join(': ') + (num ? ' ' + num : ''), au: au.slice(0, 4).join(', '), verlag: (pub.publishedBy || [])[0] || '', date: pub.startDate || '', pages: 0, img: '', lang: '' };
+  },
+  async ol(isbn) {
+    const j = await getJ('https://openlibrary.org/api/books?bibkeys=ISBN:' + isbn + '&format=json&jscmd=data', 7000);
+    const v = j && j['ISBN:' + isbn]; if (!v || !v.title) return null;
+    return { t: [v.title, v.subtitle].filter(Boolean).join(': '), au: (v.authors || []).map(a => a.name).join(', '), verlag: (v.publishers || [])[0] ? v.publishers[0].name : '', date: v.publish_date || '', pages: v.number_of_pages || 0, img: v.cover ? (v.cover.large || v.cover.medium || '') : '', lang: '' };
   }
+};
+// DNB-Titel: "Absolute Superman. 1, Der letzte Staub von Krypton / Jason Aaron ; ..." → ohne Verantwortlichenangabe
+function dnbTitle(t) { return t.replace(/\s+\/\s+.*$/, '').replace(/\s*\.\s*(\d+)\s*[,:]\s*/, ' $1: ').replace(/\s*;\s*(\d+)\s*$/, ' $1').replace(/\s+/g, ' ').trim(); }
+async function lookIsbn(isbn) {
+  const R = await Promise.all(['dnb', 'lobid', 'gb', 'ol'].map(k => ISRC[k](isbn).catch(() => null)));
+  const [dnb, lob, gb, ol] = R, L = R.filter(Boolean);
+  if (!L.length) return null;
+  const best = dnb || lob || gb || ol;
+  const out = Object.assign({}, best);
+  // Bild, Seiten und fehlende Angaben aus den anderen Quellen ergänzen
+  for (const o of L) for (const k of ['au', 'verlag', 'date', 'pages', 'img', 'lang']) if (!out[k] && o[k]) out[k] = o[k];
+  // Band-Nummer: lieber aus einer Quelle, die sie im Titel hat
+  if (!volOf(out.t)) { const w = L.find(o => volOf(o.t)); if (w && norm(w.t).startsWith(norm(out.t).slice(0, 8))) out.t = w.t; }
+  // deutsches Buch ohne Bild: Cover vom Verzeichnis lieferbarer Bücher (über die DNB)
+  if (!out.img && /^9783/.test(isbn)) out.img = 'https://portal.dnb.de/opac/mvb/cover?isbn=' + isbn;
+  out.src = ['dnb', 'lobid', 'gb', 'ol'].filter((k, i) => R[i]);
   return out;
 }
 async function onCode(code) {
@@ -764,21 +809,27 @@ async function onCode(code) {
   if (have) { toast('Den hast du schon: ' + cTitle(have)); U.st = [{ k: 'cm', id: have.id }]; render(); return; }
   U.f = newF({ isbn: code });
   if (!isIsbn(code)) {
-    U.fmsg = 'Das ist kein ISBN-Barcode (eher ein US-Heft oder eine Zeitschrift). Den kennen die Buchdatenbanken nicht. Trag die Ausgabe bitte selbst ein, die Nummer ist schon gespeichert.'; U.ferr = 0;
+    U.fmsg = 'Das ist kein ISBN-Barcode (eher ein US-Heft oder eine Zeitschrift). Den kennen die Buchdatenbanken nicht. Wähl unten die Reihe und tippe auf Speichern, die Nummer ist schon gespeichert.'; U.ferr = 0;
     U.f.fmt = 'heft'; U.st[U.st.length - 1] = { k: 'form' }; render(); return;
   }
-  scSt('Comic wird gesucht …');
-  let d = null, net = 0;
-  try { d = await lookIsbn(code); } catch (e) { net = 1; }
-  if (!navigator.onLine) net = 1;
+  U.scbusy = 1; scSt('Comic wird gesucht …');
+  let d = null;
+  try { d = await lookIsbn(code); } catch (e) { }
+  U.scbusy = 0;
   if (d) {
-    const s = serMatch(d.t) || serMatch(d.t + ' ' + d.au);
-    Object.assign(U.f, { t: d.t, au: d.au, verlag: d.verlag, img: d.img, lang: d.lang === 'en' ? 'en' : 'de', n: volOf(d.t) || '', s: s ? s.id : '', sn: s ? '' : d.t.replace(/\s*[:\-–]?\s*(band|bd\.?|vol\.?|#)\s*\d+.*$/i, '').replace(/\s+\d{1,3}\s*$/, '').trim(), pub: s ? s.pub : guessPub(d.t + ' ' + d.verlag), fmt: d.pages && d.pages < 60 ? 'heft' : 'pb' });
-    U.fmsg = s ? 'Gefunden. Prüf kurz die Angaben und tippe auf Speichern.' : 'Gefunden. Ich kenne die Reihe nicht sicher, bitte prüfe Reihe und Band.'; U.ferr = 0;
-  } else {
-    U.fmsg = net ? 'Keine Verbindung. Trag den Comic selbst ein, die ISBN ist schon gespeichert.' : 'Diese ISBN kennen die Buchdatenbanken noch nicht. Trag den Comic bitte selbst ein, die ISBN ist schon gespeichert.'; U.ferr = 0;
+    const s = serMatch(d.t, d.au);
+    Object.assign(U.f, { t: d.t, au: d.au, verlag: d.verlag, img: d.img, lang: d.lang === 'en' ? 'en' : 'de', n: volOf(d.t) || '', s: s ? s.id : '', sn: s ? '' : d.t.replace(/\s*[:\-–]?\s*(band|bd\.?|vol\.?|#)\s*\d+.*$/i, '').replace(/\s+\d{1,3}(:.*)?$/, '').replace(/:.*$/, '').trim(), pub: s ? s.pub : guessPub(d.t + ' ' + d.verlag), fmt: d.pages && d.pages < 60 ? 'heft' : 'pb' });
+    // Gefunden: gleich in die Sammlung, Prüfen geht danach über "Bearbeiten"
+    const f = U.f; f.n = +f.n || ''; f.added = Date.now();
+    S.c[f.id] = f; doneWish(f); save(); U.f = null;
+    U.st = [{ k: 'cm', id: f.id }]; U.undo = () => { delete S.c[f.id]; save(); };
+    toast('Eingetragen: ' + cTitle(f) + (s ? '' : '. Reihe bitte prüfen (Bearbeiten).'), 1);
+    render(); scrollTo(0, 0);
+    return;
   }
+  U.fmsg = !navigator.onLine ? 'Keine Verbindung. Wähl die Reihe und tippe auf Speichern, die ISBN ist schon gespeichert.' : 'Diese ISBN habe ich in keiner Buchdatenbank gefunden. Tipp die Reihe ein (Vorschläge erscheinen beim Tippen) und tippe auf Speichern. Die ISBN ist schon gespeichert.'; U.ferr = 0;
   U.st[U.st.length - 1] = { k: 'form' }; render(); scrollTo(0, 0);
+  const n = $('#fsn'); if (n) n.focus();
 }
 function guessPub(t) {
   const n = norm(t);
@@ -805,13 +856,13 @@ VIEWS.menu = () => `<h1 style="margin:6px 0 14px">MENÜ</h1>
    <label class="sw"><span><b>Regal-Ansicht</b><br><span class="xs mut">In der Sammlung zwischen Liste und Regal wechseln</span></span><input type="checkbox" data-a2="shelf" ${S.set.shelf ? 'checked' : ''}></label></div>
   <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
   <button class="lk" data-a="legal">Datenschutz und Impressum</button>
-  <p class="xs mut">Longbox · Buchdaten von Google Books und Open Library. Filmtermine ohne Gewähr, Stand ${fmtD(K.STAND)}. Sie werden alle zwei Wochen geprüft.</p></div>`;
+  <p class="xs mut">Longbox · Buchdaten von Deutscher Nationalbibliothek, lobid, Google Books und Open Library. Filmtermine ohne Gewähr, Stand ${fmtD(K.STAND)}. Sie werden alle zwei Wochen geprüft.</p></div>`;
 VIEWS.legal = () => {
   const L = CFG.legal || {};
   return `<h1 style="margin:6px 0 14px">DATENSCHUTZ</h1><div class="col sm">
   <p><b>Wer ist verantwortlich?</b><br>${L.name ? esc(L.name) + '<br>' + esc(L.strasse || '') + '<br>' + esc(L.ort || '') + '<br>' + esc(L.mail || '') : 'Angaben folgen.'}</p>
   <p><b>Was wird gespeichert?</b><br>Deine Sammlung, Bewertungen, Filme und Wünsche liegen auf deinem Gerät. Mit Konto werden sie verschlüsselt übertragen und in einer Datenbank (Supabase, Server in Frankfurt) gespeichert, damit sie auf allen deinen Geräten gleich sind. Das Konto ist dasselbe wie bei armoire und Lumi. Nur du kannst deine Einträge sehen.</p>
-  <p><b>Buchdaten</b><br>Wenn du eine ISBN scannst, fragt Longbox Google Books und Open Library nach Titel und Cover. Dabei werden nur die ISBN und deine IP-Adresse übertragen. Cover-Bilder werden von dort geladen.</p>
+  <p><b>Buchdaten</b><br>Wenn du eine ISBN scannst, fragt Longbox die Deutsche Nationalbibliothek, lobid (Hochschulbibliothekszentrum NRW), Google Books und Open Library nach Titel und Cover. Dabei werden nur die ISBN und deine IP-Adresse übertragen. Cover-Bilder werden von dort bzw. vom Verzeichnis lieferbarer Bücher (über die DNB) geladen.</p>
   <p><b>Kamera</b><br>Das Kamerabild zum Scannen wird nur auf deinem Gerät ausgewertet und nicht gespeichert. Ein Cover-Foto wird verkleinert bei deinem Comic gespeichert.</p>
   <p><b>Links</b><br>"Als Figur finden" und Suchlinks öffnen Google in einem neuen Fenster. Erst dann gelten die Regeln von Google.</p>
   <p><b>Löschen</b><br>Einträge löschst du in der App. Dein ganzes Konto kannst du in armoire unter Konto löschen, das löscht auch die Daten von Longbox.</p>
@@ -880,6 +931,7 @@ const H = {
     U.fmsg = 'Prüf die Angaben und tippe auf Speichern. Der Wunsch wird dann abgehakt.'; U.ferr = 0;
     U.st = [{ k: 'form' }]; render(); scrollTo(0, 0);
   },
+  fpick(v) { readF(); const m = SERM[v]; U.f.s = v; U.f.sn = ''; U.f.pub = m.pub; if (!U.f.au) U.f.au = m.au.join(', '); U.keep = 1; render(); const n = document.querySelector('[data-f="n"]'); if (n && !U.f.n && !m.f.includes('1')) n.focus(); },
   fsx() { U.f.s = ''; readF(); U.f.s = ''; U.keep = 1; render(); },
   cimgx() { readF(); U.f.img = ''; U.keep = 1; render(); },
   fsave() {
@@ -902,6 +954,7 @@ const H = {
     U.st = []; U.tab = 'samm'; toast('Gelöscht.', 1); render();
   },
   undo() { if (U.undo) { U.undo(); U.undo = null; } U.toast = null; render(); },
+  scre() { scanStop(); scanStart(); const b = $('#scre'); if (b) b.hidden = true; scSt('Kamera wird gestartet …'); },
   scnum() { const n = ($('#scn').value || '').replace(/[^0-9Xx]/g, ''); if (n.length < 8) { scSt('Bitte die ganze Nummer eintippen (10 oder 13 Ziffern).'); return; } scanStop(); onCode(n); },
   fw(v) { U.fw = v; render(); },
   fo(v) { U.fo = v; U.keep = 1; render(); },
@@ -946,7 +999,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { U.q = t.value; const n = $('#sl'); if (n) { const G = Object.values(groups()), q = norm(U.q); const L = G.filter(g => (!U.pub || g.pub === U.pub) && (!q || norm(g.n + ' ' + g.items.map(c => (c.t || '') + ' ' + (c.au || '')).join(' ')).includes(q))).sort((a, b) => b.added - a.added); n.innerHTML = S.set.shelf && S.set.view === 'shelf' ? shelfHTML(L) : listHTML(L); } }
   if (t.id === 'cq') { U.cq = t.value; const q = norm(U.cq); const L = q ? K.SER.filter(s => norm([s.n, ...s.al, ...s.au, ...s.ch.map(c => K.CH[c] ? K.CH[c][0] : '')].join(' ')).includes(q)) : K.SER.filter(s => s.f.includes('e')); const n = $('#cl'); if (n) n.innerHTML = catList(L, ownSer()); }
-  if (t.id === 'fsn' && U.f) { const m = serMatch(t.value); const n = $('#fsm'); if (n) n.innerHTML = m && norm(t.value).length >= norm(m.n.replace(/\(.*?\)/, '')).length - 2 ? `Erkannt: <b>${esc(m.n)}</b> (${esc(pubName(m.pub))})` : ''; if (m) { const p = document.querySelector('[data-f="pub"]'); if (p) p.value = m.pub; } }
+  if (t.id === 'fsn' && U.f) { const g = $('#fss'); if (g) g.innerHTML = fSugg(t.value); } if (t.id === 'fsn' && U.f) { const m = serMatch(t.value); const n = $('#fsm'); if (n) n.innerHTML = m && norm(t.value).length >= norm(m.n.replace(/\(.*?\)/, '')).length - 2 ? `Erkannt: <b>${esc(m.n)}</b> (${esc(pubName(m.pub))})` : ''; if (m) { const p = document.querySelector('[data-f="pub"]'); if (p) p.value = m.pub; } }
 });
 document.addEventListener('change', async e => {
   const t = e.target;
@@ -1130,6 +1183,7 @@ const flush = () => { clearTimeout(saveT); kvSet('state', S).catch(() => {}); };
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { flush(); scanStop(); return; }
+  if (SC && SC.fail) scanStop();
   if (CL.uid) cSync();
   scanSync();
   if (window.__swr) window.__swr.update().catch(() => {});

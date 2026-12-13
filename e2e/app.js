@@ -23,12 +23,9 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   async function scanIsbn(n) { await tap('[data-a="scan"]'); await p.fill('#scn', n); await tap('[data-a="scnum"]'); await p.waitForTimeout(400); }
   await scanIsbn('9783741642001');
   let s = await txt();
-  t(s.includes('NEUER COMIC') && s.includes('Erkannt: Absolute Batman'), 'Formular nach Scan mit erkannter Reihe');
-  t(await p.inputValue('[data-f="n"]') === '1', 'Band 1 aus "Bd. 1" erkannt');
-  t(await p.inputValue('[data-f="pub"]') === 'dc', 'Verlag DC');
-  t(await p.locator('.cov img').count() === 1, 'Cover aus Google Books');
-  await tap('[data-a="fsave"]');
-  s = await txt();
+  t(s.includes('ABSOLUTE BATMAN') && await p.evaluate(() => Object.keys(S.c).length) === 1, 'Scan trägt gefundenen Comic sofort ein');
+  t(/Eingetragen: Absolute Batman · Band 1/.test(await p.locator('.toast').innerText()), 'Hinweis Eingetragen');
+  t(await p.evaluate(() => { const c = Object.values(S.c)[0]; return c.n === 1 && c.pub === 'dc' && /books\.google/.test(c.img); }), 'Band 1 aus "Bd. 1", Verlag DC, Cover');
   t(s.includes('ABSOLUTE BATMAN') && s.includes('Band 1'), 'Comic-Ansicht');
   t(s.includes('Als Nächstes: Band 2'), 'nächster Band vorgeschlagen');
   t(s.includes('KÖNNTE DIR GEFALLEN') || s.includes('Könnte dir gefallen'), 'Vorschläge auf der Comic-Seite');
@@ -58,10 +55,9 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   t(/gekauft/i.test(await txt()) && (await txt()).includes('Noch keine Wünsche'), 'Wunsch Band 2 automatisch abgehakt');
 
   // Zwei weitere Absolute-Reihen
-  await scanIsbn('9783741642002'); await tap('[data-a="fsave"]');
+  await scanIsbn('9783741642002');
   await scanIsbn('9783741642003');
-  t(await p.inputValue('[data-f="n"]') === '1', 'Band aus "- Band 1"');
-  await tap('[data-a="fsave"]');
+  t(await p.evaluate(() => Object.values(S.c).some(c => c.s === 'abs-ww' && c.n === 1)), 'Band aus "- Band 1"');
   // Doppelt scannen
   await scanIsbn('9783741642003');
   t((await txt()).includes('ABSOLUTE WONDER WOMAN'), 'doppelter Scan öffnet vorhandenen Comic');
@@ -154,14 +150,14 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
 
   // Unbekannte ISBN, US-Barcode, offline
   await scanIsbn('9783741600000');
-  t((await txt()).includes('kennen die Buchdatenbanken noch nicht'), 'unbekannte ISBN');
+  t((await txt()).includes('in keiner Buchdatenbank gefunden'), 'unbekannte ISBN');
   await p.fill('#fsn', 'Mein Indie-Comic'); await p.fill('[data-f="n"]', '2'); await tap('[data-a="fsave"]');
   t((await txt()).includes('MEIN INDIE-COMIC'), 'eigene Reihe gespeichert');
   await scanIsbn('76194134182900111');
   t((await txt()).includes('kein ISBN-Barcode'), 'US-Barcode');
   await tap('[data-a="back"]');
   BOOKS.__down = 1; await scanIsbn('9783741699999'); BOOKS.__down = 0;
-  t((await txt()).includes('Keine Verbindung') || (await txt()).includes('kennen die Buchdatenbanken'), 'ohne Netz: Hinweis');
+  t((await txt()).includes('Keine Verbindung') || (await txt()).includes('in keiner Buchdatenbank'), 'ohne Netz: Hinweis');
   await tap('[data-a="back"]');
 
   // Katalog
