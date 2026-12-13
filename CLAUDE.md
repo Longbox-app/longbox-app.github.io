@@ -3,7 +3,7 @@
 Besitzer: Marvin. Sprache der App und aller Antworten: Deutsch. Keine Emojis. Mobile-first PWA (iPhone, Home-Bildschirm). Marvin arbeitet nur am iPad: jeden Schritt, den er selbst machen muss, einzeln und einfach erklären. Ausgerichtet auf deutsche Ausgaben (ISBN).
 
 ## Technik
-- `index.html` (HTML, CSS, Vanilla JS, kein Build), `katalog.js` (eigener Katalog: Reihen `SER`, Figuren `CH`, Filme/Serien `FILM`, Verlage `PUB`, Linien `LINE`, Welten `WORLD`), `config.js` (`LONGBOX_CONFIG`: Supabase-URL und publishable Key von armoire, Impressum `legal`), `manifest.json`, `sw.js` (bei jeder Veröffentlichung `VERSION` hochzählen, jetzt `longbox-v1`), `icon.svg` + PNGs (per Playwright aus icon.svg gerendert), `vendor/supabase.js` (2.120.0 UMD), `vendor/barcode/` (zxing-Ponyfill aus Lumi, MIT), `fonts/` (Anton, Archivo 400/500/700, OFL), `supabase/setup.sql`, `SETUP.md` (Anleitung für Marvin).
+- `index.html` (HTML, CSS, Vanilla JS, kein Build), `katalog.js` (eigener Katalog: Reihen `SER`, Figuren `CH`, Filme/Serien `FILM`, Verlage `PUB`, Linien `LINE`, Welten `WORLD`), `config.js` (`LONGBOX_CONFIG`: Supabase-URL und publishable Key von armoire, Impressum `legal`), `manifest.json`, `sw.js` (bei jeder Veröffentlichung `VERSION` hochzählen, jetzt `longbox-v2`; `katalog.js` lädt er immer zuerst aus dem Netz, eine reine Katalog-Änderung braucht keine neue Version), `icon.svg` + PNGs (per Playwright aus icon.svg gerendert), `vendor/supabase.js` (2.120.0 UMD), `vendor/barcode/` (zxing-Ponyfill aus Lumi, MIT), `fonts/` (Anton, Archivo 400/500/700, OFL), `supabase/setup.sql`, `SETUP.md` (Anleitung für Marvin).
 - Zustand `S` in IndexedDB (db "longbox", store "kv", key "state"), Sync-Meta `M` unter "sync". `fixS()` ergänzt Felder. `render()` = try/catch um `render0()` mit Fehlerkarte.
 - UI: Event-Delegation `data-a`/`data-v`, Handler-Map `H`. Tabs `U.tab`: samm (Sammlung), stap (Lesestapel), film, ent (Entdecken), wun (Wünsche). Unteransichten als Stapel `U.st` ({k, id}), Ansichten in `VIEWS` (ser, cm, kat, ch, fl, wl, wnew, add, cat, form, scan, menu, legal, fnew). Zurück = `back()`.
 - Nie zwei globale Funktionen gleichen Namens (Lehre aus armoire). Cloud-Funktionen heißen `c…` (`cSync`, `cDirty`, `cloudInit`).
@@ -28,9 +28,22 @@ Mix aus Entwurf A (Rasterdruck) und C (Kiosk), Design-Board Artifact FoARJ37W8ya
 - Sammlung: Suche, Verlag-Chips, Liste oder Regal (Buchrücken nach Format, Schalter im Menü).
 - Konto wie Lumi (Reiter Anmelden/Neues Konto), Abgleich über Tabelle `longbox_records` (Schlüssel `c/<id>`, `m/<film>`, `f/<eigener Film>`, `w`, `set`), spätere Änderung gewinnt, erster Abgleich: Cloud gewinnt, Kontowechsel mit Rückfrage. Fehlt die Tabelle: Hinweis auf setup.sql. Datenexport JSON. Datenschutzseite.
 
+## Star Wars und Neu angekündigt (13.12.2026)
+- Verlag `starwars` (Comics und Romane, Format `buch` = "Roman / Buch", Linien `roman`, `highrepublic`), Welt `sw` im Filme-Reiter "Star Wars" (nach Erscheinen oder nach Handlung). Ghost Rider, X-Men (2028), Black Panther 3 im Katalog.
+- Filmeinträge haben `a` (seit wann im Katalog, für "Neu angekündigt") und `m` (nur Monat sicher: Anzeige "Februar 2028", Countdown zeigt Monat). `K.STAND` = Datum der letzten Aktualisierung, steht in der App.
+- "Neu angekündigt" (`newsList`, `newsHTML`): Einträge mit `a` in den letzten 60 Tagen, noch nicht erschienen, in Entdecken und unter Filme › Bald. Begründung je nach Stärke: "Du hast <Vorlage>", "Du magst <Figur>", "Passt zu deinen Filmen", "Du sammelst <Verlag>".
+
+## Termine aktualisieren (alle zwei Wochen, geplante Aufgabe)
+Marvin will, dass die Termine aktuell bleiben. Eine geplante Aufgabe startet am 1. und 15. jedes Monats eine neue Sitzung. Ablauf:
+1. Websuche (gründlich) nach neuen Ankündigungen und Verschiebungen: Marvel Studios (Kino und Disney+), Sony-Marvel, DC Studios und Warner (auch The Batman), Lucasfilm/Star Wars, weitere Comic-Verfilmungen (Image, Dark Horse, Boom, Prime Video, Netflix). Mehrere aktuelle Quellen vergleichen; offizielle Mitteilungen gehen vor.
+2. In `katalog.js` unter `F`: Termine korrigieren. Widersprechen sich die Quellen oder ist nur der Monat bekannt, Datum auf den Monatsersten und Merkmal `'m'`. Neue Filme/Serien mit Datum anlegen, Feld 9 (`a`) = heutiges Datum, passende Figuren und Comic-Vorlagen eintragen (fehlt eine bekannte Vorlage, als Reihe in `S` ergänzen, deutsche Titel wenn üblich). ids nie ändern. Abgesagtes nur entfernen, wenn offiziell bestätigt. Projekte ohne jedes Datum nicht aufnehmen.
+3. `STAND` auf das heutige Datum setzen.
+4. Prüfen: alle Vorlagen-ids existieren (Prüfzeile wie in der Sitzung vom 13.12.), `node e2e/app.js` ohne Fehler (Termintests anpassen, wenn sich ein geprüfter Termin wirklich geändert hat).
+5. Commit und Push auf den Branch, den GitHub Pages ausliefert (`claude/festive-galileo-u8yxt4`). Ohne Änderung nichts committen.
+
 ## Noch offen (von Marvin gewünscht)
 Leseordnungen für Events zum Abhaken, Autoren folgen, Streaming-Anbieter ("Wo läuft das?", bräuchte TMDB-Schlüssel), Abzeichen, Jahresrückblick wie Spotify Wrapped, Teilen. Erscheinungstermine von Panini automatisch (keine offene Schnittstelle bekannt; bisher von Hand in der Wunschliste).
 
 ## Tests
-`node e2e/app.js` (76 Prüfungen: Scan, Erkennung, Reihe, Vorschläge, Filme, Lesestapel, Wunschliste, Katalog, Regal, Bearbeiten, Abgleich zweier Geräte, alle Knöpfe, 320/390 px, keine JS-Fehler). Dateien über `e2e/srv.js` (Playwright-route, Google Books/Open Library und Supabase nachgebaut, `e2e/mock-supabase.js` aus Lumi). SQL geprüft gegen Postgres 16 mit nachgebautem auth (fremde user_id wird überschrieben, anderer Nutzer sieht nichts, anon gesperrt). Gegen echtes Google Books, echte Kamera und echtes Supabase noch nicht getestet.
+`node e2e/app.js` (82 Prüfungen, auch Star Wars und Neu angekündigt: Scan, Erkennung, Reihe, Vorschläge, Filme, Lesestapel, Wunschliste, Katalog, Regal, Bearbeiten, Abgleich zweier Geräte, alle Knöpfe, 320/390 px, keine JS-Fehler). Dateien über `e2e/srv.js` (Playwright-route, Google Books/Open Library und Supabase nachgebaut, `e2e/mock-supabase.js` aus Lumi). SQL geprüft gegen Postgres 16 mit nachgebautem auth (fremde user_id wird überschrieben, anderer Nutzer sieht nichts, anon gesperrt). Gegen echtes Google Books, echte Kamera und echtes Supabase noch nicht getestet.
 - Filmtermine in der Zukunft stammen aus dem Wissensstand von Mitte 2026 und können sich verschoben haben.

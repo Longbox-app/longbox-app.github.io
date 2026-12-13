@@ -6,11 +6,11 @@
 window.KAT = (function () {
   const PUB = {
     marvel: ['Marvel', '#e23b2e'], dc: ['DC', '#1d4ed8'], image: ['Image', '#14161c'], dh: ['Dark Horse', '#5b606c'],
-    boom: ['Boom', '#d9480f'], dyn: ['Dynamite', '#7c3aed'], manga: ['Manga', '#db2777'], andere: ['Andere', '#1f8a57']
+    boom: ['Boom', '#d9480f'], dyn: ['Dynamite', '#7c3aed'], starwars: ['Star Wars', '#b45309'], manga: ['Manga', '#db2777'], andere: ['Andere', '#1f8a57']
   };
   const LINE = {
     absolute: 'Absolute Universe', ultimate: 'Ultimate Universe (2024)', blacklabel: 'DC Black Label', elseworlds: 'Elseworlds',
-    rebirth: 'DC Rebirth', new52: 'New 52', krakoa: 'X-Men: Krakoa', ultimate00: 'Ultimate Marvel (2000)'
+    rebirth: 'DC Rebirth', new52: 'New 52', krakoa: 'X-Men: Krakoa', ultimate00: 'Ultimate Marvel (2000)', highrepublic: 'Die Hohe Republik', roman: 'Roman'
   };
   // [id, Name, Verlag, Linie, Figuren, Autoren, Aliasnamen, Merkmale]
   const S = [
@@ -153,6 +153,25 @@ window.KAT = (function () {
     ['wolverine-origin', 'Wolverine: Origin', 'marvel', '', 'wolverine', 'Paul Jenkins,Andy Kubert', 'Origin', '1'],
     ['deadpool-kills', 'Deadpool killt das Marvel-Universum', 'marvel', '', 'deadpool', 'Cullen Bunn', 'Deadpool Kills the Marvel Universe', '1'],
     ['deadpool-posehn', 'Deadpool (Posehn/Duggan)', 'marvel', '', 'deadpool', 'Gerry Duggan,Brian Posehn', 'Deadpool', 'e'],
+    ['ghost-rider-aaron', 'Ghost Rider (Jason Aaron)', 'marvel', '', 'ghostrider', 'Jason Aaron,Roland Boschi', 'Ghost Rider', 'e'],
+    ['ghost-rider-robbie', 'All-New Ghost Rider', 'marvel', '', 'ghostrider', 'Felipe Smith,Tradd Moore', 'Robbie Reyes', ''],
+    ['ghost-rider-ennis', 'Ghost Rider: Der Weg in die Verdammnis', 'marvel', '', 'ghostrider', 'Garth Ennis,Clayton Crain', 'Road to Damnation', '1'],
+    ['bp-hudlin', 'Black Panther: Wer ist Black Panther?', 'marvel', '', 'blackpanther', 'Reginald Hudlin,John Romita Jr.', 'Who is the Black Panther', 'e,1'],
+    // Star Wars: Comics und Romane
+    ['sw-marvel-aaron', 'Star Wars (Jason Aaron)', 'starwars', '', 'luke,leia,vader', 'Jason Aaron,John Cassaday', 'Star Wars Comic,Skywalker schlägt zu', 'e'],
+    ['sw-vader-gillen', 'Darth Vader (Kieron Gillen)', 'starwars', '', 'vader', 'Kieron Gillen,Salvador Larroca', 'Darth Vader', 'e'],
+    ['sw-vader-soule', 'Darth Vader: Dunkler Lord der Sith', 'starwars', '', 'vader', 'Charles Soule,Giuseppe Camuncoli', 'Dark Lord of the Sith', ''],
+    ['sw-aphra', 'Doctor Aphra', 'starwars', '', 'vader', 'Kieron Gillen,Si Spurrier', 'Aphra', ''],
+    ['sw-bounty', 'Krieg der Kopfgeldjäger', 'starwars', '', 'bobafett', 'Charles Soule,Luke Ross', 'War of the Bounty Hunters', '1'],
+    ['sw-mando-comic', 'The Mandalorian (Comic)', 'starwars', '', 'mando', 'Rodney Barnes,Georges Jeanty', 'Mandalorian Comic', ''],
+    ['sw-hr-comic', 'Die Hohe Republik (Comic)', 'starwars', 'highrepublic', 'jedi', 'Cavan Scott,Ario Anindito', 'High Republic Comic', 'e'],
+    ['sw-heir', 'Erben des Imperiums (Roman)', 'starwars', 'roman', 'thrawn,luke,leia', 'Timothy Zahn', 'Heir to the Empire,Thrawn-Trilogie,Erben des Imperiums', 'e,k'],
+    ['sw-thrawn', 'Thrawn (Roman)', 'starwars', 'roman', 'thrawn', 'Timothy Zahn', 'Thrawn', 'e'],
+    ['sw-light-jedi', 'Das Licht der Jedi (Roman)', 'starwars', 'highrepublic', 'jedi', 'Charles Soule', 'Light of the Jedi', 'e'],
+    ['sw-plagueis', 'Darth Plagueis (Roman)', 'starwars', 'roman', 'palpatine', 'James Luceno', 'Plagueis', '1'],
+    ['sw-kenobi-book', 'Kenobi (Roman)', 'starwars', 'roman', 'obiwan', 'John Jackson Miller', '', '1'],
+    ['sw-ahsoka-book', 'Ahsoka (Roman)', 'starwars', 'roman', 'ahsoka', 'E. K. Johnston', '', '1'],
+    ['sw-lords-sith', 'Lords of the Sith (Roman)', 'starwars', 'roman', 'vader,palpatine', 'Paul S. Kemp', 'Lords of the Sith', '1'],
     // Image, Dark Horse, Boom, Dynamite
     ['invincible', 'Invincible', 'image', '', 'invincible', 'Robert Kirkman,Ryan Ottley', '', 'e'],
     ['saga', 'Saga', 'image', '', '', 'Brian K. Vaughan,Fiona Staples', '', 'e'],
@@ -216,10 +235,17 @@ window.KAT = (function () {
     hawkeye: ['Hawkeye', 'marvel', 'hawkeye-fraction'],
     msmarvel: ['Ms. Marvel', 'marvel', 'ms-marvel'],
     invincible: ['Invincible', 'image', 'invincible'],
-    hellboy: ['Hellboy', 'dh', 'hellboy']
+    hellboy: ['Hellboy', 'dh', 'hellboy'],
+    ghostrider: ['Ghost Rider', 'marvel', 'ghost-rider-aaron,ghost-rider-robbie,ghost-rider-ennis'],
+    vader: ['Darth Vader', 'starwars', 'sw-vader-gillen,sw-vader-soule,sw-lords-sith'],
+    luke: ['Luke Skywalker', 'starwars', 'sw-marvel-aaron,sw-heir'],
+    mando: ['The Mandalorian', 'starwars', 'sw-mando-comic,sw-bounty'],
+    ahsoka: ['Ahsoka', 'starwars', 'sw-ahsoka-book'],
+    thrawn: ['Thrawn', 'starwars', 'sw-heir,sw-thrawn'],
+    jedi: ['Die Hohe Republik', 'starwars', 'sw-light-jedi,sw-hr-comic']
   };
 
-  // Filme und Serien: [id, Titel, Datum, Welt, Art, Figuren, Vorlagen, Handlungs-Reihenfolge (nur MCU)]
+  // Filme und Serien: [id, Titel, Datum, Welt, Art, Figuren, Vorlagen, Handlungs-Reihenfolge, neu im Katalog seit (für "Neu angekündigt"), Merkmale (m = nur Monat bekannt)]
   const F = [
     // MCU
     ['mcu-iron-man', 'Iron Man', '2008-05-01', 'mcu', 'f', 'ironman', 'im-extremis', 3],
@@ -275,6 +301,11 @@ window.KAT = (function () {
     ['mcu-spider-bnd', 'Spider-Man: Brand New Day', '2026-07-30', 'mcu', 'f', 'spiderman', 'sp-bnd,sp-kraven', 52],
     ['mcu-doomsday', 'Avengers: Doomsday', '2026-12-17', 'mcu', 'f', 'avengers,doom,fantasticfour,xmen', 'secret-wars,avengers-hickman', 53],
     ['mcu-secret-wars', 'Avengers: Secret Wars', '2027-12-16', 'mcu', 'f', 'avengers,doom', 'secret-wars,secret-wars-84', 54],
+    ['mcu-xmen-2028', 'X-Men', '2028-05-04', 'mcu', 'f', 'xmen,wolverine', 'xmen-astonishing,xmen-hox,xmen-phoenix', 55, '2026-12-13'],
+    ['mcu-ghost-rider', 'Ghost Rider', '2028-07-27', 'mcu', 'f', 'ghostrider', 'ghost-rider-aaron,ghost-rider-robbie,ghost-rider-ennis', 56, '2026-12-13'],
+    ['mcu-bp-3', 'Black Panther 3', '2028-12-14', 'mcu', 'f', 'blackpanther', 'bp-coates,bp-hudlin', 57, '2026-12-13'],
+    ['mcu-yfnsm-2', 'Your Friendly Neighborhood Spider-Man (Staffel 2)', '2027-01-13', 'marvel', 's', 'spiderman', 'sp-ultimate-bendis', 0, '2026-12-13'],
+    ['mcu-dd-ba-3', 'Daredevil: Born Again (Staffel 3)', '2027-03-01', 'mcu', 's', 'daredevil,kingpin', 'dd-born-again,dd-zdarsky', 58, '2026-12-13', 'm'],
     ['mcu-xmen97', "X-Men '97", '2024-03-20', 'marvel', 's', 'xmen,wolverine', 'xmen-phoenix,xmen-dofp', 0],
     ['nf-daredevil', 'Marvel’s Daredevil (Netflix)', '2015-04-10', 'marvel', 's', 'daredevil,kingpin,punisher', 'dd-born-again,dd-bendis', 0],
     // Marvel außerhalb des MCU
@@ -282,7 +313,7 @@ window.KAT = (function () {
     ['sony-spider-2', 'Spider-Man 2', '2004-07-08', 'marvel', 'f', 'spiderman', 'sp-blue', 0],
     ['sony-spiderverse', 'Spider-Man: A New Universe', '2018-12-13', 'marvel', 'f', 'miles,spiderman,gwen', 'miles,spider-verse', 0],
     ['sony-across', 'Spider-Man: Across the Spider-Verse', '2023-06-01', 'marvel', 'f', 'miles,gwen', 'spider-verse,miles', 0],
-    ['sony-beyond', 'Spider-Man: Beyond the Spider-Verse', '2027-06-24', 'marvel', 'f', 'miles,gwen', 'spider-verse,miles', 0],
+    ['sony-beyond', 'Spider-Man: Beyond the Spider-Verse', '2027-06-01', 'marvel', 'f', 'miles,gwen', 'spider-verse,miles', 0, '', 'm'],
     ['sony-venom', 'Venom', '2018-10-03', 'marvel', 'f', 'venom', 'venom-cates', 0],
     ['fox-xmen-dofp', 'X-Men: Zukunft ist Vergangenheit', '2014-05-22', 'marvel', 'f', 'xmen,wolverine', 'xmen-dofp', 0],
     ['fox-logan', 'Logan – The Wolverine', '2017-03-02', 'marvel', 'f', 'wolverine', 'old-man-logan', 0],
@@ -294,8 +325,8 @@ window.KAT = (function () {
     ['dcu-peacemaker-2', 'Peacemaker (Staffel 2)', '2025-08-21', 'dcu', 's', 'peacemaker', 'peacemaker-ry', 3],
     ['dcu-supergirl', 'Supergirl', '2026-06-25', 'dcu', 'f', 'supergirl', 'supergirl-wot', 4],
     ['dcu-lanterns', 'Lanterns', '2026-08-16', 'dcu', 's', 'greenlantern', 'gl-johns,abs-gl', 5],
-    ['dcu-clayface', 'Clayface', '2026-09-10', 'dcu', 'f', 'clayface', 'clayface-sl', 6],
-    ['dcu-man-tomorrow', 'Man of Tomorrow', '2027-07-08', 'dcu', 'f', 'superman', 'sm-all-star', 7],
+    ['dcu-clayface', 'Clayface', '2026-10-22', 'dcu', 'f', 'clayface', 'clayface-sl', 6],
+    ['dcu-man-tomorrow', 'Man of Tomorrow', '2027-07-01', 'dcu', 'f', 'superman', 'sm-all-star', 7, '', 'm'],
     // DC: Batman-Filme und älteres DC
     ['dc-batman-89', 'Batman (1989)', '1989-10-26', 'dc', 'f', 'batman,joker', 'bm-killing-joke', 0],
     ['dc-begins', 'Batman Begins', '2005-06-16', 'dc', 'f', 'batman', 'bm-year-one,bm-long-halloween', 0],
@@ -303,7 +334,7 @@ window.KAT = (function () {
     ['dc-dkr', 'The Dark Knight Rises', '2012-07-26', 'dc', 'f', 'batman,bane,catwoman', 'bm-knightfall,bm-dkr', 0],
     ['dc-the-batman', 'The Batman', '2022-03-03', 'dc', 'f', 'batman,riddler,catwoman,penguin', 'bm-year-one,bm-long-halloween,bm-ego,bm-zero-year', 0],
     ['dc-penguin', 'The Penguin', '2024-09-19', 'dc', 's', 'penguin', 'penguin-king,bm-long-halloween', 0],
-    ['dc-batman-2', 'The Batman Part II', '2027-09-30', 'dc', 'f', 'batman', 'bm-long-halloween,bm-hush', 0],
+    ['dc-batman-2', 'The Batman Part II', '2028-02-01', 'dc', 'f', 'batman', 'bm-long-halloween,bm-hush', 0, '', 'm'],
     ['dc-joker', 'Joker', '2019-10-10', 'dc', 'f', 'joker', 'bm-killing-joke,joker-azzarello', 0],
     ['dc-joker-2', 'Joker: Folie à Deux', '2024-10-03', 'dc', 'f', 'joker,harley', 'bm-killing-joke', 0],
     // DC: DCEU
@@ -325,6 +356,28 @@ window.KAT = (function () {
     ['dc-watchmen', 'Watchmen – Die Wächter', '2009-03-05', 'dc', 'f', 'watchmen', 'watchmen', 0],
     ['dc-sandman', 'The Sandman', '2022-08-05', 'dc', 's', 'sandman', 'sandman', 0],
     ['dc-v', 'V wie Vendetta', '2006-03-16', 'dc', 'f', 'v', 'v-vendetta', 0],
+    // Star Wars (Reihenfolge = Handlung)
+    ['sw-1', 'Star Wars: Episode I – Die dunkle Bedrohung', '1999-08-19', 'sw', 'f', 'jedi,palpatine', 'sw-plagueis', 1],
+    ['sw-2', 'Star Wars: Episode II – Angriff der Klonkrieger', '2002-05-16', 'sw', 'f', 'jedi,obiwan', 'sw-plagueis', 2],
+    ['sw-cw', 'Star Wars: The Clone Wars', '2008-10-03', 'sw', 's', 'ahsoka,obiwan', 'sw-ahsoka-book', 3],
+    ['sw-3', 'Star Wars: Episode III – Die Rache der Sith', '2005-05-19', 'sw', 'f', 'vader,palpatine,obiwan', 'sw-lords-sith,sw-vader-soule', 4],
+    ['sw-solo', 'Solo: A Star Wars Story', '2018-05-24', 'sw', 'f', 'han', 'sw-marvel-aaron', 5],
+    ['sw-kenobi', 'Obi-Wan Kenobi', '2022-05-27', 'sw', 's', 'obiwan,vader', 'sw-kenobi-book,sw-vader-soule', 6],
+    ['sw-andor', 'Andor', '2022-09-21', 'sw', 's', '', 'sw-aphra', 7],
+    ['sw-rogue', 'Rogue One: A Star Wars Story', '2016-12-15', 'sw', 'f', 'vader', 'sw-vader-gillen', 8],
+    ['sw-4', 'Star Wars: Episode IV – Eine neue Hoffnung', '1978-02-09', 'sw', 'f', 'luke,leia,vader', 'sw-marvel-aaron,sw-vader-gillen', 9],
+    ['sw-5', 'Star Wars: Episode V – Das Imperium schlägt zurück', '1980-12-11', 'sw', 'f', 'luke,leia,vader', 'sw-marvel-aaron,sw-bounty', 10],
+    ['sw-6', 'Star Wars: Episode VI – Die Rückkehr der Jedi-Ritter', '1983-12-09', 'sw', 'f', 'luke,leia,vader', 'sw-marvel-aaron', 11],
+    ['sw-mando', 'The Mandalorian', '2019-11-12', 'sw', 's', 'mando', 'sw-mando-comic,sw-bounty', 12],
+    ['sw-boba', 'Das Buch von Boba Fett', '2021-12-29', 'sw', 's', 'bobafett,mando', 'sw-bounty', 13],
+    ['sw-skeleton', 'Skeleton Crew', '2024-12-03', 'sw', 's', '', 'sw-mando-comic', 14],
+    ['sw-ahsoka', 'Ahsoka', '2023-08-23', 'sw', 's', 'ahsoka,thrawn', 'sw-heir,sw-thrawn,sw-ahsoka-book', 15],
+    ['sw-mando-grogu', 'The Mandalorian & Grogu', '2026-05-21', 'sw', 'f', 'mando', 'sw-mando-comic', 16],
+    ['sw-7', 'Star Wars: Das Erwachen der Macht', '2015-12-17', 'sw', 'f', 'luke,leia', 'sw-heir', 17],
+    ['sw-8', 'Star Wars: Die letzten Jedi', '2017-12-14', 'sw', 'f', 'luke', 'sw-heir', 18],
+    ['sw-9', 'Star Wars: Der Aufstieg Skywalkers', '2019-12-18', 'sw', 'f', 'luke,palpatine', 'sw-plagueis', 19],
+    ['sw-starfighter', 'Star Wars: Starfighter', '2027-05-27', 'sw', 'f', '', 'sw-marvel-aaron', 20, '2026-12-13'],
+    ['sw-acolyte', 'The Acolyte', '2024-06-05', 'sw', 's', 'jedi', 'sw-light-jedi,sw-hr-comic', 0],
     // Weitere Verlage
     ['am-invincible', 'Invincible', '2021-03-26', 'andere', 's', 'invincible', 'invincible', 0],
     ['am-the-boys', 'The Boys', '2019-07-26', 'andere', 's', 'theboys', 'the-boys', 0],
@@ -335,7 +388,8 @@ window.KAT = (function () {
     ['kick-ass-f', 'Kick-Ass', '2010-04-22', 'andere', 'f', '', 'kick-ass', 0],
     ['tf-one', 'Transformers One', '2024-10-10', 'andere', 'f', 'transformers', 'transformers-dw', 0]
   ];
-  const FILM = F.map(a => ({ id: a[0], n: a[1], d: a[2], u: a[3], t: a[4], ch: a[5] ? a[5].split(',') : [], from: a[6] ? a[6].split(',') : [], o: a[7] || 0 }));
-  const WORLD = { mcu: 'Marvel Cinematic Universe', marvel: 'Weitere Marvel', dcu: 'DC Universe (ab 2024)', dceu: 'DC Extended Universe', dc: 'Weitere DC', andere: 'Andere Verlage' };
-  return { PUB, LINE, SER, CH, FILM, WORLD };
+  const FILM = F.map(a => ({ id: a[0], n: a[1], d: a[2], u: a[3], t: a[4], ch: a[5] ? a[5].split(',') : [], from: a[6] ? a[6].split(',') : [], o: a[7] || 0, a: a[8] || '', m: (a[9] || '').includes('m') ? 1 : 0 }));
+  const WORLD = { mcu: 'Marvel Cinematic Universe', marvel: 'Weitere Marvel', dcu: 'DC Universe (ab 2024)', dceu: 'DC Extended Universe', dc: 'Weitere DC', sw: 'Star Wars', andere: 'Andere Verlage' };
+  const STAND = '2026-12-13'; // letzte Aktualisierung der Termine
+  return { PUB, LINE, SER, CH, FILM, WORLD, STAND };
 })();

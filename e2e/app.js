@@ -111,6 +111,21 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   await tap('[data-a="tab"][data-v="film"]'); await tap('[data-a="fw"][data-v="andere"]');
   t((await txt()).includes('Mein Lieblingsfilm'), 'eigener Film unter Andere');
 
+  // Star Wars und Neu angekündigt
+  await tap('[data-a="fw"][data-v="sw"]');
+  s = await txt();
+  t(/Star Wars/i.test(s) && s.includes('Eine neue Hoffnung'), 'Star-Wars-Reiter');
+  await tap('[data-a="fo"][data-v="chr"]');
+  t(/Die dunkle Bedrohung/.test(await p.locator('.fl .b').first().innerText()), 'Star Wars nach Handlung beginnt mit Episode I');
+  await tap('[data-a="fw"][data-v="bald"]');
+  s = await txt();
+  t(/Neu angekündigt/i.test(s) && s.includes('Ghost Rider') && s.includes('Starfighter'), 'Neu angekündigt');
+  t(s.includes('Februar 2028'), 'unsicherer Termin nur als Monat (The Batman Part II)');
+  await tap('[data-a="fl"][data-v="mcu-ghost-rider"]');
+  s = await txt();
+  t(s.includes('Ghost Rider (Jason Aaron)') && /Die Vorlage/i.test(s), 'Ghost Rider mit Comic-Vorlage');
+  t(s.includes('Erscheint am 27. Juli 2028'), 'Termin Ghost Rider');
+  await tap('[data-a="back"]');
   // Entdecken mit Film-Lieblingen
   await tap('[data-a="tab"][data-v="ent"]');
   t((await txt()).includes('Weil du The First Avenger: Civil War magst') || (await txt()).includes('WEIL DU THE FIRST AVENGER: CIVIL WAR MAGST'), 'Vorschläge aus Lieblingsfilm');

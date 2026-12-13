@@ -212,7 +212,7 @@ function ghost(n, w = 44, h = 66) { return `<div class="cov ghost" style="width:
 const filmCov = (f, w = 52, h = 76) => cov({ t: f.n, pub: f.u === 'mcu' || f.u === 'marvel' ? 'marvel' : /^dc/.test(f.u) ? 'dc' : 'andere' }, w, h);
 
 /* ========== Comics: Reihen, Bände ========== */
-const FMT = { heft: 'Heft', pb: 'Paperback', hc: 'Hardcover', omni: 'Omnibus / Sammelband', sonder: 'Sonderausgabe', abs: 'Absolute Edition' };
+const FMT = { heft: 'Heft', pb: 'Paperback', hc: 'Hardcover', omni: 'Omnibus / Sammelband', sonder: 'Sonderausgabe', abs: 'Absolute Edition', buch: 'Roman / Buch' };
 const COND = ['Neu', 'Wie neu', 'Gut', 'Gebraucht', 'Beschädigt'];
 const STL = { u: 'Ungelesen', r: 'Lese ich', d: 'Gelesen', x: 'Abgebrochen' };
 const serKey = c => c.s || 'own:' + norm(c.sn || c.t);
@@ -270,7 +270,7 @@ function recs(seedSer, seedFilms, lim = 12) {
     const a = SERM[sid]; if (!a) continue;
     for (const b of K.SER) {
       if (b.id === sid) continue;
-      if (a.line && a.line === b.line) add(b.id, 3 * w, 'Gleiche Linie wie ' + name, 3 * w + 0.3);
+      if (a.line && a.line === b.line) { if (a.line === 'roman') add(b.id, 1.6 * w, 'Auch ein ' + pubName(b.pub) + '-Roman', 1.6 * w); else add(b.id, 3 * w, 'Gleiche Linie wie ' + name, 3 * w + 0.3); }
       const ch = a.ch.filter(x => b.ch.includes(x));
       if (ch.length) add(b.id, 1.5 * w * ch.length, 'Auch mit ' + (K.CH[ch[0]] ? K.CH[ch[0]][0] : ch[0]), 1.5 * w * ch.length);
       const au = a.au.filter(x => b.au.includes(x));
@@ -317,7 +317,27 @@ function filmsFor(sids, chs, lim = 4) {
 const allFilms = () => K.FILM.concat(Object.values(S.of).map(f => Object.assign({ ch: [], from: [], o: 0, own: 1 }, f)));
 const fOf = id => FILMM[id] || (S.of[id] ? Object.assign({ ch: [], from: [], o: 0, own: 1 }, S.of[id]) : null);
 const fm = id => S.m[id] || {};
-const upcoming = f => f.d > today();
+const upcoming = f => f.m ? f.d.slice(0, 7) > today().slice(0, 7) : f.d > today();
+// Datum eines Films: bei unsicheren Terminen nur der Monat
+const fmtF = f => f.m ? fmtM(f.d) : fmtD(f.d);
+const cdF = f => f.m ? `<div class="cd"><b style="font-size:15px">${MON[+f.d.slice(5, 7) - 1].slice(0, 3)}</b><span>${f.d.slice(0, 4)}</span></div>` : (d => `<div class="cd"><b>${d}</b><span>${d === 1 ? 'Tag' : 'Tage'}</span></div>`)(daysTo(f.d));
+// Neu angekündigt: in den letzten 60 Tagen in den Katalog gekommen und noch nicht erschienen. Passt zu dir, wenn Figuren oder Welt zu deiner Sammlung bzw. deinen Filmen passen.
+function newsList() {
+  const mine = new Set(), worlds = new Set(), pubs = new Set(Object.values(S.c).map(cPub));
+  for (const c of Object.values(S.c)) { const s = c.s && SERM[c.s]; if (s) s.ch.forEach(x => mine.add(x)); }
+  for (const [id, m] of Object.entries(S.m)) { const f = FILMM[id]; if (f && m.st === 'seen' && (m.stars || 3) >= 3) { f.ch.forEach(x => mine.add(x)); worlds.add(f.u); } }
+  return K.FILM.filter(f => f.a && daysTo(f.a) >= -60 && upcoming(f)).map(f => {
+    const ch = f.ch.find(x => mine.has(x)), own = f.from.find(x => ownSer().has(x));
+    const pw = { sw: 'starwars', mcu: 'marvel', marvel: 'marvel', dcu: 'dc', dceu: 'dc', dc: 'dc' }[f.u];
+    const why = own ? 'Du hast ' + SERM[own].n.replace(/\s*\(.*\)/, '') : ch && K.CH[ch] ? 'Du magst ' + K.CH[ch][0] : worlds.has(f.u) ? 'Passt zu deinen Filmen' : pw && pubs.has(pw) ? 'Du sammelst ' + pubName(pw) : '';
+    const w = own ? 4 : ch ? 3 : worlds.has(f.u) ? 2 : why ? 1 : 0;
+    return { f, why, w };
+  }).sort((a, b) => (b.w - a.w) || (a.f.d < b.f.d ? -1 : 1));
+}
+function newsHTML(lim) {
+  const L = newsList().slice(0, lim || 20); if (!L.length) return '';
+  return `<div class="sec"><h2>Neu angekündigt</h2><div class="sub">Neue Filme und Serien seit der letzten Aktualisierung (Stand ${fmtD(K.STAND)})</div>${L.map(x => `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(x.f.id)}" style="background:none;border:none;padding:0;text-align:left">${filmCov(x.f, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${esc(x.f.n)}</div><div class="xs mut">${x.f.t === 's' ? 'Serie' : 'Kino'} · ${fmtF(x.f)}</div>${x.why ? `<span class="pill y" style="margin-top:4px">${esc(x.why)}</span>` : ''}</div></button>${fm(x.f.id).st === 'want' ? '<span class="pill">Gemerkt</span>' : `<button class="btn w" data-a="fwant" data-v="${esc(x.f.id)}" style="height:44px;padding:0 12px;font-size:12px">Merken</button>`}</div>`).join('')}</div>`;
+}
 
 /* ========== Ansichten ========== */
 const VIEWS = {};
@@ -411,10 +431,10 @@ function filmRow(fl, title) {
   return `<div class="sec"><h2>${esc(title)}</h2><div class="col" style="gap:0">${fl.map(f => filmLine(f)).join('')}</div></div>`;
 }
 function filmLine(f, opts = {}) {
-  const m = fm(f.id), up = upcoming(f), d = up ? daysTo(f.d) : 0;
+  const m = fm(f.id), up = upcoming(f);
   const st = m.st === 'seen' ? 'Gesehen' + (m.stars ? '' : '') : m.st === 'want' ? (up ? 'Gemerkt' : 'Will ich sehen') : '';
-  return `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(f.id)}" style="background:none;border:none;padding:0;text-align:left">${filmCov(f, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${opts.num ? `<span class="mut">${opts.num}. </span>` : ''}${esc(f.n)}</div><div class="xs mut">${f.t === 's' ? 'Serie' : 'Film'} · ${up ? fmtD(f.d) : f.d.slice(0, 4)}${st ? ' · <b style="color:var(--ink)">' + st + '</b>' : ''}</div>${m.stars ? starsRO(m.stars, 12) : ''}</div></button>
-  ${up ? `<div class="cd"><b>${d}</b><span>${d === 1 ? 'Tag' : 'Tage'}</span></div>` : `<button class="ck ${m.st === 'seen' ? 'on' : ''}" data-a="fseen" data-v="${esc(f.id)}" aria-label="${m.st === 'seen' ? 'Gesehen, tippen zum Zurücknehmen' : 'Als gesehen markieren'}">${ico('check', 20, m.st === 'seen' ? '#ffd400' : '#14161c')}</button>`}</div>`;
+  return `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(f.id)}" style="background:none;border:none;padding:0;text-align:left">${filmCov(f, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${opts.num ? `<span class="mut">${opts.num}. </span>` : ''}${esc(f.n)}</div><div class="xs mut">${f.t === 's' ? 'Serie' : 'Film'} · ${up ? fmtF(f) : f.d.slice(0, 4)}${st ? ' · <b style="color:var(--ink)">' + st + '</b>' : ''}</div>${m.stars ? starsRO(m.stars, 12) : ''}</div></button>
+  ${up ? cdF(f) : `<button class="ck ${m.st === 'seen' ? 'on' : ''}" data-a="fseen" data-v="${esc(f.id)}" aria-label="${m.st === 'seen' ? 'Gesehen, tippen zum Zurücknehmen' : 'Als gesehen markieren'}">${ico('check', 20, m.st === 'seen' ? '#ffd400' : '#14161c')}</button>`}</div>`;
 }
 
 /* ---------- Comic ---------- */
@@ -503,14 +523,14 @@ function stapLine(c, rd, more) {
 }
 
 /* ---------- Filme ---------- */
-const FW = { marvel: ['mcu', 'marvel'], dc: ['dcu', 'dceu', 'dc'], andere: ['andere', 'eigen'] };
+const FW = { marvel: ['mcu', 'marvel'], dc: ['dcu', 'dceu', 'dc'], sw: ['sw'], andere: ['andere', 'eigen'] };
 VIEWS.film = () => {
   const L = allFilms();
   const seen = L.filter(f => fm(f.id).st === 'seen').length;
   const up = L.filter(f => upcoming(f)).sort((a, b) => a.d < b.d ? -1 : 1);
   let body = '';
   if (U.fw === 'bald') {
-    body = up.length ? `<div class="sub" style="margin-top:12px">Termine kommen von den Studios und können sich noch ändern. Merk dir, was du sehen willst.</div>${['marvel', 'dc', 'andere'].map(w => { const a = up.filter(f => FW[w].includes(f.u || 'eigen')); return a.length ? `<div class="sec"><h2>Bald bei ${w === 'andere' ? 'anderen' : w === 'dc' ? 'DC' : 'Marvel'}</h2>${a.map(f => filmLineMerk(f)).join('')}</div>` : ''; }).join('')}` : '<p class="sm mut">Gerade ist nichts angekündigt.</p>';
+    body = up.length ? `<div class="sub" style="margin-top:12px">Termine kommen von den Studios und können sich noch ändern (Stand ${fmtD(K.STAND)}). Merk dir, was du sehen willst.</div>${newsHTML(6)}${['marvel', 'dc', 'sw', 'andere'].map(w => { const a = up.filter(f => FW[w].includes(f.u || 'eigen')); return a.length ? `<div class="sec"><h2>Bald ${w === 'andere' ? 'bei anderen' : w === 'dc' ? 'bei DC' : w === 'sw' ? 'bei Star Wars' : 'bei Marvel'}</h2>${a.map(f => filmLineMerk(f)).join('')}</div>` : ''; }).join('')}` : '<p class="sm mut">Gerade ist nichts angekündigt.</p>';
   } else if (U.fw === 'mine') {
     const a = L.filter(f => fm(f.id).st).sort((x, y) => (fm(y.id).at || 0) - (fm(x.id).at || 0));
     const want = a.filter(f => fm(f.id).st === 'want'), sn = a.filter(f => fm(f.id).st === 'seen');
@@ -521,21 +541,21 @@ VIEWS.film = () => {
     const ws = FW[U.fw];
     const groupsF = ws.map(w => [w, L.filter(f => (f.u || 'eigen') === w)]).filter(x => x[1].length);
     body = groupsF.map(([w, a]) => {
-      const chrono = w === 'mcu' && U.fo === 'chr';
+      const chrono = (w === 'mcu' || w === 'sw') && U.fo === 'chr';
       a = a.slice().sort((x, y) => chrono ? (x.o || 99) - (y.o || 99) : x.d < y.d ? -1 : 1);
       const s = a.filter(f => fm(f.id).st === 'seen').length, rel = a.filter(f => !upcoming(f)).length;
       return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:6px"><h2>${esc(K.WORLD[w] || 'Eigene Einträge')}</h2><span class="xs b">${s}/${rel}</span></div>
       <div class="bar" style="margin-bottom:8px"><i style="width:${rel ? Math.round(s / rel * 100) : 0}%"></i></div>
-      ${w === 'mcu' ? `<div class="seg" style="margin:10px 0 4px"><button class="${U.fo !== 'chr' ? 'on' : ''}" data-a="fo" data-v="rel">Nach Erscheinen</button><button class="${U.fo === 'chr' ? 'on' : ''}" data-a="fo" data-v="chr">Nach Handlung</button></div>` : ''}
+      ${w === 'mcu' || w === 'sw' ? `<div class="seg" style="margin:10px 0 4px"><button class="${U.fo !== 'chr' ? 'on' : ''}" data-a="fo" data-v="rel">Nach Erscheinen</button><button class="${U.fo === 'chr' ? 'on' : ''}" data-a="fo" data-v="chr">Nach Handlung</button></div>` : ''}
       ${a.map((f, i) => filmLine(f, { num: chrono ? i + 1 : 0 })).join('')}</div>`;
     }).join('');
   }
   return `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px"><div><h1>FILME & SERIEN</h1><div class="xs mut">${seen} gesehen${up.length ? ' · ' + up.length + ' kommen noch' : ''}</div></div><button class="ib" data-a="fadd" aria-label="Eigenen Film eintragen">${ico('plus')}</button></div>
-  <div class="chips" style="margin-top:14px">${[['marvel', 'Marvel'], ['dc', 'DC'], ['andere', 'Andere'], ['bald', 'Bald'], ['mine', 'Meine']].map(([k, n]) => `<button class="chip ${U.fw === k ? 'on' : ''}" data-a="fw" data-v="${k}">${n}</button>`).join('')}</div>${body}`;
+  <div class="chips" style="margin-top:14px">${[['marvel', 'Marvel'], ['dc', 'DC'], ['sw', 'Star Wars'], ['andere', 'Andere'], ['bald', 'Bald'], ['mine', 'Meine']].map(([k, n]) => `<button class="chip ${U.fw === k ? 'on' : ''}" data-a="fw" data-v="${k}">${n}</button>`).join('')}</div>${body}`;
 };
 function filmLineMerk(f) {
   const m = fm(f.id), d = daysTo(f.d);
-  return `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(f.id)}" style="background:none;border:none;padding:0;text-align:left">${filmCov(f, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${esc(f.n)}</div><div class="xs mut">${f.t === 's' ? 'Serie' : 'Kino'} · ${fmtD(f.d)}</div><div class="xs"><b>${d} ${d === 1 ? 'Tag' : 'Tage'}</b></div></div></button>
+  return `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(f.id)}" style="background:none;border:none;padding:0;text-align:left">${filmCov(f, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${esc(f.n)}</div><div class="xs mut">${f.t === 's' ? 'Serie' : 'Kino'} · ${fmtF(f)}</div><div class="xs"><b>${f.m ? 'Genauer Tag noch offen' : d + ' ' + (d === 1 ? 'Tag' : 'Tage')}</b></div></div></button>
   <button class="btn ${m.st === 'want' ? 'k' : 'w'}" data-a="fwant" data-v="${esc(f.id)}" style="height:44px;padding:0 12px;font-size:12px">${m.st === 'want' ? 'Gemerkt' : 'Merken'}</button></div>`;
 }
 VIEWS.fl = v => {
@@ -545,8 +565,8 @@ VIEWS.fl = v => {
   const src = f.from.map(x => SERM[x]).filter(Boolean);
   const own = ownSer();
   const ch = f.ch.filter(x => K.CH[x]);
-  return `<div class="soft" style="margin-top:6px;display:flex;gap:16px;align-items:flex-end">${filmCov(f, 110, 160)}<div class="col" style="gap:6px;min-width:0"><span class="pill" style="align-self:flex-start">${esc((K.WORLD[f.u] || 'Eigener Eintrag').toUpperCase())}</span><h1 style="font-size:24px">${esc(f.n.toUpperCase())}</h1><div class="xs mut">${f.t === 's' ? 'Serie' : 'Film'} · ${fmtD(f.d)}</div>${up ? `<div class="cd" style="align-self:flex-start"><b>${daysTo(f.d)}</b><span>Tage</span></div>` : ''}</div></div>
-  ${up ? `<div class="msg" style="margin-top:14px">Erscheint am ${fmtD(f.d)}. Der Termin kann sich noch ändern.</div>` : ''}
+  return `<div class="soft" style="margin-top:6px;display:flex;gap:16px;align-items:flex-end">${filmCov(f, 110, 160)}<div class="col" style="gap:6px;min-width:0"><span class="pill" style="align-self:flex-start">${esc((K.WORLD[f.u] || 'Eigener Eintrag').toUpperCase())}</span><h1 style="font-size:24px">${esc(f.n.toUpperCase())}</h1><div class="xs mut">${f.t === 's' ? 'Serie' : 'Film'} · ${fmtF(f)}</div>${up ? `<div style="align-self:flex-start">${cdF(f)}</div>` : ''}</div></div>
+  ${up ? `<div class="msg" style="margin-top:14px">${f.m ? 'Geplant für ' + fmtM(f.d) + ', der genaue Tag steht noch nicht fest.' : 'Erscheint am ' + fmtD(f.d) + '.'} Der Termin kann sich noch ändern (Stand ${fmtD(K.STAND)}).</div>` : ''}
   <div class="seg" style="margin-top:16px"><button class="${m.st === 'seen' ? 'on' : ''}" data-a="fst" data-v="seen" ${up ? 'disabled style="opacity:.4"' : ''}>Gesehen</button><button class="${m.st === 'want' ? 'on' : ''}" data-a="fst" data-v="want">${up ? 'Merken' : 'Will ich sehen'}</button></div>
   ${m.st === 'seen' ? `<div class="row" style="justify-content:space-between;margin-top:8px"><span class="sm mut">Deine Wertung</span><div class="stars" role="radiogroup" aria-label="Wertung">${[1, 2, 3, 4, 5].map(i => `<button data-a="fstar" data-v="${i}" role="radio" aria-checked="${m.stars === i}" aria-label="${i} ${i === 1 ? 'Stern' : 'Sterne'}">${STAR(i <= (m.stars || 0))}</button>`).join('')}</div></div>` : ''}
   ${up ? '' : `<label class="f" style="margin-top:12px">In deiner Sammlung<select class="in" data-a2="fown">${[['', 'Nein'], ['dvd', 'DVD'], ['bd', 'Blu-ray'], ['4k', '4K Blu-ray'], ['dig', 'Digital gekauft'], ['steel', 'Steelbook']].map(([k, n]) => `<option value="${k}" ${(m.own || '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
@@ -572,6 +592,7 @@ VIEWS.ent = () => {
   ${nx.length ? `<div class="sec"><h2>Nächste Bände</h2><div class="sub">Was in deinen Reihen als Nächstes kommt oder fehlt</div><div class="hs">${nx.map(x => `<button class="tile" data-a="ser" data-v="${esc(x.g.k)}">${cov({ t: x.g.n.replace(/\s*\(.*\)/, ''), n: x.n, pub: x.g.pub }, 104, 156, x.gap ? '' : '')}<div class="tn">${esc(x.g.n)} ${x.n}</div><div class="tr" style="${x.gap ? 'color:var(--red);font-weight:700' : ''}">${x.gap ? 'Lücke in deiner Reihe' : x.wished ? (x.wished.date ? 'Erscheint ' + fmtD(x.wished.date) : 'Auf der Wunschliste') : 'Als Nächstes'}</div></button>`).join('')}</div></div>` : ''}
   ${recRow(r, 'Könnte dir gefallen', ss.length ? 'Aus deiner Sammlung, deinen Sternen und deinen Filmen' : 'Aus den Filmen, die du gesehen hast')}
   ${fav && fr.length ? recRow(fr, 'Weil du ' + FILMM[fav[0]].n + ' magst', 'Diese Comics passen dazu') : ''}
+  ${newsHTML(5)}
   ${wsoon.length || up.length ? `<div class="sec"><h2>Bald</h2>${wsoon.map(w => `<div class="fl"><button class="row grow" data-a="wl" data-v="${w.id}" style="background:none;border:none;padding:0;text-align:left">${cov({ t: wTitle(w), n: w.n, pub: w.pub || (w.s && SERM[w.s] ? SERM[w.s].pub : '') }, 44, 64)}<div class="grow"><div class="b">${esc(wTitle(w))}${w.n ? ' · Band ' + w.n : ''}</div><div class="xs mut">Comic · ${fmtD(w.date)}</div></div></button><div class="cd"><b>${daysTo(w.date)}</b><span>Tage</span></div></div>`).join('')}${up.map(f => filmLine(f)).join('')}</div>` : ''}
   <div class="sec"><h2>Wo fange ich an?</h2><div class="sub">Einstieg nach Figur</div><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${chs.map(([k, c]) => `<button class="chip" data-a="ch" data-v="${k}">${esc(c[0])}</button>`).join('')}</div></div>`;
 };
@@ -764,6 +785,7 @@ function guessPub(t) {
   if (/\b(batman|superman|wonder woman|joker|justice league|green lantern|flash|aquaman|harley|nightwing|dc)\b/.test(n)) return 'dc';
   if (/\b(marvel|spider|avengers|x men|hulk|thor|iron man|captain america|deadpool|wolverine|daredevil|venom)\b/.test(n)) return 'marvel';
   if (/\b(image|invincible|saga|spawn|walking dead)\b/.test(n)) return 'image';
+  if (/\b(star wars|jedi|sith|vader|mandalorian)\b/.test(n)) return 'starwars';
   if (/\b(manga|carlsen manga|tokyopop|egmont manga)\b/.test(n)) return 'manga';
   return 'andere';
 }
@@ -783,7 +805,7 @@ VIEWS.menu = () => `<h1 style="margin:6px 0 14px">MENÜ</h1>
    <label class="sw"><span><b>Regal-Ansicht</b><br><span class="xs mut">In der Sammlung zwischen Liste und Regal wechseln</span></span><input type="checkbox" data-a2="shelf" ${S.set.shelf ? 'checked' : ''}></label></div>
   <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
   <button class="lk" data-a="legal">Datenschutz und Impressum</button>
-  <p class="xs mut">Longbox · Buchdaten von Google Books und Open Library. Filmtermine ohne Gewähr, sie können sich ändern.</p></div>`;
+  <p class="xs mut">Longbox · Buchdaten von Google Books und Open Library. Filmtermine ohne Gewähr, Stand ${fmtD(K.STAND)}. Sie werden alle zwei Wochen geprüft.</p></div>`;
 VIEWS.legal = () => {
   const L = CFG.legal || {};
   return `<h1 style="margin:6px 0 14px">DATENSCHUTZ</h1><div class="col sm">
