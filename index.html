@@ -105,8 +105,8 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:70
 .empty{text-align:center;padding:36px 12px}
 .empty h2{text-transform:none;font-size:26px;margin-bottom:8px}
 nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-nav.bot div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-nav.bot button{height:60px;border:none;background:#fff;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+nav.bot div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+nav.bot button{height:60px;border:none;background:#fff;font-size:10.5px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
 nav.bot button.on{background:var(--yel);font-weight:700}
 .shelf{background:var(--sand);border-radius:16px;padding:14px 12px 0;margin-bottom:14px}
 .shelf .sp{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;padding-bottom:0;scrollbar-width:none;min-height:180px}
@@ -118,6 +118,19 @@ nav.bot button.on{background:var(--yel);font-weight:700}
 .scan{position:relative;border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
 .scan video{width:100%;height:100%;object-fit:cover;display:block}
 .scan i{position:absolute;left:10%;right:10%;top:25%;bottom:25%;border:3px solid var(--yel);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.kc{position:relative;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:6px;color:#fff;font-weight:700;text-align:center;line-height:1.1;box-shadow:0 1px 3px rgba(0,0,0,.25);flex:none}
+.kc.big{border-radius:9px;box-shadow:3px 3px 0 var(--ink)}
+.kc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kc span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:break-word}
+.kg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin-top:10px}
+.kt{position:relative;background:none;border:none;padding:0;text-align:left;display:flex;flex-direction:column;align-items:center;min-width:0}
+.kt .kc{width:100%!important;height:auto!important;aspect-ratio:63/88}
+.kt .tn,.kt .tr{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kq{position:absolute;right:4px;top:4px;background:var(--yel);border:2px solid var(--ink);border-radius:8px;font-size:12px;padding:1px 5px}
+.kscan{position:relative;border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:#000;aspect-ratio:63/88;max-height:62vh;margin:0 auto;width:100%;max-width:calc(62vh * 63 / 88)}
+.kscan video{width:100%;height:100%;object-fit:cover;display:block}
+.kscan i{position:absolute;inset:4%;border:3px solid var(--yel);border-radius:14px}
+.kv{justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.kv:last-child{border-bottom:none}
 .msg{padding:10px 12px;border-radius:12px;font-size:13px;background:var(--sand)}
 .msg.err{background:#fde8e6;color:#8a1d14}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:50;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;max-width:90%;display:flex;gap:12px;align-items:center}
@@ -173,7 +186,7 @@ async function kvGet(k) { const d = await idb(); return new Promise((ok, no) => 
 async function kvSet(k, v) { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
 
 /* Zustand. c: Comics {id: Teil}, m: Filme/Serien {film-id: {st, stars, own, at}}, of: eigene Filme, w: Wunschliste, set: Einstellungen */
-const DEF = { v: 1, c: {}, m: {}, of: {}, w: [], set: { shelf: 1, view: 'list' } };
+const DEF = { v: 1, c: {}, m: {}, of: {}, w: [], k: {}, set: { shelf: 1, view: 'list' } };
 let S = clone(DEF);
 const U = { tab: 'samm', st: [], q: '', pub: '', fw: 'marvel', fo: 'rel', toast: null };
 function fixS() {
@@ -193,7 +206,7 @@ const IC = {
   spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>', heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   check: '<path d="M5 12l5 5 9-10"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>', cards: '<rect x="8" y="4" width="11" height="16" rx="2"/><path d="M5 7.5l-1 .3 3.2 12 4.3-1.2"/>'
 };
 const ico = (n, s = 20, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${n === 'more' ? c : 'none'}" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
 const STAR = (on, s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9z" fill="${on ? '#ffd400' : '#fff'}" stroke="#14161c" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
@@ -348,7 +361,7 @@ const VIEWS = {};
 function go(v) { U.st.push(v); render(); scrollTo(0, 0); }
 function back() { U.st.pop(); scanSync(); render(); }
 const cur = () => U.st[U.st.length - 1];
-const TABS = [['samm', 'Sammlung', 'box'], ['stap', 'Lesestapel', 'stack'], ['film', 'Filme', 'film'], ['ent', 'Entdecken', 'spark'], ['wun', 'Wünsche', 'heart']];
+const TABS = [['samm', 'Sammlung', 'box'], ['stap', 'Lesestapel', 'stack'], ['film', 'Filme', 'film'], ['ent', 'Entdecken', 'spark'], ['wun', 'Wünsche', 'heart'], ['kart', 'Karten', 'cards']];
 function render() {
   try { render0(); } catch (e) {
     console.error(e);
@@ -730,7 +743,7 @@ async function scanStart() {
   }
 }
 function scanStop() { if (!SC) return; clearTimeout(SC.t); if (SC.st) SC.st.getTracks().forEach(t => t.stop()); SC = null; }
-function scanSync() { if ($('#scv')) scanStart(); else scanStop(); }
+function scanSync() { if ($('#scv')) scanStart(); else scanStop(); if ($('#kcv')) kcamStart(); else kcamStop(); }
 async function scanFile(file) {
   scSt('Ich lese den Barcode …');
   try {
@@ -854,15 +867,16 @@ VIEWS.menu = () => `<h1 style="margin:6px 0 14px">MENÜ</h1>
   <div class="col">${acctCard()}
   <div class="card col" style="gap:4px"><h2 style="font-size:18px">Einstellungen</h2>
    <label class="sw"><span><b>Regal-Ansicht</b><br><span class="xs mut">In der Sammlung zwischen Liste und Regal wechseln</span></span><input type="checkbox" data-a2="shelf" ${S.set.shelf ? 'checked' : ''}></label></div>
-  <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
+  <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.k).length} Karten, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
   <button class="lk" data-a="legal">Datenschutz und Impressum</button>
-  <p class="xs mut">Longbox · Buchdaten von Deutscher Nationalbibliothek, lobid, Google Books und Open Library. Filmtermine ohne Gewähr, Stand ${fmtD(K.STAND)}. Sie werden alle zwei Wochen geprüft.</p></div>`;
+  <p class="xs mut">Longbox · Buchdaten von Deutscher Nationalbibliothek, lobid, Google Books und Open Library. Kartendaten von Scryfall, YGOPRODeck und TCGdex. Filmtermine ohne Gewähr, Stand ${fmtD(K.STAND)}. Sie werden alle zwei Wochen geprüft.</p></div>`;
 VIEWS.legal = () => {
   const L = CFG.legal || {};
   return `<h1 style="margin:6px 0 14px">DATENSCHUTZ</h1><div class="col sm">
   <p><b>Wer ist verantwortlich?</b><br>${L.name ? esc(L.name) + '<br>' + esc(L.strasse || '') + '<br>' + esc(L.ort || '') + '<br>' + esc(L.mail || '') : 'Angaben folgen.'}</p>
   <p><b>Was wird gespeichert?</b><br>Deine Sammlung, Bewertungen, Filme und Wünsche liegen auf deinem Gerät. Mit Konto werden sie verschlüsselt übertragen und in einer Datenbank (Supabase, Server in Frankfurt) gespeichert, damit sie auf allen deinen Geräten gleich sind. Das Konto ist dasselbe wie bei armoire und Lumi. Nur du kannst deine Einträge sehen.</p>
   <p><b>Buchdaten</b><br>Wenn du eine ISBN scannst, fragt Longbox die Deutsche Nationalbibliothek, lobid (Hochschulbibliothekszentrum NRW), Google Books und Open Library nach Titel und Cover. Dabei werden nur die ISBN und deine IP-Adresse übertragen. Cover-Bilder werden von dort bzw. vom Verzeichnis lieferbarer Bücher (über die DNB) geladen.</p>
+  <p><b>Sammelkarten</b><br>Beim Scannen einer Karte liest Longbox den Text auf deinem Gerät (Texterkennung Tesseract, das Foto wird nicht hochgeladen und nicht gespeichert). Mit dem gelesenen Namen bzw. der Kartennummer fragt Longbox Scryfall (Magic), YGOPRODeck (Yu-Gi-Oh!) und TCGdex (Pokémon). Dabei werden nur Name oder Nummer und deine IP-Adresse übertragen. Kartenbilder werden von dort geladen, Yu-Gi-Oh!-Bilder klein bei deiner Karte gespeichert. Marktwerte stammen von Cardmarket über diese Dienste und sind ohne Gewähr.</p>
   <p><b>Kamera</b><br>Das Kamerabild zum Scannen wird nur auf deinem Gerät ausgewertet und nicht gespeichert. Ein Cover-Foto wird verkleinert bei deinem Comic gespeichert.</p>
   <p><b>Links</b><br>"Als Figur finden" und Suchlinks öffnen Google in einem neuen Fenster. Erst dann gelten die Regeln von Google.</p>
   <p><b>Löschen</b><br>Einträge löschst du in der App. Dein ganzes Konto kannst du in armoire unter Konto löschen, das löscht auch die Daten von Longbox.</p>
@@ -884,7 +898,7 @@ const H = {
   menu() { go({ k: 'menu' }); },
   konto() { go({ k: 'menu' }); },
   legal() { go({ k: 'legal' }); },
-  scan() { U.scmsg = ''; if (cur() && cur().k === 'scan') return; go({ k: 'scan' }); },
+  scan() { const v = cur(); if ((!v && U.tab === 'kart') || (v && /^k(c|form|res|scan)$/.test(v.k))) { H.kscan(); return; } U.scmsg = ''; if (v && v.k === 'scan') return; go({ k: 'scan' }); },
   add() { go({ k: 'add' }); },
   addcat() { U.cq = ''; go({ k: 'cat' }); },
   addman() { U.f = newF(); U.fmsg = ''; go({ k: 'form' }); },
@@ -1014,6 +1028,413 @@ document.addEventListener('keydown', e => {
   if (e.target.id === 'pw' || e.target.id === 'em') { e.preventDefault(); (CL.mode === 'new' ? H.signup : H.login)(); }
 });
 
+/* ========== Karten: Magic, Yu-Gi-Oh!, Pokémon ==========
+   Erkennung ohne KI-Kosten: Texterkennung auf dem Gerät (Tesseract, vendor/ocr), dann freie Kartendatenbanken:
+   Magic = Scryfall, Yu-Gi-Oh! = YGOPRODeck, Pokémon = TCGdex. Eine Karte in S.k[id]:
+   {id, g, ref, n, en, set, sc, nr, d (Erscheinungsdatum), rar, img, ver (Version), vars, lang, cond, qty, grd (Bewertung), pp (Kaufpreis), mp (Marktwert €), mpAt, note, url, typ, first, added} */
+const KG = { mtg: ['Magic', '#4a3426'], ygo: ['Yu-Gi-Oh!', '#7a4a1c'], pkm: ['Pokémon', '#b8860b'] };
+const KCOND = [['M', 'Mint'], ['NM', 'Near Mint'], ['EX', 'Excellent'], ['GD', 'Good'], ['LP', 'Light Played'], ['PL', 'Played'], ['PO', 'Poor']];
+const KLANG = { de: 'Deutsch', en: 'Englisch', fr: 'Französisch', it: 'Italienisch', es: 'Spanisch', pt: 'Portugiesisch', ja: 'Japanisch' };
+const kYear = k => k && k.d ? String(k.d).slice(0, 4) : '';
+const kQty = k => Math.max(1, +k.qty || 1);
+const kVal = k => (+k.mp || 0) * kQty(k);
+const kImg = (k, w, h, cls = '') => `<div class="kc ${cls}" style="width:${w}px;height:${h}px;background:${(KG[k.g] || KG.mtg)[1]}" aria-hidden="true"><span style="font-size:${Math.max(9, Math.round(w / 9))}px">${esc(k.n || '')}</span>${k.img ? `<img src="${esc(k.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div>`;
+const kLine = k => [KG[k.g] ? KG[k.g][0] : '', k.set, k.nr ? 'Nr. ' + k.nr : '', kYear(k)].filter(Boolean).join(' · ');
+
+/* ---------- Reiter Karten ---------- */
+VIEWS.kart = () => {
+  const L0 = Object.values(S.k);
+  if (!L0.length) return `<div class="empty"><div class="row" style="justify-content:center;gap:8px;margin:10px 0 22px">${['mtg', 'ygo', 'pkm'].map((g, i) => `<div class="kc" style="width:76px;height:106px;background:${KG[g][1]};transform:rotate(${(i - 1) * 7}deg)"><span style="font-size:11px">${KG[g][0]}</span></div>`).join('')}</div>
+    <h2>Deine Karten</h2><p class="sm mut" style="margin:6px 0 18px">Magic, Yu-Gi-Oh! und Pokémon: Fotografiere eine Karte, Longbox liest Name und Nummer und sucht die genaue Version mit Set, Jahr und Marktwert.</p>
+    <div class="col"><button class="btn sh full" data-a="kscan">${ico('cam')} Erste Karte scannen</button><button class="btn w full" data-a="ksearch">Namen eintippen</button></div></div>`;
+  const q = norm(U.kq || ''), g = U.kg2 || '';
+  let L = L0.filter(k => (!g || k.g === g) && (!q || norm([k.n, k.en, k.set, k.nr, k.ver, k.typ].join(' ')).includes(q)));
+  const n = L0.reduce((a, k) => a + kQty(k), 0), val = L0.reduce((a, k) => a + kVal(k), 0);
+  const cnt = x => L0.filter(k => k.g === x).reduce((a, k) => a + kQty(k), 0);
+  const sort = U.ks || 'set';
+  let body;
+  if (sort === 'set') {
+    // Kategorien: Spiel, darin Sets (neueste zuerst), darin nach Nummer
+    const by = {};
+    for (const k of L) { const key = k.g + '|' + (k.set || 'Ohne Set'); (by[key] = by[key] || []).push(k); }
+    body = Object.entries(by).sort((a, b) => a[1][0].g.localeCompare(b[1][0].g) || String(b[1][0].d || '').localeCompare(String(a[1][0].d || ''))).map(([key, ks]) => {
+      ks.sort((a, b) => (parseInt(a.nr) || 9999) - (parseInt(b.nr) || 9999) || a.n.localeCompare(b.n));
+      const k0 = ks[0], sum = ks.reduce((a, k) => a + kVal(k), 0);
+      return `<div class="sec" style="margin-top:20px"><div class="row" style="justify-content:space-between;align-items:baseline"><div class="grow"><div class="xs b" style="color:${KG[k0.g][1]}">${esc(KG[k0.g][0].toUpperCase())}</div><div class="b">${esc(k0.set || 'Ohne Set')}${kYear(k0) ? ' <span class="mut" style="font-weight:400">· ' + kYear(k0) + '</span>' : ''}</div></div><span class="xs mut">${ks.reduce((a, k) => a + kQty(k), 0)} ${ks.length === 1 && kQty(k0) === 1 ? 'Karte' : 'Karten'}${sum ? ' · ' + eur(sum) : ''}</span></div>${kGrid(ks)}</div>`;
+    }).join('');
+  } else {
+    L.sort(sort === 'val' ? (a, b) => kVal(b) - kVal(a) : (a, b) => (b.added || 0) - (a.added || 0));
+    body = kGrid(L);
+  }
+  return `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px"><div><h1>KARTEN</h1><div class="xs mut">${n} ${n === 1 ? 'Karte' : 'Karten'}${val ? ' · Wert ca. ' + eur(val) : ''}</div></div><button class="ib" data-a="ksearch" aria-label="Karte per Namen hinzufügen">${ico('plus')}</button></div>
+  <button class="btn sh full" data-a="kscan" style="margin-top:14px">${ico('cam')} Karte scannen</button>
+  <div style="position:relative;margin:12px 0 10px"><input class="in" id="kq" type="search" placeholder="Suchen: Name, Set, Nummer" value="${esc(U.kq || '')}" autocomplete="off" style="padding-left:40px"><span style="position:absolute;left:12px;top:13px">${ico('search', 18)}</span></div>
+  <div class="chips"><button class="chip ${!g ? 'on' : ''}" data-a="kg2" data-v="">Alle</button>${Object.keys(KG).filter(cnt).map(x => `<button class="chip ${g === x ? 'on' : ''}" data-a="kg2" data-v="${x}">${KG[x][0]} ${cnt(x)}</button>`).join('')}</div>
+  <div class="seg" style="margin:10px 0 0"><button class="${sort === 'set' ? 'on' : ''}" data-a="ks" data-v="set">Nach Set</button><button class="${sort === 'val' ? 'on' : ''}" data-a="ks" data-v="val">Wert</button><button class="${sort === 'new' ? 'on' : ''}" data-a="ks" data-v="new">Neu</button></div>
+  <div id="kl">${L.length ? body : '<p class="sm mut" style="margin-top:20px">Nichts gefunden.</p>'}</div>`;
+};
+const kGrid = L => `<div class="kg">${L.map(k => `<button class="kt" data-a="kc" data-v="${k.id}">${kImg(k, 104, 145)}${kQty(k) > 1 ? `<b class="kq">${kQty(k)}×</b>` : ''}<div class="tn">${esc(k.n)}</div><div class="tr">${esc([k.nr ? 'Nr. ' + k.nr : '', k.ver].filter(Boolean).join(' · '))}</div></button>`).join('')}</div>`;
+
+/* ---------- Karte ansehen ---------- */
+VIEWS.kc = v => {
+  const k = S.k[v.id];
+  if (!k) return `<p class="sm" style="margin-top:20px">Diese Karte ist nicht mehr in deiner Sammlung.</p>`;
+  const rows = [['Spiel', KG[k.g] && KG[k.g][0]], ['Set', k.set + (k.sc ? ' (' + k.sc + ')' : '')], ['Nummer', k.nr], ['Erschienen', k.d ? (k.d.length > 4 ? fmtD(k.d) : k.d) : ''], ['Seltenheit', k.rar], ['Version', k.ver], ['Auflage', k.first ? '1. Auflage' : ''], ['Sprache', KLANG[k.lang] || k.lang], ['Zustand', (KCOND.find(c => c[0] === k.cond) || [, ''])[1]], ['Bewertet', k.grd], ['Kaufpreis', eur(k.pp)], ['Typ', k.typ], ['Englischer Name', k.en && k.en !== k.n ? k.en : '']].filter(r => r[1]);
+  const cm = { mtg: 'Magic', ygo: 'YuGiOh', pkm: 'Pokemon' }[k.g];
+  return `<div class="row" style="align-items:flex-start;gap:16px;margin-top:8px">${kImg(k, 150, 209, 'big')}<div class="grow col" style="gap:6px"><div class="xs b" style="color:${KG[k.g][1]}">${esc(KG[k.g][0].toUpperCase())}</div><h1 style="font-size:26px">${esc(k.n.toUpperCase())}</h1><div class="sm mut">${esc(kLine(k))}</div>
+   ${k.mp ? `<div style="margin-top:6px"><div class="xs mut">Marktwert</div><div class="b" style="font-size:20px">ca. ${eur(k.mp)}</div><div class="xs mut">Cardmarket${k.mpAt ? ', Stand ' + fmtD(k.mpAt) : ''}${kQty(k) > 1 ? ' · zusammen ' + eur(kVal(k)) : ''}</div></div>` : ''}</div></div>
+  <div class="card row" style="margin-top:16px;justify-content:space-between"><span class="b">Anzahl</span><div class="row"><button class="ib" data-a="kqty" data-v="-1" aria-label="Eine weniger">−</button><b style="min-width:28px;text-align:center;font-size:18px">${kQty(k)}</b><button class="ib" data-a="kqty" data-v="1" aria-label="Eine mehr">${ico('plus', 18)}</button></div></div>
+  <div class="sec"><h2>Details</h2><div class="card" style="padding:4px 14px">${rows.map(r => `<div class="row kv"><span class="mut sm">${r[0]}</span><span class="sm b" style="text-align:right">${esc(r[1])}</span></div>`).join('')}</div>${k.note ? `<p class="sm" style="white-space:pre-line">${esc(k.note)}</p>` : ''}</div>
+  <div class="col" style="margin-top:16px"><button class="btn w full" data-a="kedit" data-v="${k.id}">${ico('edit', 18)} Bearbeiten</button>${k.ref ? `<button class="btn w full" data-a="kprice" data-v="${k.id}">Marktwert aktualisieren</button>` : ''}</div>
+  <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:4px 16px"><a class="lk" href="https://www.cardmarket.com/de/${cm}/Products/Search?searchString=${encodeURIComponent(k.en || k.n)}" target="_blank" rel="noopener">Bei Cardmarket ansehen</a>${k.url ? `<a class="lk" href="${esc(k.url)}" target="_blank" rel="noopener">Mehr zu dieser Karte</a>` : ''}</div>`;
+};
+
+/* ---------- Scannen ---------- */
+VIEWS.kscan = () => `<h1 style="margin:6px 0 12px">KARTE SCANNEN</h1><div class="col">
+  <div class="chips" style="flex-wrap:wrap">${[['', 'Automatisch'], ...Object.entries(KG).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button class="chip ${(U.kg || '') === k ? 'on' : ''}" data-a="kg" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="kscan"><video id="kcv" playsinline muted autoplay></video><i></i></div>
+  <p id="kst" class="sm mut" style="margin:0" role="status">${esc(U.kmsg || 'Leg die Karte auf einen ruhigen Untergrund und füll den Rahmen aus.')}</p>
+  <button class="btn sh full" data-a="kshot" id="kshot">${ico('cam', 18)} Karte fotografieren</button>
+  <label class="btn w full">Foto aus der Galerie<input type="file" id="kfile" accept="image/*" hidden></label>
+  <div class="row"><input class="in" id="kname" placeholder="Oder Namen eintippen" autocomplete="off"><button class="btn" data-a="kname" style="flex:none">Suchen</button></div>
+  <p class="xs mut" style="margin:0">Longbox liest Name und Kartennummer auf dem Gerät und sucht die Karte bei Scryfall, YGOPRODeck und TCGdex. Beim ersten Mal wird die Texterkennung geladen (etwa 10 MB).</p></div>`;
+let KC = null;
+async function kcamStart() {
+  if (KC) return;
+  const me = KC = {}, v = $('#kcv');
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    if (KC !== me) { st.getTracks().forEach(t => t.stop()); return; }
+    me.st = st; v.srcObject = st; await v.play().catch(() => {});
+    kSt(U.kmsg || 'Leg die Karte auf einen ruhigen Untergrund und füll den Rahmen aus.');
+  } catch (e) {
+    console.warn(e);
+    if (KC === me) { me.fail = 1; kSt(e && e.name === 'NotAllowedError' ? 'Longbox darf die Kamera nicht benutzen. Erlaube den Zugriff in den Einstellungen oder nimm ein Foto aus der Galerie.' : 'Die Kamera lässt sich hier nicht starten. Nimm ein Foto aus der Galerie oder tippe den Namen ein.'); }
+  }
+}
+function kcamStop() { if (!KC) return; if (KC.st) KC.st.getTracks().forEach(t => t.stop()); KC = null; }
+function kSt(t) { const n = $('#kst'); if (n) n.textContent = t; }
+// Bild aus dem Kamerabild: genau der sichtbare Ausschnitt (Kartenformat 63:88)
+function kFrame() {
+  const v = $('#kcv'); if (!v || !v.videoWidth) return null;
+  const vw = v.videoWidth, vh = v.videoHeight, r = 63 / 88;
+  let sw = vw, sh = vh; if (vw / vh > r) sw = vh * r; else sh = vw / r;
+  const c = document.createElement('canvas'), s = Math.min(1, 1400 / sh); c.width = Math.round(sw * s); c.height = Math.round(sh * s);
+  c.getContext('2d').drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+async function kFileCanvas(file) {
+  const bm = await createImageBitmap(file, { imageOrientation: 'from-image' }), s = Math.min(1, 1600 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+  c.width = Math.round(bm.width * s); c.height = Math.round(bm.height * s); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); return c;
+}
+let KOCR = null;
+function kOcrW() {
+  if (!KOCR) KOCR = (async () => {
+    if (!window.Tesseract) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/ocr/tesseract.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    const base = new URL('vendor/ocr/', location.href).href;
+    return Tesseract.createWorker('eng+deu', 1, { workerPath: base + 'worker.min.js', corePath: base + 'tesseract-core-lstm.wasm.js', langPath: base.replace(/\/$/, ''), gzip: false, workerBlobURL: false, cacheMethod: 'none' });
+  })().catch(e => { KOCR = null; throw e; });
+  return KOCR;
+}
+// Ausschnitt vergrößern (Name oben ist klein): y0..y1 als Anteil der Höhe
+function kCrop(c, y0, y1, x0 = 0, x1 = 1, scale = 2) {
+  const o = document.createElement('canvas'), w = Math.round(c.width * (x1 - x0)), h = Math.round(c.height * (y1 - y0));
+  o.width = w * scale; o.height = h * scale; const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, c.width * x0, c.height * y0, w, h, 0, 0, o.width, o.height); return o;
+}
+async function kRead(c) {
+  const w = await kOcrW();
+  const full = (await w.recognize(c)).data.text || '';
+  const top = (await w.recognize(kCrop(c, 0, 0.16))).data.text || '';
+  const bot = (await w.recognize(kCrop(c, 0.84, 1))).data.text || '';
+  const mid = (await w.recognize(kCrop(c, 0.62, 0.8, 0.4, 1))).data.text || '';
+  return kParse(full, top, bot + '\n' + mid);
+}
+// Text auswerten: Spiel, Name, Nummer, Set-Code
+function kParse(full, top, low) {
+  const T = [full, top, low].join('\n'), U8 = T.toUpperCase();
+  const sc = { mtg: 0, ygo: 0, pkm: 0 };
+  if (/\b(KP|HP)\s*\d{2,3}\b|\b\d{2,3}\s*(KP|HP)\b/.test(U8)) sc.pkm += 3;
+  if (/SCHW(Ä|A)CHE|RESISTENZ|R(Ü|U)CKZUG|WEAKNESS|RESISTANCE|RETREAT|POK(E|É)MON|ENTWICKELT SICH|EVOLVES FROM/.test(U8)) sc.pkm += 2;
+  if (/\b(ATK|DEF|ANG|VER)\s*\/\s*[\d?]/.test(U8)) sc.ygo += 3;
+  if (/ZAUBERKARTE|FALLENKARTE|SPELL CARD|TRAP CARD|EFFEKT\]|EFFECT\]|\[(KRIEGER|DRACHE|HEXER|SPELLCASTER|WARRIOR|DRAGON|FEE|FAIRY|UNHOLD|FIEND)/.test(U8)) sc.ygo += 2;
+  const yc = U8.match(/\b([A-Z0-9]{2,4}[A-Z][A-Z0-9]{0,2}|[A-Z]{2,4}\d?)\s?-\s?(DE|EN|GE|FR|IT|SP|PT|E|G)?\s?([0-9OI]{3})\b/);
+  if (yc) sc.ygo += 2;
+  if (/KREATUR|CREATURE|SPONTANZAUBER|INSTANT|HEXEREI|SORCERY|VERZAUBERUNG|ENCHANTMENT|ARTEFAKT|ARTIFACT|PLANESWALKER|LEGENDÄR|LEGENDARY|WIZARDS|ILLUS\.?|STANDARDLAND|BASIC LAND/.test(U8)) sc.mtg += 3;
+  const ms = U8.match(/\b([A-Z0-9]{3,4})\s*[•·*+.]\s*(DE|EN|FR|IT|ES|JP|JA|PT)\b/);
+  if (ms) sc.mtg += 2;
+  const g = Object.entries(sc).sort((a, b) => b[1] - a[1])[0];
+  const out = { g: g[1] ? g[0] : '', names: [], nr: '', tot: '', sc: '', yc: '', lang: '', first: /1\.\s*AUFLAGE|1ST EDITION|ERSTE AUFLAGE/.test(U8) };
+  // Nummer: "4/102" (Pokémon, ältere Magic), "R 0123" bzw. "0123 R" (neuere Magic)
+  const nt = T.match(/\b(\d{1,3})\s*\/\s*(\d{2,3})\b/);
+  if (nt) { out.nr = String(+nt[1]); out.tot = String(+nt[2]); }
+  if (out.g === 'mtg' || (!out.g && ms)) {
+    if (ms) { out.sc = ms[1]; out.lang = ms[2] === 'JP' ? 'ja' : ms[2].toLowerCase(); }
+    if (!out.nr) { const m2 = U8.match(/\b[CURMSLTP]\s+(\d{3,4})\b|\b(\d{3,4})\s+[CURMSLTP]\b/); if (m2) out.nr = String(+(m2[1] || m2[2])); }
+  }
+  if (yc && (out.g === 'ygo' || !out.g)) {
+    const L = (yc[2] || 'EN').replace(/^GE?$/, 'DE').replace(/^E$/, 'EN');
+    out.yc = yc[1] + '-' + L + yc[3].replace(/O/g, '0').replace(/I/g, '1'); out.lang = L === 'DE' ? 'de' : L === 'EN' ? 'en' : L.toLowerCase().replace('sp', 'es');
+  }
+  if (out.g === 'pkm' && /\b(KP)\b/.test(U8)) out.lang = 'de';
+  // Name: erste Zeile oben mit Buchstaben, ohne KP-Zahl, Stufen-Wörter und Mana-Zeichen
+  const clean = l => l.replace(/\b(KP|HP)\s*\d{2,3}\b|\b\d{2,3}\s*(KP|HP)\b/gi, ' ').replace(/\b(BASIS|BASIC|PHASE\s*\d|STAGE\s*\d|STUFE\s*\d|ENTWICKLUNG)\b/gi, ' ')
+    .replace(/[^A-Za-zÄÖÜäöüßéèêáàíóúñ0-9'’\-,.!: ]/g, ' ').replace(/(\s[\w]{1,2})+\s*$/g, m => /\b(ex|EX|GX|V|VMAX|VSTAR)\b/.test(m) ? m : '').replace(/\s+/g, ' ').replace(/^[\s\-.,:]+|[\s\-.,:]+$/g, '').trim();
+  const cand = [];
+  for (const src of [top, full]) for (const l of src.split('\n')) { const c = clean(l); if (c.replace(/[^A-Za-zÄÖÜäöüß]/g, '').length >= 3 && c.length <= 40 && !cand.includes(c)) cand.push(c); if (cand.length >= 4) break; }
+  out.names = cand.slice(0, 4);
+  return out;
+}
+
+/* ---------- Kartendatenbanken ---------- */
+const KRAR = { common: 'Häufig', uncommon: 'Nicht so häufig', rare: 'Selten', mythic: 'Sagenhaft selten', special: 'Besonders', bonus: 'Bonus' };
+const KFIN = { nonfoil: 'Normal', foil: 'Foil', etched: 'Etched Foil' };
+const kNum = x => x == null || x === '' || isNaN(+x) ? 0 : Math.round(+x * 100) / 100;
+function mtgMap(c) {
+  const f = c.card_faces && c.card_faces[0], im = c.image_uris || (f && f.image_uris) || {};
+  const extra = [c.border_color === 'borderless' ? 'Randlos' : '', (c.frame_effects || []).includes('showcase') ? 'Showcase' : '', (c.frame_effects || []).includes('extendedart') ? 'Erweiterter Rahmen' : '', c.full_art ? 'Full Art' : '', c.promo ? 'Promo' : ''].filter(Boolean);
+  const vars = (c.finishes || ['nonfoil']).map(x => [KFIN[x] || x, ...extra].join(', '));
+  return { g: 'mtg', ref: c.id, n: c.printed_name || c.name, en: c.name, set: c.set_name, sc: (c.set || '').toUpperCase(), nr: c.collector_number, d: c.released_at || '', rar: KRAR[c.rarity] || c.rarity || '', img: im.normal || im.large || '', lang: c.lang || '', vars, mp: kNum(c.prices && (c.prices.eur || c.prices.eur_foil)), mpn: kNum(c.prices && c.prices.eur), mpf: kNum(c.prices && c.prices.eur_foil), typ: c.printed_type_line || c.type_line || '', url: c.scryfall_uri || '' };
+}
+async function mtgFind(q) {
+  const A = 'https://api.scryfall.com/';
+  if (q.sc && q.nr) {
+    for (const u of [A + 'cards/' + q.sc.toLowerCase() + '/' + q.nr + '/' + (q.lang || 'de'), A + 'cards/' + q.sc.toLowerCase() + '/' + q.nr]) { const c = await getJ(u).catch(() => null); if (c && c.id) return [mtgMap(c)]; }
+  }
+  if (!q.name) return [];
+  let j = await getJ(A + 'cards/search?include_multilingual=true&unique=prints&order=released&dir=desc&q=' + encodeURIComponent('"' + q.name + '"')).catch(() => null);
+  if (!j || !j.data) {
+    const c = await getJ(A + 'cards/named?fuzzy=' + encodeURIComponent(q.name)).catch(() => null);
+    if (c && c.prints_search_uri) j = await getJ(c.prints_search_uri).catch(() => null);
+  }
+  let L = ((j && j.data) || []).map(mtgMap);
+  if (q.nr) { const m = L.filter(k => k.nr === q.nr); if (m.length) L = m; }
+  if (q.sc) { const m = L.filter(k => k.sc === q.sc); if (m.length) L = m; }
+  // gleiche Sprache zuerst
+  if (q.lang) L.sort((a, b) => (b.lang === q.lang) - (a.lang === q.lang));
+  return L.slice(0, 40);
+}
+let YSETS = null;
+async function ygoSets() {
+  if (YSETS) return YSETS;
+  try { const c = JSON.parse(localStorage.getItem('longbox-ygosets') || 'null'); if (c && c.at === today().slice(0, 7)) return (YSETS = c.m); } catch (e) { }
+  const j = await getJ('https://db.ygoprodeck.com/api/v7/cardsets.php', 10000).catch(() => null), m = {};
+  for (const s of j || []) m[s.set_name] = s.tcg_date || '';
+  if (j) try { localStorage.setItem('longbox-ygosets', JSON.stringify({ at: today().slice(0, 7), m })); } catch (e) { }
+  return (YSETS = m);
+}
+function ygoPrints(c, de, sets, code) {
+  const im = (c.card_images || [])[0] || {}, pr = (c.card_prices || [])[0] || {};
+  const base = { g: 'ygo', ref: String(c.id), n: de || c.name, en: c.name, img: im.image_url_small || im.image_url || '', typ: [c.type, c.race].filter(Boolean).join(' · '), mp: kNum(pr.cardmarket_price), url: 'https://ygoprodeck.com/card/?search=' + c.id };
+  const S0 = (c.card_sets || []).filter(s => !code || s.set_code === code);
+  if (!S0.length) return [Object.assign({ set: '', sc: '', nr: '', d: '', rar: '', vars: [] }, base)];
+  return S0.map(s => Object.assign({}, base, { set: s.set_name, sc: s.set_code, nr: s.set_code, d: sets[s.set_name] || '', rar: s.set_rarity, vars: [s.set_rarity].filter(Boolean) }));
+}
+async function ygoFind(q) {
+  const A = 'https://db.ygoprodeck.com/api/v7/', sets = await ygoSets();
+  if (q.yc) {
+    const en = q.yc.replace(/-[A-Z]{1,2}(\d{3})$/, '-EN$1');
+    const s = await getJ(A + 'cardsetsinfo.php?setcode=' + encodeURIComponent(en)).catch(() => null);
+    if (s && s.id) {
+      const [c, d] = await Promise.all([getJ(A + 'cardinfo.php?id=' + s.id).catch(() => null), getJ(A + 'cardinfo.php?language=de&id=' + s.id).catch(() => null)]);
+      const card = c && c.data && c.data[0], de = q.lang === 'de' && d && d.data && d.data[0] ? d.data[0].name : '';
+      if (card) return ygoPrints(card, de, sets, en).map(k => Object.assign(k, { sc: q.yc, nr: q.yc }));
+    }
+  }
+  if (!q.name) return [];
+  let de = await getJ(A + 'cardinfo.php?language=de&fname=' + encodeURIComponent(q.name)).catch(() => null), L = [];
+  if (de && de.data && de.data.length) {
+    const ids = de.data.slice(0, 6).map(c => c.id), en = await getJ(A + 'cardinfo.php?id=' + ids.join(',')).catch(() => null);
+    for (const c of (en && en.data) || []) L.push(...ygoPrints(c, (de.data.find(x => x.id === c.id) || {}).name, sets));
+  } else {
+    const en = await getJ(A + 'cardinfo.php?fname=' + encodeURIComponent(q.name)).catch(() => null);
+    for (const c of ((en && en.data) || []).slice(0, 6)) L.push(...ygoPrints(c, '', sets));
+  }
+  return L.slice(0, 60);
+}
+const PSETS = {};
+const PVAR = { normal: 'Normal', reverse: 'Reverse Holo', holo: 'Holo', firstEdition: '1. Edition', wPromo: 'Promo' };
+async function pkmDetail(lang, id) {
+  const A = 'https://api.tcgdex.net/v2/';
+  const c = await getJ(A + lang + '/cards/' + encodeURIComponent(id)).catch(() => null); if (!c || !c.id) return null;
+  const sid = c.set && c.set.id;
+  if (sid && !(lang + sid in PSETS)) PSETS[lang + sid] = getJ(A + lang + '/sets/' + sid).then(s => s && s.releaseDate || '').catch(() => '');
+  const d = sid ? await PSETS[lang + sid] : '';
+  let img = c.image ? c.image + '/high.webp' : '';
+  if (!img && lang !== 'en') { const e = await getJ(A + 'en/cards/' + encodeURIComponent(id)).catch(() => null); if (e && e.image) img = e.image + '/high.webp'; }
+  const cmk = c.pricing && c.pricing.cardmarket;
+  return { g: 'pkm', ref: c.id, n: c.name, set: c.set ? c.set.name : '', sc: sid || '', nr: c.localId, tot: c.set && c.set.cardCount ? String(c.set.cardCount.official || '') : '', d, rar: c.rarity || '', img, lang, vars: Object.entries(c.variants || {}).filter(([, v]) => v).map(([k]) => PVAR[k] || k), mp: kNum(cmk && (cmk.trend || cmk.avg)), typ: [c.category, c.hp ? c.hp + ' KP' : ''].filter(Boolean).join(' · '), url: '' };
+}
+async function pkmFind(q) {
+  const A = 'https://api.tcgdex.net/v2/';
+  if (!q.name) return [];
+  const langs = q.lang && q.lang !== 'de' ? [q.lang, 'de'] : ['de', 'en'];
+  for (const lang of langs) {
+    const j = await getJ(A + lang + '/cards?name=' + encodeURIComponent(q.name)).catch(() => null);
+    let B = Array.isArray(j) ? j : [];
+    if (!B.length) continue;
+    if (q.nr) { const m = B.filter(c => String(+c.localId) === q.nr || c.localId === q.nr); if (m.length) B = m; }
+    const D = (await Promise.all(B.slice(0, 16).map(c => pkmDetail(lang, c.id)))).filter(Boolean);
+    let L = D;
+    if (q.tot) { const m = L.filter(k => k.tot === q.tot); if (m.length) L = m; }
+    L.sort((a, b) => String(b.d).localeCompare(String(a.d)));
+    if (L.length) return L;
+  }
+  return [];
+}
+const KFIND = { mtg: mtgFind, ygo: ygoFind, pkm: pkmFind };
+async function kSearch(q) {
+  const games = q.g ? [q.g] : ['pkm', 'mtg', 'ygo'];
+  const tries = q.g ? [q] : [q];
+  let res = [];
+  for (const g of games) {
+    for (const nm of [q.name, ...(q.alt || [])].filter((x, i, a) => i === 0 || (x && !a.slice(0, i).includes(x)))) {
+      const r = await KFIND[g](Object.assign({}, q, { name: nm })).catch(e => { console.warn(e); return []; });
+      if (r.length) { res = res.concat(r); break; }
+      if (!nm) break;
+    }
+    if (q.g && res.length) break;
+  }
+  return res;
+}
+
+/* ---------- Ergebnis wählen ---------- */
+VIEWS.kres = () => {
+  const r = U.kr || { q: {}, res: [] }, q = r.q;
+  return `<h1 style="margin:6px 0 12px">${r.busy ? 'SUCHE …' : r.res.length ? 'WELCHE KARTE?' : 'NICHT GEFUNDEN'}</h1>
+  ${r.msg ? `<div class="msg" style="margin-bottom:12px">${esc(r.msg)}</div>` : ''}
+  <div class="card col" style="gap:10px"><div class="xs mut">${r.read ? 'Gelesen' : 'Suche'}${q.g ? ' · ' + KG[q.g][0] : ''}</div>
+   <div class="chips" style="flex-wrap:wrap">${[['', 'Alle Spiele'], ...Object.entries(KG).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button class="chip ${(q.g || '') === k ? 'on' : ''}" data-a="krg" data-v="${k}">${n}</button>`).join('')}</div>
+   <div class="grid2"><label class="f">Name<input class="in" id="krn" value="${esc(q.name || '')}" autocomplete="off"></label><label class="f">Nummer oder Code<input class="in" id="krnr" value="${esc(q.raw != null ? q.raw : q.yc || (q.nr ? q.nr + (q.tot ? '/' + q.tot : '') : ''))}" autocomplete="off" placeholder="z. B. 4 oder LOB-DE001"></label></div>
+   ${(q.alt || []).length ? `<div class="xs mut">Auch gelesen: ${q.alt.map(a => `<button class="lk" data-a="kalt" data-v="${esc(a)}" style="min-height:0;padding:0 6px 0 0">${esc(a)}</button>`).join('')}</div>` : ''}
+   <button class="btn w" data-a="kre">Neu suchen</button></div>
+  ${r.busy ? '<p class="sm mut" style="margin-top:16px">Einen Moment …</p>' : r.res.length ? `<div class="sec"><h2>${r.res.length} ${r.res.length === 1 ? 'Treffer' : 'Treffer'}</h2><div class="sub">Tipp die Version an, die du in der Hand hast. Set, Nummer und Jahr stehen darunter.</div>${r.res.map((k, i) => `<button class="li" data-a="kpick" data-v="${i}">${kImg(k, 56, 78)}<div class="grow"><div class="xs b" style="color:${KG[k.g][1]}">${esc(KG[k.g][0].toUpperCase())}</div><div class="b" style="line-height:1.25">${esc(k.n)}</div><div class="xs mut">${esc([k.set, k.nr ? 'Nr. ' + k.nr : '', kYear(k)].filter(Boolean).join(' · '))}</div>${k.rar ? `<div class="xs mut">${esc(k.rar)}</div>` : ''}</div>${k.mp ? `<span class="xs b">${eur(k.mp)}</span>` : ''}</button>`).join('')}</div>` : `<p class="sm mut" style="margin-top:16px">${navigator.onLine ? 'Keine Karte gefunden. Prüf den Namen (so wie er auf der Karte steht) und wähle das Spiel.' : 'Keine Verbindung. Die Kartensuche braucht Internet.'}</p>`}`;
+};
+async function kGo(q, read) {
+  U.kr = { q, res: [], busy: 1, read, msg: '' };
+  if (cur() && cur().k === 'kres') render(); else go({ k: 'kres' });
+  let res = [];
+  try { res = await kSearch(q); } catch (e) { console.warn(e); }
+  if (!U.kr || U.kr.q !== q) return;
+  U.kr.busy = 0; U.kr.res = res;
+  if (read && !res.length) U.kr.msg = 'Ich konnte die Karte nicht sicher lesen. Prüf den Namen oben und tippe auf Neu suchen.';
+  // Genau ein Treffer mit Nummer: gleich übernehmen
+  if (res.length === 1 && read && (q.nr || q.yc || q.sc)) { kForm(res[0], q); return; }
+  render();
+}
+async function kShot(c) {
+  if (!c) { kSt('Die Kamera liefert noch kein Bild. Versuch es gleich noch einmal oder nimm ein Foto aus der Galerie.'); return; }
+  const b = $('#kshot'); if (b) b.disabled = true;
+  kSt(KOCR ? 'Ich lese die Karte …' : 'Ich lese die Karte … Beim ersten Mal wird die Texterkennung geladen (etwa 10 MB), danach geht es schneller.');
+  let p = null;
+  try { p = await kRead(c); } catch (e) { console.warn(e); }
+  if (b) b.disabled = false;
+  if (!p) { kSt('Die Texterkennung ließ sich nicht starten. Tippe den Namen unten ein.'); return; }
+  const q = { g: U.kg || p.g, name: p.names[0] || '', alt: p.names.slice(1), nr: p.nr, tot: p.tot, sc: p.sc, yc: p.yc, lang: p.lang, first: p.first };
+  kcamStop();
+  kGo(q, 1);
+}
+function kForm(k, q) {
+  const f = Object.assign({ id: uid(), lang: (q && q.lang) || k.lang || 'de', cond: 'NM', qty: 1, ver: (k.vars || [])[0] || '', grd: '', pp: '', note: '', first: !!(q && q.first) }, clone(k));
+  if (f.lang === 'en' && q && q.lang) f.lang = q.lang;
+  U.kf = f; U.kfNew = 1;
+  if (cur() && (cur().k === 'kres' || cur().k === 'kscan')) U.st[U.st.length - 1] = { k: 'kform' }; else go({ k: 'kform' });
+  render(); scrollTo(0, 0);
+}
+VIEWS.kform = () => {
+  const f = U.kf, isNew = !S.k[f.id], vars = [...new Set([...(f.vars || []), f.ver].filter(Boolean))];
+  return `<h1 style="margin:6px 0 12px">${isNew ? 'NEUE KARTE' : 'BEARBEITEN'}</h1>
+  <div class="row" style="align-items:flex-start;gap:14px;margin-bottom:14px">${kImg(f, 110, 153, 'big')}<div class="grow"><div class="xs b" style="color:${KG[f.g][1]}">${esc(KG[f.g][0].toUpperCase())}</div><div class="b" style="font-size:18px;line-height:1.2">${esc(f.n)}</div><div class="xs mut" style="margin-top:4px">${esc(kLine(f))}</div>${f.rar ? `<div class="xs mut">${esc(f.rar)}</div>` : ''}${f.mp ? `<div class="sm b" style="margin-top:6px">Marktwert ca. ${eur(f.mp)}</div>` : ''}</div></div>
+  <div class="col">
+  <label class="f">Version${vars.length > 1 ? '' : ''}<select class="in" data-k="ver">${vars.map(v => `<option ${f.ver === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}<option value="" ${!f.ver ? 'selected' : ''}>Andere / weiß nicht</option></select></label>
+  ${f.g !== 'mtg' ? `<label class="sw"><span><b>1. Auflage</b><br><span class="xs mut">${f.g === 'ygo' ? 'Steht "1. Auflage" unter dem Bild?' : 'Mit dem Stempel "Edition 1" links neben dem Bild?'}</span></span><input type="checkbox" data-k="first" ${f.first ? 'checked' : ''}></label>` : ''}
+  <div class="grid2"><label class="f">Sprache<select class="in" data-k="lang">${Object.entries(KLANG).map(([k, n]) => `<option value="${k}" ${f.lang === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Zustand<select class="in" data-k="cond">${KCOND.map(([k, n]) => `<option value="${k}" ${f.cond === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+  <div class="grid2"><label class="f">Anzahl<input class="in" data-k="qty" inputmode="numeric" value="${esc(f.qty || 1)}"></label><label class="f">Kaufpreis (€)<input class="in" data-k="pp" inputmode="decimal" value="${esc(f.pp !== '' && f.pp != null ? String(f.pp).replace('.', ',') : '')}"></label></div>
+  <label class="f">Bewertet (optional)<input class="in" data-k="grd" value="${esc(f.grd || '')}" placeholder="z. B. PSA 10" autocomplete="off"></label>
+  <label class="f">Notiz<textarea class="in" data-k="note" rows="2">${esc(f.note || '')}</textarea></label>
+  ${isNew ? '' : '<button class="lk" data-a="kdel" style="color:var(--red)">Karte löschen</button>'}</div>
+  <div class="sbar"><button class="btn sh full" data-a="ksave">${isNew ? 'In die Sammlung' : 'Speichern'}</button></div>`;
+};
+function readK() {
+  document.querySelectorAll('[data-k]').forEach(n => { U.kf[n.dataset.k] = n.type === 'checkbox' ? n.checked : n.value.trim(); });
+  const f = U.kf; f.qty = Math.max(1, Math.min(999, parseInt(f.qty) || 1)); f.pp = f.pp === '' ? '' : kNum(String(f.pp).replace(',', '.')) || '';
+}
+// Yu-Gi-Oh!-Bilder als kleines Bild speichern (YGOPRODeck bittet, Bilder nicht ständig direkt zu laden)
+async function kKeepImg(f) {
+  if (f.g !== 'ygo' || !f.img || /^data:/.test(f.img)) return;
+  try {
+    const r = await fetch(f.img); if (!r.ok) return;
+    const bm = await createImageBitmap(await r.blob()), h = Math.min(420, bm.height), w = Math.round(bm.width * h / bm.height), c = document.createElement('canvas');
+    c.width = w; c.height = h; c.getContext('2d').drawImage(bm, 0, 0, w, h); f.img = c.toDataURL('image/jpeg', 0.8);
+  } catch (e) { }
+}
+const KH = {
+  kscan() { U.kmsg = ''; if (cur() && cur().k === 'kscan') return; go({ k: 'kscan' }); },
+  ksearch() { U.kr = { q: { g: '', name: '' }, res: [], read: 0 }; go({ k: 'kres' }); setTimeout(() => { const n = $('#krn'); if (n) n.focus(); }, 50); },
+  kg(v) { U.kg = v; U.keep = 1; render(); },
+  kg2(v) { U.kg2 = v; U.keep = 1; render(); },
+  ks(v) { U.ks = v; U.keep = 1; render(); },
+  kshot() { kShot(kFrame()); },
+  kname() { const n = ($('#kname').value || '').trim(); if (!n) { kSt('Bitte einen Namen eintippen.'); return; } kcamStop(); kGo({ g: U.kg || '', name: n }, 0); },
+  krg(v) { const q = U.kr.q; q.name = ($('#krn').value || '').trim(); q.raw = ($('#krnr').value || '').trim(); q.g = v; U.keep = 1; render(); },
+  kalt(v) { const n = $('#krn'); if (n) n.value = v; },
+  kre() {
+    const name = ($('#krn').value || '').trim(), nr = ($('#krnr').value || '').trim().toUpperCase(), o = U.kr.q;
+    const q = { g: o.g || '', name, lang: o.lang || '', first: o.first };
+    if (/^[A-Z0-9]{2,5}-[A-Z]{0,2}\d{3}$/.test(nr)) { q.yc = nr; if (!q.g) q.g = 'ygo'; }
+    else if (/^\d{1,4}\s*\/\s*\d{2,3}$/.test(nr)) { const [a, b] = nr.split('/'); q.nr = String(+a); q.tot = String(+b); }
+    else if (nr) q.nr = nr.replace(/^0+(?=\d)/, '');
+    if (o.sc && q.nr === o.nr) q.sc = o.sc;
+    if (!name && !q.yc) { toast('Bitte einen Namen eintippen.'); return; }
+    kGo(q, 0);
+  },
+  kpick(v) { const k = U.kr.res[+v]; if (k) kForm(k, U.kr.q); },
+  async ksave() {
+    readK(); const f = U.kf, isNew = !S.k[f.id];
+    if (f.g === 'mtg' && (f.mpf || f.mpn)) f.mp = /foil/i.test(f.ver) ? f.mpf || f.mpn : f.mpn || f.mpf;
+    if (isNew) { f.added = Date.now(); f.mpAt = f.mp ? today() : ''; }
+    await kKeepImg(f);
+    // Gleiche Karte, gleiche Version, Sprache und Zustand: Anzahl erhöhen statt doppelt
+    const same = isNew && Object.values(S.k).find(k => k.g === f.g && k.ref === f.ref && k.ver === f.ver && k.lang === f.lang && k.cond === f.cond && !!k.first === !!f.first && !k.grd && !f.grd);
+    if (same) { same.qty = kQty(same) + f.qty; save(); U.kf = null; U.st = [{ k: 'kc', id: same.id }]; toast('Hattest du schon, jetzt ' + same.qty + '×.'); render(); scrollTo(0, 0); return; }
+    S.k[f.id] = f; save(); U.kf = null;
+    U.st = [{ k: 'kc', id: f.id }]; U.tab = 'kart';
+    toast(isNew ? 'In deinen Karten.' : 'Gespeichert.'); render(); scrollTo(0, 0);
+  },
+  kc(v) { go({ k: 'kc', id: v }); },
+  kedit(v) { U.kf = clone(S.k[v]); go({ k: 'kform' }); },
+  kqty(v) { const k = S.k[cur().id]; k.qty = Math.max(1, kQty(k) + +v); save(); U.keep = 1; render(); },
+  async kprice(v) {
+    const k = S.k[v]; toast('Marktwert wird abgerufen …'); render();
+    let r = [];
+    try { r = k.g === 'pkm' ? [await pkmDetail(k.lang === 'en' ? 'en' : 'de', k.ref)] : k.g === 'mtg' ? [mtgMap(await getJ('https://api.scryfall.com/cards/' + k.ref))] : await ygoFind({ yc: /^[A-Z0-9]+-[A-Z]{0,2}\d{3}$/.test(k.sc) ? k.sc : '', name: k.en || k.n }); } catch (e) { }
+    const x = (r || []).find(z => z && z.ref === k.ref);
+    if (x && x.g === 'mtg') { k.mpn = x.mpn; k.mpf = x.mpf; x.mp = /foil/i.test(k.ver) ? x.mpf || x.mpn : x.mpn || x.mpf; }
+    if (x && x.mp) { k.mp = x.mp; k.mpAt = today(); save(); toast('Marktwert: ca. ' + eur(k.mp)); } else toast('Gerade kein Marktwert zu finden.');
+    U.keep = 1; render();
+  },
+  kdel() {
+    const id = U.kf.id, o = S.k[id]; if (!o) return;
+    delete S.k[id]; save(); U.undo = () => { S.k[id] = o; save(); };
+    U.kf = null; U.st = []; U.tab = 'kart'; toast('Karte gelöscht.', 1); render();
+  }
+};
+Object.assign(H, KH);
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'kfile') { const f = t.files && t.files[0]; t.value = ''; if (!f) return; let c = null; try { c = await kFileCanvas(f); } catch (err) { kSt('Das Foto ließ sich nicht laden.'); return; } kShot(c); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'kq') return;
+  U.kq = e.target.value; const html = VIEWS.kart(), n = $('#kl'); if (!n) return;
+  const d = document.createElement('div'); d.innerHTML = html; const m = d.querySelector('#kl'); if (m) n.innerHTML = m.innerHTML;
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'kname') { e.preventDefault(); H.kname(); }
+  if (e.target.id === 'krn' || e.target.id === 'krnr') { e.preventDefault(); H.kre(); }
+});
+
 /* ========== Konto und Abgleich (Supabase, dasselbe Konto wie armoire und Lumi) ========== */
 const CFG = window.LONGBOX_CONFIG || {};
 const MDEF = { uid: '', cur: '', h: {}, mt: {} };
@@ -1032,12 +1453,13 @@ function keysOf() {
   for (const [k, v] of Object.entries(S.c)) o['c/' + k] = v;
   for (const [k, v] of Object.entries(S.m)) o['m/' + k] = v;
   for (const [k, v] of Object.entries(S.of)) o['f/' + k] = v;
+  for (const [k, v] of Object.entries(S.k)) o['k/' + k] = v;
   return o;
 }
 function setK(k, v) {
   if (k === 'w') S.w = Array.isArray(v) ? v : [];
   else if (k === 'set') S.set = Object.assign(clone(DEF.set), v || {});
-  else { const p = k.slice(0, 2), id = k.slice(2), T = p === 'c/' ? S.c : p === 'm/' ? S.m : p === 'f/' ? S.of : null; if (!T) return; if (v) T[id] = v; else delete T[id]; }
+  else { const p = k.slice(0, 2), id = k.slice(2), T = p === 'c/' ? S.c : p === 'm/' ? S.m : p === 'f/' ? S.of : p === 'k/' ? S.k : null; if (!T) return; if (v) T[id] = v; else delete T[id]; }
 }
 const saveM = () => kvSet('sync', M).catch(() => {});
 let dirtyT;
@@ -1182,8 +1604,9 @@ addEventListener('online', () => CL.uid && cSync());
 const flush = () => { clearTimeout(saveT); kvSet('state', S).catch(() => {}); };
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') { flush(); scanStop(); return; }
+  if (document.visibilityState !== 'visible') { flush(); scanStop(); kcamStop(); return; }
   if (SC && SC.fail) scanStop();
+  if (KC && KC.fail) kcamStop();
   if (CL.uid) cSync();
   scanSync();
   if (window.__swr) window.__swr.update().catch(() => {});

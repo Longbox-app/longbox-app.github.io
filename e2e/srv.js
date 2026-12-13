@@ -2,9 +2,10 @@
 // Buchdatenbanken (Google Books, Open Library) werden immer nachgebaut: BOOKS[isbn] = {title, subtitle, authors, publisher, pageCount, thumbnail}.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const TYPES = { html: 'text/html', js: 'text/javascript', json: 'application/json', png: 'image/png', svg: 'image/svg+xml', wasm: 'application/wasm', woff2: 'font/woff2' };
+const TYPES = { traineddata: 'application/octet-stream', html: 'text/html', js: 'text/javascript', json: 'application/json', png: 'image/png', svg: 'image/svg+xml', wasm: 'application/wasm', woff2: 'font/woff2' };
 const DB = { users: {}, rows: [], t: 0, fail: 0, offline: 0 };
 const BOOKS = {};
+const CARDS = { mtg: [], ygo: [], ygoSets: [], pkm: [], pkmSets: {}, log: [] };
 function tick() { DB.t = Math.max(DB.t + 1, Date.now()); return new Date(DB.t).toISOString(); }
 async function serve(ctx, opts = {}) {
   await ctx.route('https://www.googleapis.com/**', r => {
@@ -27,6 +28,43 @@ async function serve(ctx, opts = {}) {
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ totalItems: b ? 1 : 0, member: b ? [b] : [] }) });
   });
   await ctx.route('https://portal.dnb.de/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#a33"/></svg>' }));
+  // Kartendatenbanken (Antwortformen wie bei Scryfall, YGOPRODeck, TCGdex)
+  const J = (r, o, st = 200) => r.fulfill({ status: st, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64');
+  for (const h of ['https://cards.scryfall.io/**', 'https://assets.tcgdex.net/**', 'https://images.ygoprodeck.com/**']) await ctx.route(h, r => r.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: PNG }));
+  await ctx.route('https://api.scryfall.com/**', r => {
+    if (CARDS.__down) return r.abort(); CARDS.log.push(r.request().url());
+    const u = new URL(r.request().url()), M = CARDS.mtg;
+    const m = u.pathname.match(/^\/cards\/([a-z0-9]+)\/([0-9a-z]+)(?:\/([a-z]{2}))?$/);
+    if (m) { const c = M.find(c => c.set === m[1] && c.collector_number === m[2] && (!m[3] || c.lang === m[3])); return c ? J(r, Object.assign({ object: 'card' }, c)) : J(r, { object: 'error', status: 404 }, 404); }
+    if (/^\/cards\/[0-9a-f-]{36}$/.test(u.pathname)) { const c = M.find(c => '/cards/' + c.id === u.pathname); return c ? J(r, c) : J(r, { object: 'error' }, 404); }
+    if (u.pathname === '/cards/search') { const q = (u.searchParams.get('q') || '').replace(/"/g, '').toLowerCase(); const L = M.filter(c => (c.printed_name || '').toLowerCase().includes(q) || c.name.toLowerCase().includes(q)); return L.length ? J(r, { object: 'list', data: L }) : J(r, { object: 'error', status: 404 }, 404); }
+    if (u.pathname === '/cards/named') return J(r, { object: 'error' }, 404);
+    J(r, { object: 'error' }, 404);
+  });
+  await ctx.route('https://db.ygoprodeck.com/**', r => {
+    if (CARDS.__down) return r.abort(); CARDS.log.push(r.request().url());
+    const u = new URL(r.request().url()), Y = CARDS.ygo, de = u.searchParams.get('language') === 'de';
+    if (u.pathname.endsWith('cardsets.php')) return J(r, CARDS.ygoSets);
+    if (u.pathname.endsWith('cardsetsinfo.php')) { const code = u.searchParams.get('setcode'); for (const c of Y) for (const st of c.card_sets) if (st.set_code === code) return J(r, { id: c.id, name: c.name, set_name: st.set_name, set_code: code, set_rarity: st.set_rarity, set_price: '1.00' }); return J(r, { error: 'No card matching your query was found in the database.' }, 400); }
+    if (u.pathname.endsWith('cardinfo.php')) {
+      const id = u.searchParams.get('id'), fn = (u.searchParams.get('fname') || '').toLowerCase();
+      let L = id ? Y.filter(c => id.split(',').includes(String(c.id))) : Y.filter(c => (de ? c.de : c.name).toLowerCase().includes(fn));
+      if (!L.length) return J(r, { error: 'No card matching your query was found in the database.' }, 400);
+      return J(r, { data: L.map(c => de ? { id: c.id, name: c.de, type: c.type, race: c.race, card_images: c.card_images, card_prices: c.card_prices } : (({ de, ...x }) => x)(c)) });
+    }
+    J(r, {}, 400);
+  });
+  await ctx.route('https://api.tcgdex.net/**', r => {
+    if (CARDS.__down) return r.abort(); CARDS.log.push(r.request().url());
+    const u = new URL(r.request().url()), m = u.pathname.match(/^\/v2\/([a-z]{2})\/(cards|sets)(?:\/(.+))?$/), P = CARDS.pkm;
+    if (!m) return J(r, {}, 404);
+    const [, lang, kind, id] = m;
+    if (kind === 'sets') { const st = CARDS.pkmSets[decodeURIComponent(id)]; return st ? J(r, st) : J(r, {}, 404); }
+    if (id) { const c = P.find(c => c.lang === lang && c.id === decodeURIComponent(id)); return c ? J(r, c) : J(r, { error: 'not found' }, 404); }
+    const n = (u.searchParams.get('name') || '').toLowerCase();
+    J(r, P.filter(c => c.lang === lang && c.name.toLowerCase().includes(n)).map(c => ({ id: c.id, localId: c.localId, name: c.name, image: c.image })));
+  });
   await ctx.route('https://openlibrary.org/**', r => { if (BOOKS.__down) return r.abort(); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });
   await ctx.route('https://books.google.com/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#333"/></svg>' }));
   await ctx.route('http://mock.test/**', async r => {
@@ -51,4 +89,4 @@ async function serve(ctx, opts = {}) {
     r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: TYPES[p.split('.').pop()] || 'application/octet-stream' });
   });
 }
-module.exports = { serve, DB, BOOKS, URL: 'http://longbox.test/' };
+module.exports = { serve, DB, BOOKS, CARDS, URL: 'http://longbox.test/' };
