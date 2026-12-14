@@ -14,7 +14,7 @@ BOOKS.__amz = { 'https://amzn.eu/d/0hkodbBi': 'https://www.amazon.de/Absolute-Su
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|40[04]/i.test(m.text())) errs.push(m.text()); });
   const tap = async s => { await p.locator(s).first().click(); await p.waitForTimeout(150); };
   await p.goto(URL); await p.waitForTimeout(500);
-  t(await p.evaluate(() => /maximum-scale=1/.test(document.querySelector('meta[name=viewport]').content) && getComputedStyle(document.body).touchAction === 'manipulation'), 'kein Hineinzoomen durch Doppeltippen');
+  t(await p.evaluate(() => /maximum-scale=1/.test(document.querySelector('meta[name=viewport]').content) && getComputedStyle(document.documentElement).touchAction === 'manipulation'), 'kein Hineinzoomen durch Doppeltippen');
   await p.evaluate(() => { U.tab = 'ent'; U.st = [{ k: 'kat', id: 'abs-batman' }]; render(); });
   await p.waitForFunction(() => document.querySelector('.soft .cov img'), null, { timeout: 8000 }).catch(() => {});
   t(await p.evaluate(() => (document.querySelector('.soft .cov img') || {}).src === 'https://covers.openlibrary.org/b/id/4242-M.jpg'), 'Katalogseite: echtes Cover (passender Titel, nicht Year One)');
