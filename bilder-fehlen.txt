@@ -1,71 +1,45 @@
+Filme fertig nach 12 s
+Spiele fertig nach 12 s
+Comics fertig nach 1729 s
+
 Ohne Bild (Stand 2026-12-14):
 abs-ev (US) Absolute Evil
-abs-flash (US) Absolute Flash
 abs-flash (deutsch Band 1) Absolute Flash
-abs-ga (US) Absolute Green Arrow
 abs-ga (deutsch Band 1) Absolute Green Arrow
-abs-gl (US) Absolute Green Lantern
 abs-gl (deutsch Band 1) Absolute Green Lantern
 abs-mm (deutsch Band 1) Absolute Martian Manhunter
 annihilation (deutsch Band 1) Annihilation
 antman-spencer (deutsch Band 1) Ant-Man (Nick Spencer)
 avengers-hickman (deutsch Band 1) Avengers (Jonathan Hickman)
 blue-beetle (deutsch Band 1) Blue Beetle
-bm-arkham (US) Batman: Arkham Asylum
-bm-arkham (deutsch Band 1) Batman: Arkham Asylum
-bm-court-owls (US) Batman: Der Rat der Eulen
-bm-dark-victory (US) Batman: Dark Victory
-bm-death-family (US) Batman: Der Tod der Familie
-bm-dkr (US) Batman: Die Rückkehr des Dunklen Ritters
-bm-earth-one (US) Batman: Earth One
+bm-death-family (deutsch Band 1) Batman: Der Tod der Familie
 bm-earth-one (deutsch Band 1) Batman: Earth One
-bm-ego (US) Batman: Ego
 bm-ego (deutsch Band 1) Batman: Ego
-bm-endgame (US) Batman: Endgame
-bm-imposter (US) Batman: The Imposter
 bm-imposter (deutsch Band 1) Batman: The Imposter
-bm-killing-joke (US) Batman: The Killing Joke
-bm-king (US) Batman (Tom King)
 bm-king (deutsch Band 1) Batman (Tom King)
 bm-long-halloween (deutsch Band 1) Batman: The Long Halloween
 bm-metal (deutsch Band 1) Dark Nights: Metal
 bm-morrison (deutsch Band 1) Batman (Grant Morrison)
-bm-snyder-blackmirror (US) Batman: Der schwarze Spiegel
-bm-three-jokers (US) Batman: Three Jokers
 bm-three-jokers (deutsch Band 1) Batman: Three Jokers
 bm-white-knight (deutsch Band 1) Batman: White Knight
-bm-who-laughs (US) Der Batman, der lacht
 bm-who-laughs (deutsch Band 1) Der Batman, der lacht
 bm-year-one (deutsch Band 1) Batman: Das erste Jahr
-bm-zero-year (US) Batman: Zero Year
+bm-zero-year (deutsch Band 1) Batman: Zero Year
 bp-coates (deutsch Band 1) Black Panther (Ta-Nehisi Coates)
-bp-hudlin (US) Black Panther: Wer ist Black Panther?
+bp-hudlin (deutsch Band 1) Black Panther: Wer ist Black Panther?
 bp-priest (deutsch Band 1) Black Panther (Christopher Priest)
-bw-waid (US) Black Widow (Mark Waid)
 bw-waid (deutsch Band 1) Black Widow (Mark Waid)
-cap-death (US) Captain America: Der Tod von Captain America
-cap-winter-soldier (US) Captain America: Der Winter-Soldat
-cap-zdarsky (US) Captain America (Chip Zdarsky)
+cap-winter-soldier (deutsch Band 1) Captain America: Der Winter-Soldat
 cap-zdarsky (deutsch Band 1) Captain America (Chip Zdarsky)
-catwoman-rome (US) Catwoman: When in Rome
 civil-war (deutsch Band 1) Civil War
-clayface-sl (US) Batman: Clayface
 clayface-sl (deutsch Band 1) Batman: Clayface
 cm-deconnick (deutsch Band 1) Captain Marvel (Kelly Sue DeConnick)
-creature-commandos (US) Creature Commandos
 crisis (deutsch Band 1) Crisis on Infinite Earths
 dceased (deutsch Band 1) DCeased
-dd-bendis (US) Daredevil (Bendis/Maleev)
-dd-born-again (US) Daredevil: Born Again
 dd-born-again (deutsch Band 1) Daredevil: Born Again
-dd-zdarsky (US) Daredevil (Chip Zdarsky)
-deadpool-kills (US) Deadpool killt das Marvel-Universum
 deadpool-posehn (deutsch Band 1) Deadpool (Posehn/Duggan)
 ds-oath (deutsch Band 1) Doctor Strange: The Oath
-echo (US) Echo
-echo (deutsch Band 1) Echo
-eternals-gaiman (US) Die Eternals (Neil Gaiman)
-f:am-invincible Invincible
+eternals-gaiman (deutsch Band 1) Die Eternals (Neil Gaiman)
 f:am-twd The Walking Dead
 f:dc-begins Batman Begins
 f:dc-dark-knight The Dark Knight
@@ -96,48 +70,16 @@ f:dcu-man-tomorrow Man of Tomorrow
 f:dcu-peacemaker-2 Peacemaker (Staffel 2)
 f:dcu-supergirl Supergirl
 f:dcu-superman Superman
-f:fox-deadpool Deadpool
 f:fox-deadpool-2 Deadpool 2
-f:fox-logan Logan – The Wolverine
-f:fox-xmen-dofp X-Men: Zukunft ist Vergangenheit
 f:gij-ret G.I. Joe: Die Abrechnung
 f:gij-roc G.I. Joe – Geheimauftrag Cobra
 f:gij-snake Snake Eyes: G.I. Joe Origins
 f:hb-hellboy Hellboy
 f:kick-ass-f Kick-Ass
-f:mcu-agatha Agatha All Along
-f:mcu-bp-2 Black Panther: Wakanda Forever
 f:mcu-bp-3 Black Panther 3
-f:mcu-cap-4 Captain America: Brave New World
-f:mcu-dd-ba Daredevil: Born Again
-f:mcu-dd-ba-3 Daredevil: Born Again (Staffel 3)
-f:mcu-doomsday Avengers: Doomsday
-f:mcu-dp-wolverine Deadpool & Wolverine
-f:mcu-ds-2 Doctor Strange in the Multiverse of Madness
-f:mcu-echo Echo
-f:mcu-ff The Fantastic Four: First Steps
 f:mcu-ghost-rider Ghost Rider
-f:mcu-gotg-3 Guardians of the Galaxy Vol. 3
-f:mcu-ironheart Ironheart
-f:mcu-marvels The Marvels
-f:mcu-moon-knight Moon Knight
-f:mcu-ms-marvel Ms. Marvel
-f:mcu-quantumania Ant-Man and the Wasp: Quantumania
-f:mcu-secret-invasion Secret Invasion
-f:mcu-she-hulk She-Hulk: Die Anwältin
-f:mcu-spider-bnd Spider-Man: Brand New Day
-f:mcu-thor-4 Thor: Love and Thunder
-f:mcu-thunderbolts Thunderbolts*
-f:mcu-wonder-man Wonder Man
 f:mcu-xmen-2028 X-Men
-f:mcu-yfnsm-2 Your Friendly Neighborhood Spider-Man (Staffel 2)
-f:nf-daredevil Marvel’s Daredevil (Netflix)
 f:sin-city-f Sin City
-f:sony-beyond Spider-Man: Beyond the Spider-Verse
-f:sony-spider-2 Spider-Man 2
-f:sony-spider-2002 Spider-Man (2002)
-f:sony-spiderverse Spider-Man: A New Universe
-f:sony-venom Venom
 f:sw-1 Star Wars: Episode I – Die dunkle Bedrohung
 f:sw-2 Star Wars: Episode II – Angriff der Klonkrieger
 f:sw-3 Star Wars: Episode III – Die Rache der Sith
@@ -146,7 +88,6 @@ f:sw-6 Star Wars: Episode VI – Die Rückkehr der Jedi-Ritter
 f:sw-7 Star Wars: Das Erwachen der Macht
 f:sw-8 Star Wars: Die letzten Jedi
 f:sw-9 Star Wars: Der Aufstieg Skywalkers
-f:sw-mando The Mandalorian
 f:sw-mando-grogu The Mandalorian & Grogu
 f:sw-rogue Rogue One: A Star Wars Story
 f:sw-solo Solo: A Star Wars Story
@@ -158,124 +99,72 @@ f:tf-rotb Transformers: Aufstieg der Bestien
 f:tmnt-1990 Teenage Mutant Ninja Turtles (1990)
 f:tmnt-mm Teenage Mutant Ninja Turtles: Mutant Mayhem
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
-ff-north (US) Fantastic Four (Ryan North)
 flash-williamson (deutsch Band 1) The Flash (Joshua Williamson)
-geiger (deutsch Band 1) Geiger
-ghost-rider-aaron (US) Ghost Rider (Jason Aaron)
 ghost-rider-aaron (deutsch Band 1) Ghost Rider (Jason Aaron)
-ghost-rider-ennis (US) Ghost Rider: Der Weg in die Verdammnis
-gij-cobra (US) Cobra Commander
-gij-destro (US) Destro
 gij-duke (US) Duke
 gij-duke (deutsch Band 1) Duke
-gij-scarlett (US) Scarlett
-gij-sky (US) G.I. Joe (Energon Universe)
 gl-johns (deutsch Band 1) Green Lantern (Geoff Johns)
 gotg-abnett (deutsch Band 1) Guardians of the Galaxy (Abnett/Lanning)
 hawkeye-fraction (deutsch Band 1) Hawkeye (Matt Fraction)
 house-of-m (deutsch Band 1) House of M
-hyde-street (US) Hyde Street
-im-demon (US) Iron Man: Der Dämon in der Flasche
 im-extremis (deutsch Band 1) Iron Man: Extremis
-infinity-gauntlet (US) Der Infinity-Handschuh
-infinity-hickman (US) Infinity (Jonathan Hickman)
+infinity-gauntlet (deutsch Band 1) Der Infinity-Handschuh
 infinity-hickman (deutsch Band 1) Infinity (Jonathan Hickman)
-injustice (US) Injustice: Götter unter uns
+injustice (deutsch Band 1) Injustice: Götter unter uns
 ironheart (deutsch Band 1) Ironheart
 jl-origin (US) Justice League: Der Ursprung
-jl-tower-babel (US) JLA: Der Turm zu Babel
+jl-origin (deutsch Band 1) Justice League: Der Ursprung
+jl-tower-babel (deutsch Band 1) JLA: Der Turm zu Babel
 joker-azzarello (deutsch Band 1) Joker (Brian Azzarello)
 kingdom-come (deutsch Band 1) Kingdom Come
-mask-sky (US) M.A.S.K.
 mk-ellis (deutsch Band 1) Moon Knight (Warren Ellis)
 mm-king (deutsch Band 1) Mister Miracle
 ms-marvel (deutsch Band 1) Ms. Marvel (G. Willow Wilson)
 nightwing-taylor (deutsch Band 1) Nightwing (Tom Taylor)
 old-man-logan (deutsch Band 1) Old Man Logan
-peacemaker-ry (US) Peacemaker Tries Hard
-penguin-king (US) The Penguin (Tom King)
+peacemaker-ry (deutsch Band 1) Peacemaker Tries Hard
 penguin-king (deutsch Band 1) The Penguin (Tom King)
 punisher-ennis (deutsch Band 1) Punisher (Garth Ennis)
-redcoat (US) Redcoat
 redcoat (deutsch Band 1) Redcoat
-rocketfellers (US) The Rocketfellers
-rook-exodus (US) Rook: Exodus
-saga (US) Saga
 saga (deutsch Band 1) Saga
 sandman (deutsch Band 1) Sandman
-sm-birthright (US) Superman: Birthright
 sm-birthright (deutsch Band 1) Superman: Birthright
-sm-death (US) Der Tod von Superman
+sm-death (deutsch Band 1) Der Tod von Superman
 sm-for-all-seasons (deutsch Band 1) Superman: For All Seasons
 sm-red-son (deutsch Band 1) Superman: Red Son
-sm-up-in-the-sky (US) Superman: Up in the Sky
 sm-up-in-the-sky (deutsch Band 1) Superman: Up in the Sky
-sp-blue (US) Spider-Man: Blue
-sp-blue (deutsch Band 1) Spider-Man: Blue
-sp-kraven (US) Spider-Man: Kravens letzte Jagd
-sp-one-more-day (US) Spider-Man: One More Day
 sp-ultimate-bendis (deutsch Band 1) Ultimate Spider-Man (Bendis)
 spawn (deutsch Band 1) Spawn
-spider-verse (US) Spider-Verse
 spider-verse (deutsch Band 1) Spider-Verse
 suicide-squad (deutsch Band 1) Suicide Squad
-supergirl-wot (US) Supergirl: Woman of Tomorrow
 supergirl-wot (deutsch Band 1) Supergirl: Woman of Tomorrow
-sw-ahsoka-book (US) Ahsoka (Roman)
 sw-ahsoka-book (deutsch Band 1) Ahsoka (Roman)
 sw-aphra (US) Doctor Aphra
 sw-aphra (deutsch Band 1) Doctor Aphra
-sw-bounty (US) Krieg der Kopfgeldjäger
 sw-bounty (deutsch Band 1) Krieg der Kopfgeldjäger
-sw-heir (US) Erben des Imperiums (Roman)
-sw-hr-comic (US) Die Hohe Republik (Comic)
+sw-heir (deutsch Band 1) Erben des Imperiums (Roman)
 sw-hr-comic (deutsch Band 1) Die Hohe Republik (Comic)
-sw-kenobi-book (US) Kenobi (Roman)
-sw-light-jedi (US) Das Licht der Jedi (Roman)
-sw-lords-sith (US) Lords of the Sith (Roman)
-sw-mando-comic (US) The Mandalorian (Comic)
 sw-mando-comic (deutsch Band 1) The Mandalorian (Comic)
-sw-marvel-aaron (US) Star Wars (Jason Aaron)
-sw-plagueis (US) Darth Plagueis (Roman)
 sw-vader-gillen (deutsch Band 1) Darth Vader (Kieron Gillen)
-sw-vader-soule (US) Darth Vader: Dunkler Lord der Sith
 swamp-thing (deutsch Band 1) Swamp Thing (Alan Moore)
-the-boys (US) The Boys
 the-boys (deutsch Band 1) The Boys
-thor-aaron (US) Thor: Gott des Donners
 thor-aaron (deutsch Band 1) Thor: Gott des Donners
 thor-simonson (deutsch Band 1) Thor (Walt Simonson)
 thunderbolts (deutsch Band 1) Thunderbolts
-tmnt-aaron (US) Teenage Mutant Ninja Turtles (2024)
 tmnt-aaron (deutsch Band 1) Teenage Mutant Ninja Turtles (2024)
 tmnt-coll (US) Teenage Mutant Ninja Turtles Splitter Collection
 tmnt-coll (deutsch Band 1) Teenage Mutant Ninja Turtles Splitter Collection
-tmnt-ronin (US) TMNT: The Last Ronin
-tmnt-ronin-ly (US) TMNT: The Last Ronin – Lost Years
-transformers-dw (US) Transformers (Energon Universe)
-transformers-dw (deutsch Band 1) Transformers (Energon Universe)
-ult-bp (US) Ultimate Black Panther
-ult-invasion (US) Ultimate Invasion
 ult-invasion (deutsch Band 1) Ultimate Invasion
-ult-spider (US) Ultimate Spider-Man (2024)
 ult-spider (deutsch Band 1) Ultimate Spider-Man (2024)
-ult-ultimates (US) The Ultimates (2024)
 ult-ultimates (deutsch Band 1) The Ultimates (2024)
-ult-wolverine (US) Ultimate Wolverine
 ult-wolverine (deutsch Band 1) Ultimate Wolverine
-ult-xmen (US) Ultimate X-Men (2024)
 ult-xmen (deutsch Band 1) Ultimate X-Men (2024)
 ultimates-millar (deutsch Band 1) The Ultimates (Mark Millar)
-venom-cates (US) Venom (Donny Cates)
 venom-cates (deutsch Band 1) Venom (Donny Cates)
 vision-king (deutsch Band 1) Vision (Tom King)
-void-rivals (US) Void Rivals
 void-rivals (deutsch Band 1) Void Rivals
-wonder-man (US) Wonder Man
 ww-earth-one (deutsch Band 1) Wonder Woman: Earth One
 ww-historia (deutsch Band 1) Wonder Woman Historia
 ww-rucka (deutsch Band 1) Wonder Woman (Greg Rucka)
 xmen-astonishing (deutsch Band 1) Astonishing X-Men (Joss Whedon)
-xmen-dofp (US) X-Men: Zukunft ist Vergangenheit
 xmen-dofp (deutsch Band 1) X-Men: Zukunft ist Vergangenheit
-xmen-phoenix (US) X-Men: Die Dark-Phoenix-Saga
