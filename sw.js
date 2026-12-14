@@ -1,5 +1,5 @@
 /* Longbox Service Worker: App offline nutzbar. Bei jeder Veröffentlichung VERSION hochzählen. */
-const VERSION = 'longbox-v24';
+const VERSION = 'longbox-v25';
 const FILES = ['./', 'index.html', 'katalog.js', 'config.js', 'manifest.json', 'vendor/supabase.js', 'vendor/barcode/ponyfill.js', 'vendor/barcode/zxing_reader.wasm',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/anton-latin-400-normal.woff2', 'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-500-normal.woff2', 'fonts/inter-latin-600-normal.woff2', 'fonts/inter-latin-700-normal.woff2', 'fonts/inter-latin-800-normal.woff2'];
