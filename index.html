@@ -246,7 +246,14 @@ const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c
    Ohne Treffer bleibt das gezeichnete Cover. Bilder werden nachträglich eingesetzt, ohne neu zu zeichnen. */
 let SCOV = null; const SCQ = [], SCRUN = { n: 0 };
 // Schlüssel: Reihen-id bzw. "f:" + Film-id (Filmplakate)
-function scLoad() { if (!SCOV) { try { localStorage.removeItem('longbox-covers'); SCOV = JSON.parse(localStorage.getItem('longbox-covers2') || '{}'); } catch (e) { SCOV = {}; } } return SCOV; }
+function scLoad() {
+  if (!SCOV) {
+    try { localStorage.removeItem('longbox-covers'); SCOV = JSON.parse(localStorage.getItem('longbox-covers2') || '{}'); } catch (e) { SCOV = {}; }
+    // Einmalig: leere Treffer vergessen (Filmplakate und Apple Books scheiterten vorher an der Browser-Sperre)
+    if (!localStorage.getItem('longbox-cv-it')) { for (const k in SCOV) if (!SCOV[k].u) delete SCOV[k]; try { localStorage.setItem('longbox-covers2', JSON.stringify(SCOV)); localStorage.setItem('longbox-cv-it', '1'); } catch (e) { } }
+  }
+  return SCOV;
+}
 function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() }; try { localStorage.setItem('longbox-covers2', JSON.stringify(C)); } catch (e) { } }
 function serImg(id) {
   const C = scLoad(), v = C[id];
@@ -302,13 +309,26 @@ async function scRun() {
     }, () => { }).finally(() => { SCRUN.n--; scRun(); });
   }
 }
+// iTunes-Suche: erst normal, sonst als JSONP (die Suche erlaubt Browser-Abfragen nicht immer, mit callback klappt es immer)
+let ITN = 0;
+async function itJ(url, ms = 9000) {
+  try { const j = await getJ(url, ms); if (j) return j; } catch (e) { }
+  return new Promise((res, rej) => {
+    const cb = '__it' + (++ITN) + '_' + Date.now(), sc = document.createElement('script');
+    const end = (v, e) => { clearTimeout(tm); delete window[cb]; sc.remove(); e ? rej(e) : res(v); };
+    const tm = setTimeout(() => end(null, new Error('timeout')), ms);
+    window[cb] = j => end(j);
+    sc.onerror = () => end(null, new Error('jsonp'));
+    sc.src = url + '&callback=' + cb; document.head.appendChild(sc);
+  });
+}
 // Filmplakat: iTunes-Suche (frei, ohne Schlüssel), deutscher Store, englischer Titel als zweiter Versuch
 async function fpFind(f) {
   if (!navigator.onLine) throw new Error('offline');
   const serie = f.t === 's', y = +f.d.slice(0, 4);
   const core = n => norm(n.replace(/\s*\((?!staffel)[^)]*\)/i, '').replace(/^marvel s /, '').replace(/\(staffel \d+\)/i, ''));
   for (const term of [f.n.replace(/\s*\(.*\)/, ''), FEN[f.id]].filter(Boolean)) {
-    const j = await getJ('https://itunes.apple.com/search?country=de&limit=15&term=' + encodeURIComponent(term) + (serie ? '&media=tvShow&entity=tvSeason' : '&media=movie&entity=movie'), 9000);
+    const j = await itJ('https://itunes.apple.com/search?country=de&limit=15&term=' + encodeURIComponent(term) + (serie ? '&media=tvShow&entity=tvSeason' : '&media=movie&entity=movie'), 9000);
     const R = (j && j.results || []).filter(r => r.artworkUrl100);
     const W = [f.n, FEN[f.id]].filter(Boolean).map(core).filter(w => w.length >= 3);
     const hit = R.find(r => { const n = norm(r.trackName || r.collectionName || ''); const ry = +(r.releaseDate || '').slice(0, 4); return W.some(w => n === w || n.includes(w)) && (!ry || Math.abs(ry - y) <= 1 || serie); });
@@ -340,7 +360,7 @@ async function scFind(s, n = 1) {
   if (u) return u;
   // Zweiter Weg: Apple Books (DC, Marvel und Panini verkaufen dort ihre Sammelbände), Bild im Seitenverhältnis des Covers
   for (const term of [name + (n > 1 ? ' vol. ' + n : ''), name + (n > 1 ? ' ' + n : '')]) {
-    const j = await getJ('https://itunes.apple.com/search?country=de&media=ebook&entity=ebook&limit=25&term=' + encodeURIComponent(term), 9000).catch(() => null);
+    const j = await itJ('https://itunes.apple.com/search?country=de&media=ebook&entity=ebook&limit=25&term=' + encodeURIComponent(term), 9000).catch(() => null);
     const R = (j && j.results || []).filter(r => r.artworkUrl100 && au.some(x => norm(r.artistName || '').includes(x)) && norm(r.trackName || '').includes(head) && isVol(String(r.trackName).toLowerCase()));
     R.sort((a, b) => (au.some(x => norm(b.artistName || '').includes(x)) - au.some(x => norm(a.artistName || '').includes(x))) || (/\b(vol|volume|band)\b/i.test(b.trackName) - /\b(vol|volume|band)\b/i.test(a.trackName)));
     if (R[0]) return R[0].artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');

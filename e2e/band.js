@@ -4,7 +4,7 @@ const { serve, URL, BOOKS } = require('./srv');
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER:', m); } };
 BOOKS.__olsearch = [{ title: 'Absolute Superman Vol. 1: The Last Dust of Krypton', cover_i: 101, author_name: ['Jason Aaron'] }, { title: 'Absolute Superman Vol. 2: The Lazarus Planet', cover_i: 202, author_name: ['Jason Aaron'] }, { title: 'Absolute Evil (Book Seven)', cover_i: 666, author_name: ['Lizeta Vrana'] }];
-BOOKS.__itunes = { 'Absolute Flash vol. 2': [{ trackName: 'Absolute Flash Vol. 2', artistName: 'Jeff Lemire', artworkUrl100: 'https://is1-ssl.mzstatic.com/x/100x100bb.jpg' }] };
+BOOKS.__itunes = { 'Batman v Superman: Dawn of Justice': [{ trackName: 'Batman v Superman: Dawn of Justice', releaseDate: '2016-03-24T08:00:00Z', artworkUrl100: 'https://is1-ssl.mzstatic.com/bvs/100x100bb.jpg' }],  'Absolute Flash vol. 2': [{ trackName: 'Absolute Flash Vol. 2', artistName: 'Jeff Lemire', artworkUrl100: 'https://is1-ssl.mzstatic.com/x/100x100bb.jpg' }] };
 (async () => {
   const br = await chromium.launch();
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
@@ -35,6 +35,13 @@ BOOKS.__itunes = { 'Absolute Flash vol. 2': [{ trackName: 'Absolute Flash Vol. 2
   // Fremdes Buch mit gleichem Titel (Marvins Bildschirmfoto): kein Cover
   await p.evaluate(() => { U.st = [{ k: 'kat', id: 'abs-ev' }]; render(); }); await p.waitForTimeout(1500); await p.evaluate(() => render());
   t(await p.evaluate(() => !document.querySelector('.soft .cov img')), 'Absolute Evil: Roman einer anderen Autorin wird nicht genommen');
+  // Filmplakate auf der Comic-Seite ("Auf dem Bildschirm"), auch wenn der Browser die iTunes-Abfrage sperrt (JSONP)
+  BOOKS.__itnocors = 1;
+  await p.evaluate(() => { localStorage.removeItem('longbox-cv-it'); const C = JSON.parse(localStorage.getItem('longbox-covers2')); C['f:bvs'] = { u: '', t: Date.now() }; localStorage.setItem('longbox-covers2', JSON.stringify(C)); SCOV = null; U.st = [{ k: 'kat', id: 'abs-ev' }]; render(); });
+  await p.waitForTimeout(2000);
+  const fid = await p.evaluate(() => K.FILM.find(f => /Dawn of Justice/.test(f.n)).id);
+  t(await p.evaluate(fid => [...document.querySelectorAll('.fl .cov img')].some(i => /bvs\/600x600bb/.test(i.src)) && /bvs/.test(JSON.parse(localStorage.getItem('longbox-covers2'))['f:' + fid].u), fid), 'Comic-Seite: Filmplakat trotz gesperrter Abfrage, alter leerer Treffer vergessen');
+  BOOKS.__itnocors = 0;
   // Nicht neu laden beim Neuzeichnen
   await p.evaluate(() => { U.st = [{ k: 'kat', id: 'abs-superman' }]; render(); }); await p.waitForTimeout(500);
   t(await p.evaluate(() => { const a = [...document.querySelectorAll('.cov img')]; window.__old = a; render(); const b = [...document.querySelectorAll('.cov img')]; return a.length >= 2 && a.every(x => b.includes(x)); }), 'Bilder bleiben beim Neuzeichnen dieselben (kein weißes Aufblitzen)');

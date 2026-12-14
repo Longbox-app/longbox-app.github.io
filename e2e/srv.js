@@ -68,7 +68,10 @@ async function serve(ctx, opts = {}) {
     J(r, P.filter(c => c.lang === lang && c.name.toLowerCase().includes(n)).map(c => ({ id: c.id, localId: c.localId, name: c.name, image: c.image })));
   });
   // Filmplakate (iTunes-Suche): BOOKS.__itunes = {Suchbegriff: [results]}
-  await ctx.route('https://itunes.apple.com/**', r => { const u = new URL(r.request().url()); BOOKS.__itq = (BOOKS.__itq || 0) + 1; r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ results: (BOOKS.__itunes || {})[u.searchParams.get('term')] || [] }) }); });
+  await ctx.route('https://itunes.apple.com/**', r => { const u = new URL(r.request().url()); BOOKS.__itq = (BOOKS.__itq || 0) + 1; const j = JSON.stringify({ results: (BOOKS.__itunes || {})[u.searchParams.get('term')] || [] }), cb = u.searchParams.get('callback');
+    // BOOKS.__itnocors: ohne CORS-Kopfzeile wie im echten Browser möglich, dann hilft nur JSONP
+    if (cb) return r.fulfill({ status: 200, contentType: 'text/javascript', body: cb + '(' + j + ');' });
+    r.fulfill({ status: 200, contentType: 'application/json', headers: BOOKS.__itnocors ? {} : { 'access-control-allow-origin': '*' }, body: j }); });
   await ctx.route('https://is1-ssl.mzstatic.com/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#c83"/></svg>' }));
   // Cover-Suche (Open Library search.json): BOOKS.__olsearch = [{title, cover_i, author_name}]
   await ctx.route('https://covers.openlibrary.org/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#38c"/></svg>' }));
