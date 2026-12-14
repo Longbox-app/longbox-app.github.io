@@ -40,7 +40,9 @@ async function imgOk(url) {
     return n > 1500;
   } catch (e) { return false; }
 }
-async function pool(items, n, f) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const x = items[i++]; try { await f(x); } catch (e) { console.log('Fehler', x && (x.id || x), e.message); } } })); }
+// Zeitgrenze: danach keine neuen Suchen mehr, damit die Ergebnisse immer gespeichert werden (GitHub bricht sonst nach der Job-Zeit ab)
+const T0 = Date.now(), DEAD = T0 + 30 * 60e3, LOG = [];
+async function pool(items, n, f) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const x = items[i++]; if (Date.now() > DEAD) { LOG.push('Zeit abgelaufen bei ' + (x && (x.id || x[0] || x))); i = items.length; break; } try { await f(x); } catch (e) { console.log('Fehler', x && (x.id || x), e.message); } } })); }
 function volOf(text) {
   const s = String(text || '');
   let m = s.match(/(?:band|bd\.?|vol\.?|volume|nr\.?|no\.?|teil|book|#)\s*(\d{1,3})\b/i);
@@ -140,7 +142,7 @@ async function wpComic(s) {
 // Apple Books (E-Books der Sammelbände), Autor muss passen
 async function appleBook(s, n) {
   const au = s.au.map(last);
-  for (const name of enNames(s)) {
+  for (const name of enNames(s).slice(0, 1)) {
     const j = await get('https://itunes.apple.com/search?media=ebook&limit=25&country=us&term=' + encodeURIComponent(name + (n > 1 ? ' vol. ' + n : '')));
     await sleep(3200);
     const nn = norm(name);
@@ -224,16 +226,16 @@ async function deCovers(s) {
   if (!B[s.id + '#1@de'] && any) MISS.push(s.id + ' (deutsch Band 1) ' + s.n);
 }
 async function comics() {
-  await pool(K.SER, 2, async s => { await usCovers(s); await deCovers(s); });
+  await pool(K.SER, 4, async s => { await usCovers(s); await deCovers(s); });
 }
 
-const t0 = Date.now();
-await films(); console.log('Filme fertig', ((Date.now() - t0) / 1000) | 0, 's');
-await games(); console.log('Spiele fertig');
-await comics(); console.log('Comics fertig', ((Date.now() - t0) / 1000) | 0, 's');
+const t0 = T0, sec = () => ((Date.now() - t0) / 1000) | 0;
+await films(); LOG.push('Filme fertig nach ' + sec() + ' s'); console.log(LOG.at(-1));
+await games(); LOG.push('Spiele fertig nach ' + sec() + ' s');
+await comics(); LOG.push('Comics fertig nach ' + sec() + ' s'); console.log(LOG.join('\n'));
 const sorted = Object.fromEntries(Object.entries(B).sort((a, b) => a[0] < b[0] ? -1 : 1));
 const same = JSON.stringify(sorted) === JSON.stringify(old.b || {});
 fs.writeFileSync(OUT, JSON.stringify({ at: same ? old.at : new Date().toISOString().slice(0, 10), b: sorted }, null, 0) + '\n');
-fs.writeFileSync(ROOT + 'bilder-fehlen.txt', 'Ohne Bild (Stand ' + new Date().toISOString().slice(0, 10) + '):\n' + MISS.sort().join('\n') + '\n');
+fs.writeFileSync(ROOT + 'bilder-fehlen.txt', LOG.join('\n') + '\n\nOhne Bild (Stand ' + new Date().toISOString().slice(0, 10) + '):\n' + MISS.sort().join('\n') + '\n');
 const n = k => Object.keys(sorted).filter(x => k(x)).length;
 console.log('Filme', n(x => x.startsWith('f:')), 'von', K.FILM.length, '| Spiele', n(x => x.startsWith('g:')), '| US-Cover', n(x => !x.includes(':') && !x.includes('@')), '| deutsche Cover', n(x => x.endsWith('@de')), '| fehlen', MISS.length);
