@@ -56,7 +56,7 @@ const DRAW = `(g) => {
 
   // 1) Pokémon mit der Kamera: Name und 4/102 gelesen, genau ein Treffer → Formular
   await tap('header [data-a="scan"]');
-  t((await txt()).includes('KARTE SCANNEN'), 'Scan-Knopf oben öffnet im Karten-Reiter den Kartenscan');
+  t((await txt()).includes('Karte scannen'), 'Scan-Knopf oben öffnet im Karten-Reiter den Kartenscan');
   await p.evaluate(() => { window.__card = 'pkm'; }); await p.waitForTimeout(1200);
   await tap('[data-a="kshot"]');
   await until(() => cur() && cur().k === 'kform', 90000);
@@ -67,7 +67,7 @@ const DRAW = `(g) => {
   await p.selectOption('[data-k="cond"]', 'EX');
   await tap('.sbar [data-a="ksave"]');
   s = await txt();
-  t(s.includes('GLURAK') && s.includes('Excellent') && s.includes('Nr. 4'), 'Karte gespeichert und angezeigt');
+  t(s.includes('Glurak') && s.includes('Excellent') && s.includes('Nr. 4'), 'Karte gespeichert und angezeigt');
   await p.evaluate(() => { window.__card = null; });
 
   // 2) Magic aus der Galerie: Set-Code und Nummer → direkt die deutsche Karte
@@ -80,7 +80,7 @@ const DRAW = `(g) => {
   t(await p.locator('[data-k="lang"]').inputValue() === 'de', 'Sprache Deutsch aus "M10 • DE"');
   await p.selectOption('[data-k="ver"]', 'Foil'); await p.fill('[data-k="qty"]', '2');
   await tap('.sbar [data-a="ksave"]');
-  t((await txt()).includes('SHIVAN-DRACHE') && (await txt()).includes('Foil'), 'Magic gespeichert (Foil)');
+  t((await txt()).includes('Shivan-Drache') && (await txt()).includes('Foil'), 'Magic gespeichert (Foil)');
 
   // 3) Yu-Gi-Oh! aus der Galerie: Set-Code LOB-DE005, deutscher Name, 1. Auflage
   await tap('[data-a="tab"][data-v="kart"]'); await tap('[data-a="kscan"]');
@@ -100,7 +100,7 @@ const DRAW = `(g) => {
   t(await p.locator('[data-a="kpick"]').count() === 2, 'Suche zeigt beide Glurak-Karten');
   t((await p.locator('[data-a="kpick"]').first().innerText()).includes('151'), 'neueste zuerst');
   await tap('[data-a="kpick"]'); await tap('.sbar [data-a="ksave"]');
-  t((await txt()).includes('GLURAK-EX'), 'Glurak-ex gespeichert');
+  t((await txt()).includes('Glurak-ex'), 'Glurak-ex gespeichert');
 
   // 5) Gleiche Karte noch einmal → Anzahl statt doppelt
   await tap('[data-a="tab"][data-v="kart"]'); await tap('[data-a="ksearch"]');

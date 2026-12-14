@@ -16,11 +16,11 @@ BOOKS.__amz = { 'https://amzn.eu/d/0hkodbBi': 'https://www.amazon.de/Absolute-Su
   await p.goto(URL); await p.waitForTimeout(500);
   t(await p.evaluate(() => /maximum-scale=1/.test(document.querySelector('meta[name=viewport]').content) && getComputedStyle(document.documentElement).touchAction === 'manipulation'), 'kein Hineinzoomen durch Doppeltippen');
   await p.evaluate(() => { U.tab = 'ent'; U.st = [{ k: 'kat', id: 'abs-batman' }]; render(); });
-  await p.waitForFunction(() => document.querySelector('.soft .cov img'), null, { timeout: 8000 }).catch(() => {});
-  t(await p.evaluate(() => (document.querySelector('.soft .cov img') || {}).src === 'https://covers.openlibrary.org/b/id/4242-M.jpg'), 'Katalogseite: echtes Cover (passender Titel, nicht Year One)');
+  await p.waitForFunction(() => document.querySelector('.hero>.cov img'), null, { timeout: 8000 }).catch(() => {});
+  t(await p.evaluate(() => (document.querySelector('.hero>.cov img') || {}).src === 'https://covers.openlibrary.org/b/id/4242-M.jpg'), 'Katalogseite: echtes Cover (passender Titel, nicht Year One)');
   t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-covers2'))['abs-batman'].u.includes('4242')), 'Cover im Gerät gemerkt');
   const q0 = BOOKS.__olq; await p.evaluate(() => render()); await p.waitForTimeout(300);
-  t(await p.evaluate(() => { render(); return !!document.querySelector('.soft .cov img') && !SCQ.includes('abs-batman'); }), 'zweites Mal ohne neue Abfrage, Bild sofort da');
+  t(await p.evaluate(() => { render(); return !!document.querySelector('.hero>.cov img') && !SCQ.includes('abs-batman'); }), 'zweites Mal ohne neue Abfrage, Bild sofort da');
   // eigener Comic mit deutscher ISBN, ohne Bild: Cover über die Nationalbibliothek
   await p.evaluate(() => { const f = newF({ s: 'abs-flash', n: 2, isbn: '9783741601111', pub: 'dc' }); S.c[f.id] = f; U.st = [{ k: 'cm', id: f.id }]; render(); });
   t(await p.evaluate(() => /portal\.dnb\.de\/opac\/mvb\/cover\?isbn=9783741601111/.test(document.querySelector('.cov img') ? document.querySelector('.cov img').src : '')), 'eigener Comic: DNB-Cover zur ISBN');

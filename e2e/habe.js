@@ -31,17 +31,17 @@ CARDS.pkmSets = { base1: { id: 'base1', name: 'Basis-Set', releaseDate: '1999-01
   t(await p.evaluate(() => Object.values(S.c).some(c => c.s === 'cap-zdarsky')), 'ohne Cover trotzdem eingetragen');
   // Film
   await p.evaluate(() => { U.tab = 'film'; U.st = [{ k: 'fl', id: 'mcu-thunderbolts' }]; render(); });
-  await p.waitForFunction(() => document.querySelector('.soft .cov img'), null, { timeout: 5000 }).catch(() => {});
-  t(await p.evaluate(() => /600x600bb/.test((document.querySelector('.soft .cov img') || {}).src || '')), 'Filmseite: Plakat in groß');
+  await p.waitForFunction(() => document.querySelector('.hero>.cov img'), null, { timeout: 5000 }).catch(() => {});
+  t(await p.evaluate(() => /600x600bb/.test((document.querySelector('.hero>.cov img') || {}).src || '')), 'Filmseite: Plakat in groß');
   await tap('[data-a="fhave"]');
   t(await p.evaluate(() => S.m['mcu-thunderbolts'].own === 'ja'), 'Film: Habe ich → in der Sammlung');
   t(await p.locator('[data-a2="fown"]').count() === 1 && await p.locator('[data-a="fhave"]').count() === 0, 'Format-Auswahl erscheint');
   await p.selectOption('[data-a2="fown"]', 'bd'); t(await p.evaluate(() => S.m['mcu-thunderbolts'].own === 'bd'), 'Format Blu-ray');
   await p.selectOption('[data-a2="fown"]', ''); await p.waitForTimeout(150); t(await p.locator('[data-a="fhave"]').count() === 1, 'Entfernen zeigt wieder Habe ich');
   await p.evaluate(() => { U.st = [{ k: 'fl', id: 'mcu-wandavision' }]; render(); }); await p.waitForTimeout(600);
-  t(await p.evaluate(() => /wv\/600x600bb/.test((document.querySelector('.soft .cov img') || {}).src || '')), 'Serie: Plakat über tvSeason');
+  t(await p.evaluate(() => /wv\/600x600bb/.test((document.querySelector('.hero>.cov img') || {}).src || '')), 'Serie: Plakat über tvSeason');
   await p.evaluate(() => { U.st = [{ k: 'fl', id: 'mcu-cap-2' }]; render(); }); await p.waitForTimeout(800);
-  t(await p.evaluate(() => /cap2\//.test((document.querySelector('.soft .cov img') || {}).src || '')), 'deutscher Titel ohne Treffer: englischer Titel');
+  t(await p.evaluate(() => /cap2\//.test((document.querySelector('.hero>.cov img') || {}).src || '')), 'deutscher Titel ohne Treffer: englischer Titel');
   // Karte
   await p.evaluate(() => { U.tab = 'kart'; U.st = [{ k: 'kscan' }]; render(); });
   await p.evaluate(() => kGo({ g: 'pkm', name: 'Glurak' }, 0)); await p.waitForTimeout(800);

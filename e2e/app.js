@@ -23,10 +23,10 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   async function scanIsbn(n) { await tap('[data-a="scan"]'); await p.fill('#scn', n); await tap('[data-a="scnum"]'); await p.waitForTimeout(400); }
   await scanIsbn('9783741642001');
   let s = await txt();
-  t(s.includes('ABSOLUTE BATMAN') && await p.evaluate(() => Object.keys(S.c).length) === 1, 'Scan trägt gefundenen Comic sofort ein');
+  t(s.includes('Absolute Batman') && await p.evaluate(() => Object.keys(S.c).length) === 1, 'Scan trägt gefundenen Comic sofort ein');
   t(/Eingetragen: Absolute Batman · Band 1/.test(await p.locator('.toast').innerText()), 'Hinweis Eingetragen');
   t(await p.evaluate(() => { const c = Object.values(S.c)[0]; return c.n === 1 && c.pub === 'dc' && /books\.google/.test(c.img); }), 'Band 1 aus "Bd. 1", Verlag DC, Cover');
-  t(s.includes('ABSOLUTE BATMAN') && s.includes('Band 1'), 'Comic-Ansicht');
+  t(s.includes('Absolute Batman') && s.includes('Band 1'), 'Comic-Ansicht');
   t(s.includes('Als Nächstes: Band 2'), 'nächster Band vorgeschlagen');
   t(s.includes('KÖNNTE DIR GEFALLEN') || s.includes('Könnte dir gefallen'), 'Vorschläge auf der Comic-Seite');
   t(s.includes('Absolute Superman') && s.includes('Gleiche Linie wie Absolute Batman'), 'Absolute Superman als gleiche Linie');
