@@ -513,5 +513,9 @@ window.KAT = (function () {
     ['abs-ww', 1, '2027-08-31', 'us', 'DC', 'Vol. 1 Deluxe Edition', '']
   ];
   const REL = RL.map(a => ({ s: a[0], n: a[1], d: a[2], l: a[3], v: a[4], t: a[5], m: (a[6] || '').includes('m') ? 1 : 0 }));
-  return { PUB, LINE, SER, CH, FILM, WORLD, STAND, R, RSTAND, GAME, REL };
+  /* ISBN deutscher Bände (Reihe#Band → ISBN), für sichere Cover ohne Suche (Bild über portal.dnb.de). Wird mit den Terminen ergänzt. */
+  const DEI = {
+    'abs-batman#1': '9783741645297', 'abs-batman#2': '9783741645303', 'abs-superman#1': '9783741645310', 'abs-superman#2': '9783741645327', 'abs-ww#1': '9783741645334'
+  };
+  return { PUB, LINE, SER, CH, FILM, WORLD, STAND, R, RSTAND, GAME, REL, DEI };
 })();

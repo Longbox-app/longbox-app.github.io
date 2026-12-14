@@ -27,6 +27,8 @@ async function serve(ctx, opts = {}) {
   });
   await ctx.route('https://lobid.org/**', r => {
     if (BOOKS.__down || BOOKS.__nolobid || BOOKS.__cors) return r.abort();
+    const qq = decodeURIComponent(new URL(r.request().url()).searchParams.get('q') || '');
+    if (/^title:/.test(qq)) { BOOKS.__lobidq = (BOOKS.__lobidq || 0) + 1; const L = BOOKS.__lobidtit || []; return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ totalItems: L.length, member: L }) }); }
     const isbn = (decodeURIComponent(new URL(r.request().url()).searchParams.get('q') || '').match(/\d{13}/) || [''])[0], b = BOOKS[isbn] && BOOKS[isbn].lobid;
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ totalItems: b ? 1 : 0, member: b ? [b] : [] }) });
   });
@@ -79,7 +81,7 @@ async function serve(ctx, opts = {}) {
     const u = new URL(r.request().url()); BOOKS.__wpq = (BOOKS.__wpq || 0) + 1;
     const W = BOOKS.__wp || {}, RR = BOOKS.__wpr || {};
     let q;
-    if (u.searchParams.get('generator') === 'search') { BOOKS.__wpsq = u.searchParams.get('gsrsearch'); q = { pages: (BOOKS.__wps || []).map((p, i) => Object.assign({ index: i + 1 }, p)) }; }
+    if (u.searchParams.get('generator') === 'search') { BOOKS.__wpsq = u.searchParams.get('gsrsearch'); BOOKS.__wpsn = (BOOKS.__wpsn || 0) + 1; q = { pages: (BOOKS.__wps || []).map((p, i) => Object.assign({ index: i + 1 }, p)) }; }
     else { const T = (u.searchParams.get('titles') || '').split('|'); const red = T.filter(t => RR[t]).map(t => ({ from: t, to: RR[t] })); q = { redirects: red, pages: T.map(t => RR[t] || t).map(t => W[t] ? { title: t, thumbnail: { source: W[t] } } : { title: t }) }; }
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: q }) });
   });

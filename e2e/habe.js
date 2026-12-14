@@ -19,6 +19,7 @@ CARDS.pkmSets = { base1: { id: 'base1', name: 'Basis-Set', releaseDate: '1999-01
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|40[04]/i.test(m.text())) errs.push(m.text()); });
   const tap = async s => { await p.locator(s).first().click(); await p.waitForTimeout(200); };
   await p.goto(URL); await p.waitForTimeout(500);
+  await p.evaluate(() => { S.set.ed = 'en'; }); // diese Prüfungen betreffen US-Cover
   // Comic
   await p.evaluate(() => { U.tab = 'ent'; U.st = [{ k: 'kat', id: 'abs-batman' }]; render(); });
   await tap('[data-a="addser"]'); await p.waitForTimeout(500);

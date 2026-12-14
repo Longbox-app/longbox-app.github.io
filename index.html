@@ -29,9 +29,10 @@ button{cursor:pointer}
 a{color:var(--mut)}
 .ht,.hr{background:none}
 #app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);display:grid;grid-template-columns:52px 1fr 52px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);display:grid;grid-template-columns:96px 1fr 96px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
 .logo{justify-self:center;display:flex;flex-direction:column;font:400 15px/.86 Anton,sans-serif;letter-spacing:.5px;color:var(--ink)}
 .logo i{display:inline-block;width:4px;height:4px;background:var(--red);margin-left:2px}
+.hrt{display:flex;gap:8px;justify-content:flex-end}
 .ib{width:44px;height:44px;border-radius:22px;border:none;background:var(--gry);display:flex;align-items:center;justify-content:center;padding:0}
 .ib.y{background:var(--gry);box-shadow:none}
 .ib svg{display:block}
@@ -248,6 +249,7 @@ function cov(o, w = 104, h = 156, cls = '') {
   const lw = Math.max(4, ...String(o.t).split(/\s+/).map(x => x.length));
   const fs = Math.max(6, Math.min(Math.round(w / 9), Math.floor(w * 0.84 / (lw * 0.76)))), ns = Math.round(w / 3.6);
   const bg = COVC[hashN(norm(o.t)) % COVC.length];
+  if (o.sid && edDe() && SERM[o.sid]) o.sid = o.sid + '#1@de';
   if (!o.img && o.sid) o.img = serImg(o.sid);
   const img = o.img ? `<img src="${esc(o.img)}"${o.img2 ? ` data-b="${esc(o.img2)}"` : ''} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.b){this.src=this.dataset.b;this.dataset.b=''}else this.remove()">` : '';
   return `<div class="cov ${cls}"${o.sid && !o.img ? ` data-sc="${esc(o.sid)}"` : ''} style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
@@ -265,7 +267,7 @@ const serKey = c => c.s || 'own:' + norm(c.sn || c.t);
 const serName = c => c.s && SERM[c.s] ? SERM[c.s].n : (c.sn || c.t || 'Ohne Titel');
 const cTitle = c => serName(c) + (c.n ? ' · Band ' + c.n : '');
 const cPub = c => c.pub || (c.s && SERM[c.s] ? SERM[c.s].pub : 'andere');
-const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img || (/^9783/.test(c.isbn || '') ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + c.isbn : ''), sid: c.s ? (c.lang === 'en' ? ((+c.n || 1) === 1 ? c.s : c.s + '#' + (+c.n || c.n)) : c.s + '#' + (+c.n || 1) + '@de') : '' }, w, h, cls);
+const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img || (/^9783/.test(c.isbn || '') ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + c.isbn : ''), sid: c.s ? (c.lang === 'en' ? c.s + '#' + (+c.n || 1) : c.s + '#' + (+c.n || 1) + '@de') : '' }, w, h, cls);
 /* Echte Cover für Katalog-Reihen: Open Library (Titelsuche, Bild über covers.openlibrary.org), im Gerät gemerkt.
    Ohne Treffer bleibt das gezeichnete Cover. Bilder werden nachträglich eingesetzt, ohne neu zu zeichnen. */
 let SCOV = null; const SCQ = [], SCRUN = { n: 0 };
@@ -274,6 +276,7 @@ function scLoad() {
   if (!SCOV) {
     try { localStorage.removeItem('longbox-covers'); SCOV = JSON.parse(localStorage.getItem('longbox-covers2') || '{}'); } catch (e) { SCOV = {}; }
     // Einmalig: leere Treffer vergessen (Filmplakate und Apple Books scheiterten vorher an der Browser-Sperre)
+    if (!localStorage.getItem('longbox-cv-wp')) { for (const k in SCOV) if (!SCOV[k].u) delete SCOV[k]; try { localStorage.setItem('longbox-covers2', JSON.stringify(SCOV)); localStorage.setItem('longbox-cv-wp', '1'); localStorage.setItem('longbox-cv-it2', '1'); } catch (e) { } }
     if (!localStorage.getItem('longbox-cv-it2')) { for (const k in SCOV) if (!SCOV[k].u) delete SCOV[k]; try { localStorage.setItem('longbox-covers2', JSON.stringify(SCOV)); localStorage.setItem('longbox-cv-it2', '1'); } catch (e) { } }
   }
   return SCOV;
@@ -282,14 +285,15 @@ function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() 
 function serImg(id) {
   const C = scLoad(), v = C[id];
   if (v && v.u) return v.u;
-  if (!v || (!v.u && Date.now() - (v.t || 0) > 14 * 864e5)) { if (!SCQ.includes(id)) SCQ.push(id); setTimeout(scRun, 50); }
+  if (!v || (!v.u && Date.now() - (v.t || 0) > 2 * 864e5)) { if (!SCQ.includes(id)) SCQ.push(id); setTimeout(scRun, 50); }
   return '';
 }
 const filmImg = id => serImg('f:' + id);
+const edDe = () => (S.set.ed || 'de') !== 'en'; // Einstellung: Marvin sammelt deutsche (Standard) oder englische Ausgaben
 function scFor(id) { if (id.startsWith('f:')) { const f = FILMM[id.slice(2)]; return f ? fpFind(f) : Promise.resolve(''); } const de = id.endsWith('@de'), [sid, n0] = id.replace(/@de$/, '').split('#'), s = SERM[sid], n = +n0 || 1; if (!s) return Promise.resolve('');
   // Deutsche Ausgabe: Bände sind oft anders zusammengefasst als in den USA, daher Cover über die Nationalbibliothek (Panini-Band n).
   // Ohne Treffer nur bei Band 1 das Reihen-Cover, sonst bleibt das gezeichnete (ein US-Cover wäre ein anderer Inhalt).
-  if (de) return dnbCov(s, n).catch(() => '').then(u => u || (n === 1 ? scFind(s, 1) : ''));
+  if (de) return deCov(s, n);
   return scFind(s, n); }
 // Deutscher Band über die Nationalbibliothek suchen (Titelsuche), Cover über portal.dnb.de zur gefundenen ISBN
 async function dnbSru(q) {
@@ -298,6 +302,36 @@ async function dnbSru(q) {
   const C = window.LONGBOX_CONFIG || {}; if (!C.supabaseUrl || !C.supabaseKey) return '';
   const r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/isbn?q=' + encodeURIComponent(q), { headers: { apikey: C.supabaseKey } });
   if (!r.ok) return ''; const j = await r.json(); return (j && j.dnb) || '';
+}
+// Deutsches Cover: feste ISBN aus dem Katalog, sonst Nationalbibliothek, sonst lobid (hbz). Gibt es die Reihe gar nicht auf Deutsch,
+// nimmt Band 1 das US-Cover; gibt es sie, bleibt ein Band ohne deutsches Cover gezeichnet (kein US-Cover für deutsche Bände).
+const imgOk = u => new Promise(res => { const im = new Image(); const tm = setTimeout(() => res(false), 8000); im.onload = () => { clearTimeout(tm); res(im.naturalWidth > 20); }; im.onerror = () => { clearTimeout(tm); res(false); }; im.src = u; });
+async function deCov(s, n) {
+  const fix = (K.DEI || {})[s.id + '#' + n];
+  if (fix && await imgOk('https://portal.dnb.de/opac/mvb/cover?isbn=' + fix)) return 'https://portal.dnb.de/opac/mvb/cover?isbn=' + fix;
+  dnbCov.any = 0; let u = '';
+  try { u = await dnbCov(s, n); } catch (e) { }
+  if (!u) try { u = await lobidCov(s, n); } catch (e) { }
+  if (u) return u;
+  return n === 1 && !dnbCov.any ? scFind(s, 1) : '';
+}
+async function lobidCov(s, n) {
+  if (!navigator.onLine) throw new Error('offline');
+  const name = s.n.replace(/\s*\(.*\)/, ''), head = norm(name);
+  const j = await getJ('https://lobid.org/resources/search?format=json&size=50&q=' + encodeURIComponent('title:"' + name.replace(/"/g, '') + '"'), 9000);
+  const H = [];
+  for (const v of (j && j.member) || []) {
+    const t = [v.title, ...(v.otherTitleInformation || [])].join(': '); if (!norm(t).startsWith(head)) continue;
+    dnbCov.any = 1;
+    const part = (v.isPartOf || [])[0], num = +(part && part.numbering) || volOf(t.slice(name.length)) || 0;
+    if (n === 1 ? (num && num !== 1) : num !== n) continue;
+    const isbn = (v.isbn || []).map(i => String(i).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i)); if (!isbn) continue;
+    const pub = ((v.publication || [])[0] || {}).publishedBy || [];
+    H.push({ isbn, sc: (/panini/i.test(pub.join(' ')) ? 2 : 0) + (/^9783/.test(isbn) ? 1 : 0) + (num === n ? 1 : 0) });
+  }
+  H.sort((a, b) => b.sc - a.sc);
+  for (const h of H.slice(0, 3)) { const u = 'https://portal.dnb.de/opac/mvb/cover?isbn=' + h.isbn; if (await imgOk(u)) return u; }
+  return '';
 }
 async function dnbCov(s, n) {
   if (!navigator.onLine) throw new Error('offline');
@@ -309,6 +343,7 @@ async function dnbCov(s, n) {
     const g = k => [...rec.getElementsByTagNameNS(DC, k)].map(e => e.textContent.trim()).filter(Boolean);
     const t = dnbTitle(g('title')[0] || ''), nt = norm(t);
     if (!nt.startsWith(head)) continue;
+    dnbCov.any = 1;
     const v = volOf(t.slice(name.length)) || volOf(t);
     if (n === 1 ? (v && v !== 1) : v !== n) continue;
     const isbn = g('identifier').map(i => ((i.match(/97[89][\d-]{10,16}/) || [''])[0]).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i));
@@ -351,7 +386,7 @@ async function itJ(url, ms = 9000) {
 // Filmplakat: iTunes-Suche (frei, ohne Schlüssel), deutscher Store, englischer Titel als zweiter Versuch
 // Filmplakate über die englische Wikipedia (erlaubt Abrufe aus dem Browser mit origin=*, ohne Schlüssel).
 // WPT: Film-id → Artikeltitel; alle bekannten Titel in 50er-Blöcken auf einmal, neue Filme über die Suche.
-const WPT = {'mcu-iron-man': "Iron Man (2008 film)", 'mcu-hulk': "The Incredible Hulk (film)", 'mcu-iron-man-2': "Iron Man 2", 'mcu-thor': "Thor (film)", 'mcu-cap': "Captain America: The First Avenger", 'mcu-avengers': "The Avengers (2012 film)", 'mcu-iron-man-3': "Iron Man 3", 'mcu-thor-2': "Thor: The Dark World", 'mcu-cap-2': "Captain America: The Winter Soldier", 'mcu-gotg': "Guardians of the Galaxy (film)", 'mcu-gotg-2': "Guardians of the Galaxy Vol. 2", 'mcu-aou': "Avengers: Age of Ultron", 'mcu-antman': "Ant-Man (film)", 'mcu-civil-war': "Captain America: Civil War", 'mcu-bw': "Black Widow (2021 film)", 'mcu-bp': "Black Panther (film)", 'mcu-spider-hc': "Spider-Man: Homecoming", 'mcu-ds': "Doctor Strange (2016 film)", 'mcu-ragnarok': "Thor: Ragnarok", 'mcu-antman-2': "Ant-Man and the Wasp", 'mcu-iw': "Avengers: Infinity War", 'mcu-cm': "Captain Marvel (film)", 'mcu-endgame': "Avengers: Endgame", 'mcu-ffh': "Spider-Man: Far From Home", 'mcu-wandavision': "WandaVision", 'mcu-fws': "The Falcon and the Winter Soldier", 'mcu-loki': "Loki (TV series)", 'mcu-shang': "Shang-Chi and the Legend of the Ten Rings", 'mcu-eternals': "Eternals (film)", 'mcu-hawkeye': "Hawkeye (2021 TV series)", 'mcu-nwh': "Spider-Man: No Way Home", 'mcu-moon-knight': "Moon Knight (TV series)", 'mcu-ds-2': "Doctor Strange in the Multiverse of Madness", 'mcu-ms-marvel': "Ms. Marvel (TV series)", 'mcu-thor-4': "Thor: Love and Thunder", 'mcu-she-hulk': "She-Hulk: Attorney at Law", 'mcu-bp-2': "Black Panther: Wakanda Forever", 'mcu-quantumania': "Ant-Man and the Wasp: Quantumania", 'mcu-gotg-3': "Guardians of the Galaxy Vol. 3", 'mcu-secret-invasion': "Secret Invasion (miniseries)", 'mcu-marvels': "The Marvels", 'mcu-echo': "Echo (miniseries)", 'mcu-dp-wolverine': "Deadpool & Wolverine", 'mcu-agatha': "Agatha All Along", 'mcu-cap-4': "Captain America: Brave New World", 'mcu-dd-ba': "Daredevil: Born Again", 'mcu-thunderbolts': "Thunderbolts*", 'mcu-ironheart': "Ironheart (miniseries)", 'mcu-ff': "The Fantastic Four: First Steps", 'mcu-wonder-man': "Wonder Man (miniseries)", 'mcu-spider-bnd': "Spider-Man: Brand New Day", 'mcu-doomsday': "Avengers: Doomsday", 'mcu-secret-wars': "Avengers: Secret Wars", 'mcu-yfnsm-2': "Your Friendly Neighborhood Spider-Man", 'mcu-xmen97': "X-Men '97", 'nf-daredevil': "Daredevil (TV series)", 'sony-spider-2002': "Spider-Man (2002 film)", 'sony-spider-2': "Spider-Man 2", 'sony-spiderverse': "Spider-Man: Into the Spider-Verse", 'sony-across': "Spider-Man: Across the Spider-Verse", 'sony-beyond': "Spider-Man: Beyond the Spider-Verse", 'sony-venom': "Venom (2018 film)", 'fox-xmen-dofp': "X-Men: Days of Future Past", 'fox-logan': "Logan (film)", 'fox-deadpool': "Deadpool (film)", 'fox-deadpool-2': "Deadpool 2", 'dcu-creature': "Creature Commandos (TV series)", 'dcu-superman': "Superman (2025 film)", 'dcu-peacemaker-2': "Peacemaker (TV series)", 'dceu-peacemaker': "Peacemaker (TV series)", 'dcu-supergirl': "Supergirl (film)", 'dcu-lanterns': "Lanterns (TV series)", 'dcu-clayface': "Clayface (film)", 'dcu-man-tomorrow': "Man of Tomorrow (film)", 'dc-batman-89': "Batman (1989 film)", 'dc-begins': "Batman Begins", 'dc-dark-knight': "The Dark Knight", 'dc-dkr': "The Dark Knight Rises", 'dc-the-batman': "The Batman (film)", 'dc-penguin': "The Penguin (TV series)", 'dc-batman-2': "The Batman Part II", 'dc-joker': "Joker (2019 film)", 'dc-joker-2': "Joker: Folie à Deux", 'dceu-mos': "Man of Steel (film)", 'dceu-bvs': "Batman v Superman: Dawn of Justice", 'dceu-ss': "Suicide Squad (film)", 'dceu-ww': "Wonder Woman (2017 film)", 'dceu-jl': "Justice League (film)", 'dceu-aquaman': "Aquaman (film)", 'dceu-shazam': "Shazam! (film)", 'dceu-bop': "Birds of Prey (2020 film)", 'dceu-ww84': "Wonder Woman 1984", 'dceu-zsjl': "Zack Snyder's Justice League", 'dceu-tss': "The Suicide Squad (film)", 'dceu-flash': "The Flash (film)", 'dceu-blue-beetle': "Blue Beetle (film)", 'dceu-aquaman-2': "Aquaman and the Lost Kingdom", 'dc-watchmen': "Watchmen (film)", 'dc-sandman': "The Sandman (TV series)", 'dc-v': "V for Vendetta (film)", 'sw-1': "Star Wars: Episode I – The Phantom Menace", 'sw-2': "Star Wars: Episode II – Attack of the Clones", 'sw-cw': "Star Wars: The Clone Wars (2008 TV series)", 'sw-3': "Star Wars: Episode III – Revenge of the Sith", 'sw-solo': "Solo: A Star Wars Story", 'sw-kenobi': "Obi-Wan Kenobi (TV series)", 'sw-andor': "Andor (TV series)", 'sw-rogue': "Rogue One", 'sw-4': "Star Wars (film)", 'sw-5': "The Empire Strikes Back", 'sw-6': "Return of the Jedi", 'sw-mando': "The Mandalorian", 'sw-boba': "The Book of Boba Fett", 'sw-skeleton': "Skeleton Crew", 'sw-ahsoka': "Ahsoka (TV series)", 'sw-mando-grogu': "The Mandalorian and Grogu", 'sw-7': "Star Wars: The Force Awakens", 'sw-8': "Star Wars: The Last Jedi", 'sw-9': "Star Wars: The Rise of Skywalker", 'sw-starfighter': "Star Wars: Starfighter", 'sw-acolyte': "The Acolyte", 'am-invincible': "Invincible (TV series)", 'am-the-boys': "The Boys (TV series)", 'nf-umbrella': "The Umbrella Academy (TV series)", 'am-twd': "The Walking Dead (TV series)", 'hb-hellboy': "Hellboy (2004 film)", 'sin-city-f': "Sin City (film)", 'kick-ass-f': "Kick-Ass (film)", 'tf-one': "Transformers One", 'tmnt-mm': "Teenage Mutant Ninja Turtles: Mutant Mayhem", 'tmnt-1990': "Teenage Mutant Ninja Turtles (1990 film)", 'tf-2007': "Transformers (film)", 'tf-bb': "Bumblebee (film)", 'tf-rotb': "Transformers: Rise of the Beasts", 'gij-roc': "G.I. Joe: The Rise of Cobra", 'gij-ret': "G.I. Joe: Retaliation", 'gij-snake': "Snake Eyes (2021 film)"};
+const WPT = {'mcu-iron-man': "Iron Man (2008 film)", 'mcu-hulk': "The Incredible Hulk (film)", 'mcu-iron-man-2': "Iron Man 2", 'mcu-thor': "Thor (film)", 'mcu-cap': "Captain America: The First Avenger", 'mcu-avengers': "The Avengers (2012 film)", 'mcu-iron-man-3': "Iron Man 3", 'mcu-thor-2': "Thor: The Dark World", 'mcu-cap-2': "Captain America: The Winter Soldier", 'mcu-gotg': "Guardians of the Galaxy (film)", 'mcu-gotg-2': "Guardians of the Galaxy Vol. 2", 'mcu-aou': "Avengers: Age of Ultron", 'mcu-antman': "Ant-Man (film)", 'mcu-civil-war': "Captain America: Civil War", 'mcu-bw': "Black Widow (2021 film)", 'mcu-bp': "Black Panther (film)", 'mcu-spider-hc': "Spider-Man: Homecoming", 'mcu-ds': "Doctor Strange (2016 film)", 'mcu-ragnarok': "Thor: Ragnarok", 'mcu-antman-2': "Ant-Man and the Wasp", 'mcu-iw': "Avengers: Infinity War", 'mcu-cm': "Captain Marvel (film)", 'mcu-endgame': "Avengers: Endgame", 'mcu-ffh': "Spider-Man: Far From Home", 'mcu-wandavision': "WandaVision", 'mcu-fws': "The Falcon and the Winter Soldier", 'mcu-loki': "Loki (TV series)", 'mcu-shang': "Shang-Chi and the Legend of the Ten Rings", 'mcu-eternals': "Eternals (film)", 'mcu-hawkeye': "Hawkeye (2021 TV series)", 'mcu-nwh': "Spider-Man: No Way Home", 'mcu-moon-knight': "Moon Knight (TV series)", 'mcu-ds-2': "Doctor Strange in the Multiverse of Madness", 'mcu-ms-marvel': "Ms. Marvel (TV series)", 'mcu-thor-4': "Thor: Love and Thunder", 'mcu-she-hulk': "She-Hulk: Attorney at Law", 'mcu-bp-2': "Black Panther: Wakanda Forever", 'mcu-quantumania': "Ant-Man and the Wasp: Quantumania", 'mcu-gotg-3': "Guardians of the Galaxy Vol. 3", 'mcu-secret-invasion': "Secret Invasion (miniseries)", 'mcu-marvels': "The Marvels", 'mcu-echo': "Echo (miniseries)", 'mcu-dp-wolverine': "Deadpool & Wolverine", 'mcu-agatha': "Agatha All Along", 'mcu-cap-4': "Captain America: Brave New World", 'mcu-dd-ba': "Daredevil: Born Again", 'mcu-thunderbolts': "Thunderbolts*", 'mcu-ironheart': "Ironheart (miniseries)", 'mcu-ff': "The Fantastic Four: First Steps", 'mcu-wonder-man': "Wonder Man (miniseries)", 'mcu-spider-bnd': "Spider-Man: Brand New Day", 'mcu-doomsday': "Avengers: Doomsday", 'mcu-secret-wars': "Avengers: Secret Wars", 'mcu-yfnsm-2': "Your Friendly Neighborhood Spider-Man", 'mcu-xmen97': "X-Men '97", 'nf-daredevil': "Daredevil (TV series)", 'sony-spider-2002': "Spider-Man (2002 film)", 'sony-spider-2': "Spider-Man 2", 'sony-spiderverse': "Spider-Man: Into the Spider-Verse", 'sony-across': "Spider-Man: Across the Spider-Verse", 'sony-beyond': "Spider-Man: Beyond the Spider-Verse", 'sony-venom': "Venom (2018 film)", 'fox-xmen-dofp': "X-Men: Days of Future Past", 'fox-logan': "Logan (film)", 'fox-deadpool': "Deadpool (film)", 'fox-deadpool-2': "Deadpool 2", 'dcu-creature': "Creature Commandos (TV series)", 'dcu-superman': "Superman (2025 film)", 'dcu-peacemaker-2': "Peacemaker (TV series)", 'dceu-peacemaker': "Peacemaker (TV series)", 'mcu-dd-ba-3': "Daredevil: Born Again", 'tmnt-mm2': "Untitled Teenage Mutant Ninja Turtles: Mutant Mayhem sequel", 'dcu-supergirl': "Supergirl (film)", 'dcu-lanterns': "Lanterns (TV series)", 'dcu-clayface': "Clayface (film)", 'dcu-man-tomorrow': "Man of Tomorrow (film)", 'dc-batman-89': "Batman (1989 film)", 'dc-begins': "Batman Begins", 'dc-dark-knight': "The Dark Knight", 'dc-dkr': "The Dark Knight Rises", 'dc-the-batman': "The Batman (film)", 'dc-penguin': "The Penguin (TV series)", 'dc-batman-2': "The Batman Part II", 'dc-joker': "Joker (2019 film)", 'dc-joker-2': "Joker: Folie à Deux", 'dceu-mos': "Man of Steel (film)", 'dceu-bvs': "Batman v Superman: Dawn of Justice", 'dceu-ss': "Suicide Squad (film)", 'dceu-ww': "Wonder Woman (2017 film)", 'dceu-jl': "Justice League (film)", 'dceu-aquaman': "Aquaman (film)", 'dceu-shazam': "Shazam! (film)", 'dceu-bop': "Birds of Prey (2020 film)", 'dceu-ww84': "Wonder Woman 1984", 'dceu-zsjl': "Zack Snyder's Justice League", 'dceu-tss': "The Suicide Squad (film)", 'dceu-flash': "The Flash (film)", 'dceu-blue-beetle': "Blue Beetle (film)", 'dceu-aquaman-2': "Aquaman and the Lost Kingdom", 'dc-watchmen': "Watchmen (film)", 'dc-sandman': "The Sandman (TV series)", 'dc-v': "V for Vendetta (film)", 'sw-1': "Star Wars: Episode I – The Phantom Menace", 'sw-2': "Star Wars: Episode II – Attack of the Clones", 'sw-cw': "Star Wars: The Clone Wars (2008 TV series)", 'sw-3': "Star Wars: Episode III – Revenge of the Sith", 'sw-solo': "Solo: A Star Wars Story", 'sw-kenobi': "Obi-Wan Kenobi (TV series)", 'sw-andor': "Andor (TV series)", 'sw-rogue': "Rogue One", 'sw-4': "Star Wars (film)", 'sw-5': "The Empire Strikes Back", 'sw-6': "Return of the Jedi", 'sw-mando': "The Mandalorian", 'sw-boba': "The Book of Boba Fett", 'sw-skeleton': "Skeleton Crew", 'sw-ahsoka': "Ahsoka (TV series)", 'sw-mando-grogu': "The Mandalorian and Grogu", 'sw-7': "Star Wars: The Force Awakens", 'sw-8': "Star Wars: The Last Jedi", 'sw-9': "Star Wars: The Rise of Skywalker", 'sw-starfighter': "Star Wars: Starfighter", 'sw-acolyte': "The Acolyte", 'am-invincible': "Invincible (TV series)", 'am-the-boys': "The Boys (TV series)", 'nf-umbrella': "The Umbrella Academy (TV series)", 'am-twd': "The Walking Dead (TV series)", 'hb-hellboy': "Hellboy (2004 film)", 'sin-city-f': "Sin City (film)", 'kick-ass-f': "Kick-Ass (film)", 'tf-one': "Transformers One", 'tmnt-mm': "Teenage Mutant Ninja Turtles: Mutant Mayhem", 'tmnt-1990': "Teenage Mutant Ninja Turtles (1990 film)", 'tf-2007': "Transformers (film)", 'tf-bb': "Bumblebee (film)", 'tf-rotb': "Transformers: Rise of the Beasts", 'gij-roc': "G.I. Joe: The Rise of Cobra", 'gij-ret': "G.I. Joe: Retaliation", 'gij-snake': "Snake Eyes (2021 film)"};
 const WPA = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any';
 let WPM = null;
 function wpMap() {
@@ -372,7 +407,7 @@ function wpMap() {
   return WPM;
 }
 async function wpFind(f) {
-  if (WPT[f.id]) return (await wpMap())[WPT[f.id]] || '';
+  if (WPT[f.id]) { const u = (await wpMap())[WPT[f.id]]; if (u) return u; }
   const y = f.d.slice(0, 4), serie = f.t === 's';
   const q = (FEN[f.id] || f.n.replace(/\s*\(.*\)/, '')) + (serie ? ' TV series' : ' ' + y + ' film');
   const j = await getJ(WPA + '&prop=pageimages|description&generator=search&gsrlimit=6&gsrsearch=' + encodeURIComponent(q), 12000);
@@ -540,8 +575,8 @@ function relList(only) {
   for (const k of (only ? [only] : (S.set.fol || []))) {
     const g = G[k], has = (n, l) => g && g.items.some(c => +c.n === +n && (l === 'us' ? c.lang === 'en' : c.lang !== 'en'));
     const hasI = i => g && g.items.some(c => c.isbn === i);
-    for (const r of K.REL || []) if (r.s === k && r.d >= td && !has(r.n, r.l)) out.push({ k, n: r.n, d: r.d, m: r.m, l: r.l, v: r.v, t: r.t });
-    for (const r of (C[k] && C[k].r) || []) {
+    for (const r of K.REL || []) if (r.s === k && r.d >= td && (r.l === 'us') === !edDe() && !has(r.n, r.l)) out.push({ k, n: r.n, d: r.d, m: r.m, l: r.l, v: r.v, t: r.t });
+    for (const r of edDe() ? (C[k] && C[k].r) || [] : []) {
       if (has(r.n, 'de') || (r.isbn && hasI(r.isbn))) continue;
       if (out.some(o => o.k === k && o.l === 'de' && r.n && +o.n === +r.n)) continue;
       out.push({ k, n: r.n, d: '', y: r.y, l: 'de', v: r.v, t: r.n ? '' : r.t, isbn: r.isbn });
@@ -628,8 +663,8 @@ function render() {
 function render0() {
   const v = cur();
   const sy = scrollY;
-  const head = v ? `<header class="top"><button class="ib" data-a="back" aria-label="Zurück">${ico('back')}</button><div class="logo" aria-label="Longbox"><span>LONG</span><span>BOX<i></i></span></div><button class="ib y" data-a="scan" aria-label="Comic scannen">${ico('scan')}</button></header>`
-    : `<header class="top"><button class="ib" data-a="menu" aria-label="Menü">${ico('more')}</button><div class="logo" aria-label="Longbox"><span>LONG</span><span>BOX<i></i></span></div><button class="ib y" data-a="scan" aria-label="Comic scannen">${ico('scan')}</button></header>`;
+  const head = v ? `<header class="top"><button class="ib" data-a="back" aria-label="Zurück">${ico('back')}</button><div class="logo" aria-label="Longbox"><span>LONG</span><span>BOX<i></i></span></div><div class="hrt"><button class="ib" data-a="such" aria-label="Suchen">${ico('search')}</button><button class="ib y" data-a="scan" aria-label="Comic scannen">${ico('scan')}</button></div></header>`
+    : `<header class="top"><button class="ib" data-a="menu" aria-label="Menü">${ico('more')}</button><div class="logo" aria-label="Longbox"><span>LONG</span><span>BOX<i></i></span></div><div class="hrt"><button class="ib" data-a="such" aria-label="Suchen">${ico('search')}</button><button class="ib y" data-a="scan" aria-label="Comic scannen">${ico('scan')}</button></div></header>`;
   const body = v ? VIEWS[v.k](v) : VIEWS[U.tab]();
   const nav = `<nav class="bot"><div>${TABS.map(([k, n, i]) => `<button class="${!v && U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${n}">${ico(i, 20)}<span>${n}</span></button>`).join('')}</div></nav>`;
   const t = U.toast ? `<div class="toast" role="status"><span>${esc(U.toast.t)}</span>${U.toast.u ? '<button data-a="undo">Rückgängig</button>' : ''}</div>` : '';
@@ -990,6 +1025,64 @@ VIEWS.add = () => `<h1 style="margin:6px 0 14px">Comic hinzufügen</h1><div clas
   <button class="btn w full" data-a="addcat">${ico('search')} Im Katalog suchen</button>
   <button class="btn w full" data-a="addman">${ico('edit')} Selbst eintragen</button>
   <p class="sm mut">Deutsche Ausgaben (Panini, Splitter, Carlsen …) haben eine ISBN, die Longbox in Buchdatenbanken nachschlägt. US-Hefte haben einen anderen Barcode, die trägst du am besten selbst ein.</p></div>`;
+/* ---------- Suche über alles: Sammlung, Katalog, Figuren, Filme, Spiele, Wünsche, Karten ---------- */
+// Alle Wörter müssen vorkommen; Treffer am Anfang des Namens zuerst.
+function sMatch(q, name, extra) {
+  const W = norm(q).split(' ').filter(Boolean), n = norm(name), all = n + ' ' + norm(extra || '');
+  if (!W.length || !W.every(w => all.includes(w))) return 0;
+  const j = W.join(' ');
+  return n === j ? 4 : n.startsWith(j) ? 3 : (' ' + n).includes(' ' + W[0]) ? 2 : 1;
+}
+const sTop = (L, f, max) => L.map(x => [x, f(x)]).filter(a => a[1]).sort((a, b) => b[1] - a[1]).slice(0, max).map(a => a[0]);
+function suchRes(q) {
+  q = (q || '').trim();
+  if (norm(q).length < 2) return `<p class="sm mut" style="margin-top:14px">Tippe einen Titel, eine Figur, einen Autor, einen Film oder ein Spiel. Gesucht wird in deiner Sammlung, im Katalog, bei Filmen, Spielen, Wünschen und Karten.</p>`;
+  const own = ownSer(), sec = (t, n, body) => n ? `<div class="sec"><h2>${t}</h2>${body}</div>` : '';
+  const C = sTop(Object.values(S.c), c => sMatch(q, serName(c) + (c.n ? ' ' + c.n : ''), [c.t, c.au, c.verlag, c.var, c.isbn, c.note, pubName(cPub(c))].join(' ')), 20);
+  const KS = sTop(K.SER, s => sMatch(q, s.n, [...s.al, ...s.au, ...s.ch.map(c => K.CH[c] ? K.CH[c][0] : ''), pubName(s.pub), s.line ? K.LINE[s.line] : ''].join(' ')), 20);
+  const CH = sTop(Object.entries(K.CH), ([, c]) => sMatch(q, c[0], pubName(c[1])), 8);
+  const F = sTop(allFilms(), f => sMatch(q, f.n, [FEN[f.id], WPT[f.id], f.d.slice(0, 4), K.WORLD[f.u], f.t === 's' ? 'serie' : 'film'].join(' ')), 20);
+  const GM = sTop(K.GAME, g => sMatch(q, g.n, [g.y, g.pf, ...g.ch.map(c => K.CH[c] ? K.CH[c][0] : '')].join(' ')), 8);
+  const WL = sTop(S.w.filter(w => !w.got), w => sMatch(q, wTitle(w) + (w.n ? ' ' + w.n : ''), w.note), 8);
+  const KA = sTop(Object.values(S.k || {}), k => sMatch(q, k.n, [k.en, k.set, k.nr, KG[k.g] ? KG[k.g][0] : ''].join(' ')), 12);
+  const n = C.length + KS.length + CH.length + F.length + GM.length + WL.length + KA.length;
+  const li = (a, v, img, t, sub, end) => `<button class="li" data-a="${a}" data-v="${esc(v)}">${img}<div class="grow"><div class="b" style="line-height:1.25">${t}</div><div class="xs mut">${sub}</div></div>${end || ''}</button>`;
+  return `<div class="sub" style="margin:12px 0 0">${n ? n + ' Treffer' : 'Nichts gefunden.'}</div>
+  ${sec('In deiner Sammlung', C.length, C.map(c => li('cm', c.id, cCov(c, 40, 60), esc(serName(c)) + (c.n ? ' ' + c.n : ''), esc([pubName(cPub(c)), STL[c.st], c.lang === 'en' ? 'Englisch' : ''].filter(Boolean).join(' · ')))).join(''))}
+  ${sec('Comics', KS.length, catList(KS, own))}
+  ${sec('Figuren', CH.length, CH.map(([id, c]) => li('ch', id, `<div class="cov" style="width:40px;height:40px;border-radius:20px;background:${pubCol(c[1])}"></div>`, esc(c[0]), 'Wo fange ich an · ' + esc(pubName(c[1])))).join(''))}
+  ${sec('Filme und Serien', F.length, F.map(f => { const m = fm(f.id); return li('fl', f.id, filmCov(f, 40, 58), esc(f.n), (f.t === 's' ? 'Serie' : 'Film') + ' · ' + (upcoming(f) ? fmtF(f) : f.d.slice(0, 4)) + (m.st === 'seen' ? ' · Gesehen' : m.st === 'want' ? ' · Gemerkt' : '')); }).join(''))}
+  ${sec('Spiele', GM.length, GM.map(g => li('gm', g.id, gCov(g, 64, 30), esc(g.n), g.y + ' · Metacritic ' + g.mc)).join(''))}
+  ${sec('Wunschliste', WL.length, WL.map(w => li('wl', w.id, cov({ t: wTitle(w), n: w.n, pub: w.pub }, 40, 60), esc(wTitle(w)) + (w.n ? ' ' + w.n : ''), w.date ? 'Erscheint ' + fmtD(w.date) : 'Auf der Wunschliste')).join(''))}
+  ${sec('Karten', KA.length, KA.map(k => li('kc', k.id, kImg(k, 40, 56), esc(k.n), esc(kLine(k)))).join(''))}
+  <div class="sec"><h2>${n ? 'Nicht das Richtige?' : 'Weitersuchen'}</h2>
+   <button class="btn w" data-a="sdnb" style="width:100%">„${esc(q)}“ bei deutschen Comics suchen</button>
+   <div class="sub" style="margin-top:6px">Sucht in der Deutschen Nationalbibliothek, dort steht jedes deutsche Buch mit ISBN.</div>
+   <div class="row" style="gap:8px;margin-top:12px"><button class="btn w" data-a="addman" style="flex:1;font-size:13px">Comic selbst eintragen</button><button class="btn w" data-a="fadd" style="flex:1;font-size:13px">Film selbst eintragen</button></div></div>`;
+}
+VIEWS.such = () => {
+  const d = U.sdnb && U.sdnb.q === (U.sq || '').trim() ? U.sdnb : null;
+  return `<h1 style="margin:6px 0 12px">Suche</h1><input class="in" id="sq" type="search" placeholder="Comic, Film, Figur, Autor …" value="${esc(U.sq || '')}" autocomplete="off" enterkeyhint="search">
+  <div id="sr">${suchRes(U.sq)}</div>
+  ${d ? `<div class="sec" id="sdr"><h2>Deutsche Ausgaben</h2>${d.busy ? '<p class="sm mut">Einen Moment …</p>' : d.err ? `<p class="sm mut">${esc(d.err)}</p>` : d.res.length ? d.res.map((b, i) => `<button class="li" data-a="sdadd" data-v="${i}">${cov({ t: b.t, pub: 'andere', img: 'https://portal.dnb.de/opac/mvb/cover?isbn=' + b.isbn }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(b.t)}</div><div class="xs mut">${esc([b.v, b.y, b.au].filter(Boolean).join(' · '))}</div></div>${Object.values(S.c).some(c => c.isbn === b.isbn) ? '<span class="pill y">Hast du</span>' : ''}</button>`).join('') + '<div class="sub" style="margin-top:8px">Tippe einen Band an, um ihn in deine Sammlung einzutragen.</div>' : '<p class="sm mut">Keine deutsche Ausgabe gefunden. Prüf die Schreibweise oder trag den Comic selbst ein.</p>'}</div>` : ''}`;
+};
+async function sdnbRun(q) {
+  const d = U.sdnb = { q, busy: 1, res: [] }; U.keep = 1; render();
+  try {
+    if (!navigator.onLine) throw new Error('Keine Verbindung. Die Suche bei deutschen Comics braucht Internet.');
+    const txt = await dnbSru('tit="' + q.replace(/["]/g, '').slice(0, 80) + '"');
+    if (!txt) throw new Error('Die Nationalbibliothek ist gerade nicht erreichbar.');
+    const x = new DOMParser().parseFromString(txt, 'application/xml'), DC = 'http://purl.org/dc/elements/1.1/';
+    for (const rec of x.getElementsByTagNameNS('*', 'recordData')) {
+      const g = t => [...rec.getElementsByTagNameNS(DC, t)].map(e => e.textContent.trim()).filter(Boolean);
+      const isbn = g('identifier').map(i => ((i.match(/97[89][\d-]{10,16}/) || [''])[0]).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i));
+      if (!isbn || d.res.some(b => b.isbn === isbn)) continue;
+      d.res.push({ isbn, t: dnbTitle(g('title')[0] || '').replace(/\.\s*(\d+)$/, ' $1'), v: vlShort(g('publisher').join(' ')), y: (g('date').join(' ').match(/\b(19|20)\d\d\b/) || [''])[0], au: g('creator').slice(0, 2).map(a => a.replace(/\s*\[.*?\]/g, '')).join(', ') });
+    }
+    d.res.sort((a, b) => (+b.y || 0) - (+a.y || 0)); d.res = d.res.slice(0, 30);
+  } catch (e) { d.err = e.message || 'Fehler bei der Suche.'; }
+  d.busy = 0; if (U.sdnb === d) { U.keep = 1; render(); const n = $('#sdr'); if (n) n.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+}
 VIEWS.cat = () => {
   const q = norm(U.cq || '');
   const own = ownSer();
@@ -1002,7 +1095,7 @@ VIEWS.cat = () => {
 const catList = (L, own) => L.slice(0, 60).map(s => `<button class="li" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(s.n)}</div><div class="xs mut">${esc(pubName(s.pub))} · ${esc(s.au.slice(0, 2).join(', '))}</div></div>${own.has(s.id) ? '<span class="pill y">Hast du</span>' : ''}</button>`).join('');
 VIEWS.form = () => {
   const f = U.f, s = f.s ? SERM[f.s] : null, isNew = !S.c[f.id];
-  return `<h1 style="margin:6px 0 12px">${isNew ? 'NEUER COMIC' : 'BEARBEITEN'}</h1>
+  return `<h1 style="margin:6px 0 12px">${isNew ? 'Neuer Comic' : 'Bearbeiten'}</h1>
   ${U.fmsg ? `<div class="msg ${U.ferr ? 'err' : ''}" style="margin-bottom:12px">${esc(U.fmsg)}</div>` : ''}
   <div class="row" style="align-items:flex-end;margin-bottom:14px">${cov({ t: s ? s.n.replace(/\s*\(.*\)/, '') : f.sn || f.t || 'Comic', n: f.n, pub: f.pub || (s && s.pub), img: f.img }, 90, 135, 'big')}
    <div class="col" style="gap:8px;margin-left:8px"><label class="btn w" style="height:44px;font-size:13px">${ico('cam', 18)} Cover fotografieren<input type="file" id="cimg" accept="image/*" capture="environment" hidden></label>${f.img ? '<button class="lk" data-a="cimgx">Cover entfernen</button>' : ''}</div></div>
@@ -1358,7 +1451,7 @@ function guessPub(t) {
   if (/\b(manga|carlsen manga|tokyopop|egmont manga)\b/.test(n)) return 'manga';
   return 'andere';
 }
-function newF(o) { return Object.assign({ id: uid(), t: '', s: '', sn: '', n: '', pub: '', au: '', fmt: 'pb', lang: 'de', var: '', cond: '', price: '', verlag: '', st: 'u', stars: 0, note: '', isbn: '', img: '' }, o || {}); }
+function newF(o) { return Object.assign({ id: uid(), t: '', s: '', sn: '', n: '', pub: '', au: '', fmt: 'pb', lang: S && S.set && S.set.ed === 'en' ? 'en' : 'de', var: '', cond: '', price: '', verlag: '', st: 'u', stars: 0, note: '', isbn: '', img: '' }, o || {}); }
 
 /* Cover-Foto verkleinern (Hochformat, 360 px hoch, JPEG) */
 async function shrink(file) {
@@ -1371,6 +1464,7 @@ async function shrink(file) {
 VIEWS.menu = () => `<h1 style="margin:6px 0 14px">Menü</h1>
   <div class="col">${acctCard()}
   <div class="card col" style="gap:4px"><h2 style="font-size:18px">Einstellungen</h2>
+   <div style="padding:6px 0 10px"><b>Welche Ausgaben sammelst du?</b><div class="xs mut" style="margin:2px 0 8px">Danach richten sich Cover, Bandnummern und „Kommt bald“. Deutsche Bände fassen oft mehrere US-Hefte zusammen.</div><div class="seg"><button class="${edDe() ? 'on' : ''}" data-a="sed" data-v="de">Deutsche Ausgaben</button><button class="${edDe() ? '' : 'on'}" data-a="sed" data-v="en">Englische (US)</button></div></div>
    <label class="sw"><span><b>Regal-Ansicht</b><br><span class="xs mut">In der Sammlung zwischen Liste und Regal wechseln</span></span><input type="checkbox" data-a2="shelf" ${S.set.shelf ? 'checked' : ''}></label></div>
   <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.k).length} Karten, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
   <div class="card col" style="gap:8px"><h2 style="font-size:18px">Cover und Plakate prüfen</h2><p class="sm mut" style="margin:0">Fehlen Bilder, prüft das, welche Bildquellen dein Gerät erreicht. Mach dann ein Bildschirmfoto.</p>${U.cvt ? `<div class="col sm" style="gap:2px">${U.cvt.map(r => `<div><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join('')}</div>` : ''}<button class="btn w" data-a="cvtest">${U.cvt && U.cvt.run ? 'Prüfe …' : 'Jetzt prüfen'}</button></div>
@@ -1384,7 +1478,7 @@ VIEWS.legal = () => {
   <p><b>Buchdaten</b><br>Wenn du eine ISBN scannst, fragt Longbox die Deutsche Nationalbibliothek, lobid (Hochschulbibliothekszentrum NRW), Google Books und Open Library nach Titel und Cover. Dabei werden nur die ISBN und deine IP-Adresse übertragen. Cover-Bilder werden von dort bzw. vom Verzeichnis lieferbarer Bücher (über die DNB) geladen.</p>
   <p><b>Sammelkarten</b><br>Beim Scannen einer Karte liest Longbox den Text auf deinem Gerät (Texterkennung Tesseract, das Foto wird nicht hochgeladen und nicht gespeichert). Mit dem gelesenen Namen bzw. der Kartennummer fragt Longbox Scryfall (Magic), YGOPRODeck (Yu-Gi-Oh!) und TCGdex (Pokémon). Dabei werden nur Name oder Nummer und deine IP-Adresse übertragen. Kartenbilder werden von dort geladen, Yu-Gi-Oh!-Bilder klein bei deiner Karte gespeichert. Marktwerte stammen von Cardmarket über diese Dienste und sind ohne Gewähr.</p>
   <p><b>Kamera</b><br>Das Kamerabild zum Scannen wird nur auf deinem Gerät ausgewertet und nicht gespeichert. Ein Cover-Foto wird verkleinert bei deinem Comic gespeichert.</p>
-  <p><b>Cover</b><br>Für Reihen aus dem Katalog sucht Longbox ein Coverbild bei Open Library (Internet Archive), für Filme und Serien ein Plakat über die iTunes-Suche von Apple, und merkt es sich auf deinem Gerät. Bilder deutscher Ausgaben kommen über die Deutsche Nationalbibliothek. Dabei wird nur der Reihenname bzw. die ISBN übertragen, dazu deine IP-Adresse.</p>
+  <p><b>Cover</b><br>Für Reihen aus dem Katalog sucht Longbox ein Coverbild bei Open Library (Internet Archive), für Filme und Serien ein Plakat bei der englischen Wikipedia, sonst über die iTunes-Suche von Apple, und merkt es sich auf deinem Gerät. Bilder deutscher Ausgaben kommen über die Deutsche Nationalbibliothek und lobid. Spielbilder kommen von Steam. Bei der Suche nach deutschen Comics geht dein Suchbegriff an die Nationalbibliothek. Dabei wird nur der Reihen- bzw. Filmname, der Suchbegriff oder die ISBN übertragen, dazu deine IP-Adresse.</p>
   <p><b>Link einfügen</b><br>Fügst du einen Link ein, liest Longbox zuerst nur die Adresse auf deinem Gerät. Bist du angemeldet und reicht die Adresse nicht, ruft unser Server (Supabase, Frankfurt) die Seite einmal ab und gibt Titel und Bild zurück. Gespeichert wird dabei nichts außer dem, was du in deine Sammlung übernimmst.</p>
   <p><b>Links</b><br>"Als Figur finden" und Suchlinks öffnen Google in einem neuen Fenster. Erst dann gelten die Regeln von Google.</p>
   <p><b>Löschen</b><br>Einträge löschst du in der App. Dein ganzes Konto kannst du in armoire unter Konto löschen, das löscht auch die Daten von Longbox.</p>
@@ -1409,17 +1503,22 @@ const H = {
   scan() { const v = cur(); if ((!v && U.tab === 'kart') || (v && /^k(c|form|res|scan)$/.test(v.k))) { H.kscan(); return; } U.scmsg = ''; if (v && v.k === 'scan') return; go({ k: 'scan' }); },
   add() { go({ k: 'add' }); },
   addcat() { U.cq = ''; go({ k: 'cat' }); },
+  such() { if ((U.st[U.st.length - 1] || {}).k === 'such') { const n = $('#sq'); if (n) n.focus(); return; } go({ k: 'such' }); setTimeout(() => { const n = $('#sq'); if (n) n.focus(); }, 60); },
+  sdnb() { const q = (U.sq || '').trim(); if (q) sdnbRun(q); },
+  sdadd(v) { const b = U.sdnb && U.sdnb.res[+v]; if (b) onCode(b.isbn); },
   addman() { U.f = newF(); U.fmsg = ''; go({ k: 'form' }); },
   async addser(v) {
     const s = SERM[v]; if (!s) return;
     const c = newF({ s: v, pub: s.pub, au: s.au.join(', '), n: s.f.includes('1') ? '' : 1, added: Date.now() });
-    c.img = serImg(v);
-    if (!c.img) { try { c.img = await Promise.race([scFind(s), new Promise(r => setTimeout(() => r(''), 4000))]) || ''; if (c.img) scPut(v, c.img); } catch (e) { } }
+    if (c.lang !== 'en') { const i = (K.DEI || {})[v + '#1']; if (i) c.isbn = i; }
+    c.img = c.lang === 'en' ? serImg(v) : '';
+    if (!c.img && c.lang === 'en') { try { c.img = await Promise.race([scFind(s), new Promise(r => setTimeout(() => r(''), 4000))]) || ''; if (c.img) scPut(v, c.img); } catch (e) { } }
     S.c[c.id] = c; doneWish(c); save(); U.undo = () => { delete S.c[c.id]; save(); };
     U.st[U.st.length - 1] = { k: 'cm', id: c.id };
     toast('In deiner Sammlung: ' + cTitle(c) + '. Andere Ausgabe oder Band? Tipp auf Bearbeiten.', 1); render(); scrollTo(0, 0);
   },
   pub(v) { U.pub = v; render(); },
+  sed(v) { S.set.ed = v; save(); toast(v === 'en' ? 'Englische Ausgaben: Cover und Termine aus den USA.' : 'Deutsche Ausgaben: Cover und Termine der deutschen Bände.'); U.keep = 1; render(); },
   sview(v) { S.set.view = v; save(); render(); },
   ser(v) { go({ k: 'ser', id: v }); },
   cm(v) { go({ k: 'cm', id: v }); },
@@ -1439,6 +1538,7 @@ const H = {
   quick(v) {
     const [k, n] = v.split('|'), g = groups()[k], c0 = g.items[g.items.length - 1];
     const c = newF({ s: c0.s, sn: c0.sn, pub: c0.pub, au: c0.au, fmt: c0.fmt, lang: c0.lang, verlag: c0.verlag, n: +n, added: Date.now() });
+    if (c.lang !== 'en' && c.s && !c.isbn) { const i = (K.DEI || {})[c.s + '#' + n]; if (i) c.isbn = i; }
     S.c[c.id] = c; doneWish(c); save(); toast('Band ' + n + ' eingetragen.'); U.keep = 1; render();
   },
   wquick(v) {
@@ -1586,6 +1686,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { U.q = t.value; const n = $('#sl'); if (n) { const G = Object.values(groups()), q = norm(U.q); const L = G.filter(g => (!U.pub || g.pub === U.pub) && (!q || norm(g.n + ' ' + g.items.map(c => (c.t || '') + ' ' + (c.au || '')).join(' ')).includes(q))).sort((a, b) => b.added - a.added); n.innerHTML = S.set.shelf && S.set.view === 'shelf' ? shelfHTML(L) : listHTML(L); } }
+  if (t.id === 'sq') { U.sq = t.value; const n = $('#sr'); if (n) n.innerHTML = suchRes(U.sq); const d = $('#sdr'); if (d && (!U.sdnb || U.sdnb.q !== U.sq.trim())) d.remove(); }
   if (t.id === 'cq') { U.cq = t.value; const q = norm(U.cq); const L = q ? K.SER.filter(s => norm([s.n, ...s.al, ...s.au, ...s.ch.map(c => K.CH[c] ? K.CH[c][0] : '')].join(' ')).includes(q)) : K.SER.filter(s => s.f.includes('e')); const n = $('#cl'); if (n) n.innerHTML = catList(L, ownSer()); }
   if (t.id === 'fsn' && U.f) { const g = $('#fss'); if (g) g.innerHTML = fSugg(t.value); } if (t.id === 'fsn' && U.f) { const m = serMatch(t.value); const n = $('#fsm'); if (n) n.innerHTML = m && norm(t.value).length >= norm(m.n.replace(/\(.*?\)/, '')).length - 2 ? `Erkannt: <b>${esc(m.n)}</b> (${esc(pubName(m.pub))})` : ''; if (m) { const p = document.querySelector('[data-f="pub"]'); if (p) p.value = m.pub; } }
 });
@@ -1600,6 +1701,7 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
+  if (e.target.id === 'sq') { e.preventDefault(); e.target.blur(); }
   if (e.target.id === 'scn') { e.preventDefault(); H.scnum(); }
   if (e.target.id === 'lkin') { e.preventDefault(); H.lkgo(); }
   if (e.target.id === 'pw' || e.target.id === 'em') { e.preventDefault(); (CL.mode === 'new' ? H.signup : H.login)(); }
