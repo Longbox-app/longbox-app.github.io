@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const { serve, URL, BOOKS } = require('./srv');
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER:', m); } };
-BOOKS.__olsearch = [{ title: 'Absolute Superman Vol. 1: The Last Dust of Krypton', cover_i: 101, author_name: ['Jason Aaron'] }, { title: 'Absolute Superman Vol. 2: The Lazarus Planet', cover_i: 202, author_name: ['Jason Aaron'] }];
+BOOKS.__olsearch = [{ title: 'Absolute Superman Vol. 1: The Last Dust of Krypton', cover_i: 101, author_name: ['Jason Aaron'] }, { title: 'Absolute Superman Vol. 2: The Lazarus Planet', cover_i: 202, author_name: ['Jason Aaron'] }, { title: 'Absolute Evil (Book Seven)', cover_i: 666, author_name: ['Lizeta Vrana'] }];
 BOOKS.__itunes = { 'Absolute Flash vol. 2': [{ trackName: 'Absolute Flash Vol. 2', artistName: 'Jeff Lemire', artworkUrl100: 'https://is1-ssl.mzstatic.com/x/100x100bb.jpg' }] };
 (async () => {
   const br = await chromium.launch();
@@ -17,11 +17,14 @@ BOOKS.__itunes = { 'Absolute Flash vol. 2': [{ trackName: 'Absolute Flash Vol. 2
   const src = await p.evaluate(() => [...document.querySelectorAll('.cov img')].map(i => i.src).join(' '));
   t(/202-M/.test(src), 'Band 2: eigenes Cover (Vol. 2) ' + src);
   t(/101-M/.test(src), 'Band 1 weiter mit Vol. 1');
-  t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-covers'))['abs-superman#2'].u.includes('202')), 'Band 2 im Gerät gemerkt');
+  t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-covers2'))['abs-superman#2'].u.includes('202')), 'Band 2 im Gerät gemerkt');
   // Zweiter Weg Apple Books, wenn Open Library nichts hat
   await p.evaluate(() => { const f = newF({ s: 'abs-flash', n: 2, pub: 'dc' }); S.c[f.id] = f; U.st = [{ k: 'cm', id: f.id }]; render(); });
   await p.waitForTimeout(1500);
   t(await p.evaluate(() => [...document.querySelectorAll('.cov img')].some(i => /mzstatic.*600x600bb/.test(i.src))), 'Band 2 ohne Open Library: Cover von Apple Books');
+  // Fremdes Buch mit gleichem Titel (Marvins Bildschirmfoto): kein Cover
+  await p.evaluate(() => { U.st = [{ k: 'kat', id: 'abs-ev' }]; render(); }); await p.waitForTimeout(1500); await p.evaluate(() => render());
+  t(await p.evaluate(() => !document.querySelector('.soft .cov img')), 'Absolute Evil: Roman einer anderen Autorin wird nicht genommen');
   // Nicht neu laden beim Neuzeichnen
   await p.evaluate(() => { U.st = [{ k: 'kat', id: 'abs-superman' }]; render(); }); await p.waitForTimeout(500);
   t(await p.evaluate(() => { const a = [...document.querySelectorAll('.cov img')]; window.__old = a; render(); const b = [...document.querySelectorAll('.cov img')]; return a.length >= 2 && a.every(x => b.includes(x)); }), 'Bilder bleiben beim Neuzeichnen dieselben (kein weißes Aufblitzen)');

@@ -18,7 +18,7 @@ BOOKS.__amz = { 'https://amzn.eu/d/0hkodbBi': 'https://www.amazon.de/Absolute-Su
   await p.evaluate(() => { U.tab = 'ent'; U.st = [{ k: 'kat', id: 'abs-batman' }]; render(); });
   await p.waitForFunction(() => document.querySelector('.soft .cov img'), null, { timeout: 8000 }).catch(() => {});
   t(await p.evaluate(() => (document.querySelector('.soft .cov img') || {}).src === 'https://covers.openlibrary.org/b/id/4242-M.jpg'), 'Katalogseite: echtes Cover (passender Titel, nicht Year One)');
-  t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-covers'))['abs-batman'].u.includes('4242')), 'Cover im Gerät gemerkt');
+  t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-covers2'))['abs-batman'].u.includes('4242')), 'Cover im Gerät gemerkt');
   const q0 = BOOKS.__olq; await p.evaluate(() => render()); await p.waitForTimeout(300);
   t(await p.evaluate(() => { render(); return !!document.querySelector('.soft .cov img') && !SCQ.includes('abs-batman'); }), 'zweites Mal ohne neue Abfrage, Bild sofort da');
   // eigener Comic mit deutscher ISBN, ohne Bild: Cover über die Nationalbibliothek

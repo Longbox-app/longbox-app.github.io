@@ -246,8 +246,8 @@ const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c
    Ohne Treffer bleibt das gezeichnete Cover. Bilder werden nachträglich eingesetzt, ohne neu zu zeichnen. */
 let SCOV = null; const SCQ = [], SCRUN = { n: 0 };
 // Schlüssel: Reihen-id bzw. "f:" + Film-id (Filmplakate)
-function scLoad() { if (!SCOV) { try { SCOV = JSON.parse(localStorage.getItem('longbox-covers') || '{}'); } catch (e) { SCOV = {}; } } return SCOV; }
-function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() }; try { localStorage.setItem('longbox-covers', JSON.stringify(C)); } catch (e) { } }
+function scLoad() { if (!SCOV) { try { localStorage.removeItem('longbox-covers'); SCOV = JSON.parse(localStorage.getItem('longbox-covers2') || '{}'); } catch (e) { SCOV = {}; } } return SCOV; }
+function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() }; try { localStorage.setItem('longbox-covers2', JSON.stringify(C)); } catch (e) { } }
 function serImg(id) {
   const C = scLoad(), v = C[id];
   if (v && v.u) return v.u;
@@ -290,7 +290,7 @@ async function scFind(s, n = 1) {
   const au = s.au.map(a => norm(a).split(' ').pop());
   const auHit = d => (d.author_name || []).some(x => au.includes(norm(x).split(' ').pop()));
   const pick = j => {
-    const D = (j && j.docs || []).filter(d => d.cover_i && norm(d.title).includes(head) && isVol(String(d.title).toLowerCase()));
+    const D = (j && j.docs || []).filter(d => d.cover_i && auHit(d) && norm(d.title).includes(head) && isVol(String(d.title).toLowerCase()));
     D.sort((a, b) => (auHit(b) - auHit(a)) || (n === 1 ? /\b(1|one|i)\b/.test(norm(b.title)) - /\b(1|one|i)\b/.test(norm(a.title)) : 0));
     return D[0] ? 'https://covers.openlibrary.org/b/id/' + D[0].cover_i + '-M.jpg' : '';
   };
@@ -304,7 +304,7 @@ async function scFind(s, n = 1) {
   // Zweiter Weg: Apple Books (DC, Marvel und Panini verkaufen dort ihre Sammelbände), Bild im Seitenverhältnis des Covers
   for (const term of [name + (n > 1 ? ' vol. ' + n : ''), name + (n > 1 ? ' ' + n : '')]) {
     const j = await getJ('https://itunes.apple.com/search?country=de&media=ebook&entity=ebook&limit=25&term=' + encodeURIComponent(term), 9000).catch(() => null);
-    const R = (j && j.results || []).filter(r => r.artworkUrl100 && norm(r.trackName || '').includes(head) && isVol(String(r.trackName).toLowerCase()));
+    const R = (j && j.results || []).filter(r => r.artworkUrl100 && au.some(x => norm(r.artistName || '').includes(x)) && norm(r.trackName || '').includes(head) && isVol(String(r.trackName).toLowerCase()));
     R.sort((a, b) => (au.some(x => norm(b.artistName || '').includes(x)) - au.some(x => norm(a.artistName || '').includes(x))) || (/\b(vol|volume|band)\b/i.test(b.trackName) - /\b(vol|volume|band)\b/i.test(a.trackName)));
     if (R[0]) return R[0].artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');
   }
