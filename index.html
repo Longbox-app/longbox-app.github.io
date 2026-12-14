@@ -282,7 +282,24 @@ function scLoad() {
   return SCOV;
 }
 function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() }; try { localStorage.setItem('longbox-covers2', JSON.stringify(C)); } catch (e) { } }
+// bilder.json: vom GitHub-Server geprüfte Bilder (tools/bilder.mjs), gehen vor jeder Suche auf dem Gerät
+let BIX = {}; try { BIX = JSON.parse(localStorage.getItem('longbox-bix')) || {}; } catch (e) { }
+function bixGet(id) {
+  if (BIX[id]) return BIX[id];
+  let m = id.match(/^([^#@]+)#1$/); if (m && BIX[m[1]]) return BIX[m[1]];
+  m = id.match(/^([^#@]+)#1@de$/); if (m && BIX['nde:' + m[1]] && BIX[m[1]]) return BIX[m[1]];
+  return '';
+}
+async function bixLoad() {
+  try {
+    const r = await fetch('bilder.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const b = (await r.json()).b || {}, ch = JSON.stringify(b) !== JSON.stringify(BIX); BIX = b;
+    try { localStorage.setItem('longbox-bix', JSON.stringify(b)); } catch (e) { }
+    if (ch) { U.keep = 1; render(); }
+  } catch (e) { }
+}
 function serImg(id) {
+  const bx = bixGet(id); if (bx) return bx;
   const C = scLoad(), v = C[id];
   if (v && v.u) return v.u;
   if (!v || (!v.u && Date.now() - (v.t || 0) > 2 * 864e5)) { if (!SCQ.includes(id)) SCQ.push(id); setTimeout(scRun, 50); }
@@ -959,7 +976,7 @@ function gRecs(seedSer, seedFilms, lim = 10) {
 }
 // Spielbilder: Steam-Titelbild (header.jpg, 460x215) über die Steam-App-Nummer, ohne Abfrage. Ohne Steam-Fassung bleibt es gezeichnet.
 const GST = { 'g-arkham-asylum': 35140, 'g-arkham-city': 200260, 'g-arkham-knight': 208650, 'g-gotham-knights': 1496790, 'g-injustice-2': 627270, 'g-ssktjl': 315210, 'g-lego-dc': 829110, 'g-spidey-2018': 1817070, 'g-spidey-miles': 1817190, 'g-spidey-2': 2651280, 'g-gotg': 1088850, 'g-midnight-suns': 368260, 'g-mvc-inf': 493840, 'g-lego-avengers': 647830, 'g-avengers': 997070, 'g-rivals': 2767030, 'g-jedi-fo': 1172380, 'g-jedi-survivor': 1774580, 'g-squadrons': 1222730, 'g-outlaws': 2842040, 'g-lego-sw': 920210, 'g-kotor': 32370, 'g-bf2': 1237950, 'g-invincible': 2060870, 'g-twd': 1449690, 'g-wolf': 250320, 'g-tmnt': 1361510, 'g-sifu': 2138710, 'g-sunset': 847370, 'g-prototype': 10150, 'g-hifi': 1817230 };
-const gImg = g => GST[g.id] ? { img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/' + GST[g.id] + '/header.jpg', img2: 'https://cdn.akamai.steamstatic.com/steam/apps/' + GST[g.id] + '/header.jpg' } : {};
+const gImg = g => BIX['g:' + g.id] ? { img: BIX['g:' + g.id] } : GST[g.id] ? { img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/' + GST[g.id] + '/header.jpg', img2: 'https://cdn.akamai.steamstatic.com/steam/apps/' + GST[g.id] + '/header.jpg' } : {};
 const gCov = (g, w, h) => cov(Object.assign({ t: g.n.replace(/^Marvel's |^Star Wars:? /, ''), pub: g.u === 'sw' ? 'starwars' : g.u }, gImg(g)), w, h);
 const gTile = (g, why) => `<button class="tile gt" data-a="gm" data-v="${g.id}"><div style="position:relative">${gCov(g, 150, 92)}<div style="position:absolute;right:6px;bottom:6px">${mcBox(g.mc, 30)}</div></div><div class="tn">${esc(g.n)}</div><div class="tr">${gmOf(g.id).st === 'want' ? 'Will ich spielen' : esc(why)}</div></button>`;
 function gRow(list, title, sub) {
@@ -2303,6 +2320,7 @@ addEventListener('scroll', () => { const h = $('header.top'); if (h) h.classList
   try { const s = await kvGet('state'); if (s) S = s; } catch (e) { }
   try { const m = await kvGet('sync'); if (m) M = Object.assign(clone(MDEF), m); } catch (e) { }
   fixS(); render();
+  bixLoad();
   cloudInit();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const had = !!navigator.serviceWorker.controller;
