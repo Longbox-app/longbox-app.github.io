@@ -231,7 +231,7 @@ function cov(o, w = 104, h = 156, cls = '') {
   return `<div class="cov ${cls}"${o.sid && !o.img ? ` data-sc="${esc(o.sid)}"` : ''} style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
 }
 function ghost(n, w = 44, h = 66) { return `<div class="cov ghost" style="width:${w}px;height:${h}px" aria-hidden="true"><div class="cn" style="font-size:${Math.round(w / 2.6)}px">${esc(n)}</div></div>`; }
-const filmCov = (f, w = 52, h = 76) => cov({ t: f.n, pub: f.u === 'mcu' || f.u === 'marvel' ? 'marvel' : /^dc/.test(f.u) ? 'dc' : 'andere' }, w, h);
+const filmCov = (f, w = 52, h = 76) => cov({ t: f.n, pub: f.u === 'mcu' || f.u === 'marvel' ? 'marvel' : /^dc/.test(f.u) ? 'dc' : 'andere', sid: f.own ? '' : 'f:' + f.id }, w, h);
 
 /* ========== Comics: Reihen, Bände ========== */
 const FMT = { heft: 'Heft', pb: 'Paperback', hc: 'Hardcover', omni: 'Omnibus / Sammelband', sonder: 'Sonderausgabe', abs: 'Absolute Edition', buch: 'Roman / Buch' };
@@ -245,21 +245,39 @@ const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c
 /* Echte Cover für Katalog-Reihen: Open Library (Titelsuche, Bild über covers.openlibrary.org), im Gerät gemerkt.
    Ohne Treffer bleibt das gezeichnete Cover. Bilder werden nachträglich eingesetzt, ohne neu zu zeichnen. */
 let SCOV = null; const SCQ = [], SCRUN = { n: 0 };
+// Schlüssel: Reihen-id bzw. "f:" + Film-id (Filmplakate)
 function scLoad() { if (!SCOV) { try { SCOV = JSON.parse(localStorage.getItem('longbox-covers') || '{}'); } catch (e) { SCOV = {}; } } return SCOV; }
+function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() }; try { localStorage.setItem('longbox-covers', JSON.stringify(C)); } catch (e) { } }
 function serImg(id) {
   const C = scLoad(), v = C[id];
   if (v && v.u) return v.u;
   if (!v || (!v.u && Date.now() - (v.t || 0) > 14 * 864e5)) { if (!SCQ.includes(id)) SCQ.push(id); setTimeout(scRun, 50); }
   return '';
 }
+const filmImg = id => serImg('f:' + id);
+function scFor(id) { if (id.startsWith('f:')) { const f = FILMM[id.slice(2)]; return f ? fpFind(f) : Promise.resolve(''); } const s = SERM[id]; return s ? scFind(s) : Promise.resolve(''); }
 async function scRun() {
   while (SCRUN.n < 3 && SCQ.length) {
-    const id = SCQ.shift(), s = SERM[id]; if (!s) continue; SCRUN.n++;
-    scFind(s).then(u => {
-      const C = scLoad(); C[id] = { u: u || '', t: Date.now() }; try { localStorage.setItem('longbox-covers', JSON.stringify(C)); } catch (e) { }
+    const id = SCQ.shift(); SCRUN.n++;
+    scFor(id).then(u => {
+      scPut(id, u);
       if (u) document.querySelectorAll('[data-sc="' + id + '"]').forEach(el => { if (el.querySelector('img')) return; const im = document.createElement('img'); im.src = u; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); el.appendChild(im); el.removeAttribute('data-sc'); });
     }, () => { }).finally(() => { SCRUN.n--; scRun(); });
   }
+}
+// Filmplakat: iTunes-Suche (frei, ohne Schlüssel), deutscher Store, englischer Titel als zweiter Versuch
+async function fpFind(f) {
+  if (!navigator.onLine) throw new Error('offline');
+  const serie = f.t === 's', y = +f.d.slice(0, 4);
+  const core = n => norm(n.replace(/\s*\((?!staffel)[^)]*\)/i, '').replace(/^marvel s /, '').replace(/\(staffel \d+\)/i, ''));
+  for (const term of [f.n.replace(/\s*\(.*\)/, ''), FEN[f.id]].filter(Boolean)) {
+    const j = await getJ('https://itunes.apple.com/search?country=de&limit=15&term=' + encodeURIComponent(term) + (serie ? '&media=tvShow&entity=tvSeason' : '&media=movie&entity=movie'), 9000);
+    const R = (j && j.results || []).filter(r => r.artworkUrl100);
+    const W = [f.n, FEN[f.id]].filter(Boolean).map(core).filter(w => w.length >= 3);
+    const hit = R.find(r => { const n = norm(r.trackName || r.collectionName || ''); const ry = +(r.releaseDate || '').slice(0, 4); return W.some(w => n === w || n.includes(w)) && (!ry || Math.abs(ry - y) <= 1 || serie); });
+    if (hit) return hit.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');
+  }
+  return '';
 }
 async function scFind(s) {
   if (!navigator.onLine) throw new Error('offline');
@@ -630,7 +648,8 @@ VIEWS.fl = v => {
   ${up ? `<div class="msg" style="margin-top:14px">${f.m ? 'Geplant für ' + fmtM(f.d) + ', der genaue Tag steht noch nicht fest.' : 'Erscheint am ' + fmtD(f.d) + '.'} Der Termin kann sich noch ändern (Stand ${fmtD(K.STAND)}).</div>` : ''}
   <div class="seg" style="margin-top:16px"><button class="${m.st === 'seen' ? 'on' : ''}" data-a="fst" data-v="seen" ${up ? 'disabled style="opacity:.4"' : ''}>Gesehen</button><button class="${m.st === 'want' ? 'on' : ''}" data-a="fst" data-v="want">${up ? 'Merken' : 'Will ich sehen'}</button></div>
   ${m.st === 'seen' ? `<div class="row" style="justify-content:space-between;margin-top:8px"><span class="sm mut">Deine Wertung</span><div class="stars" role="radiogroup" aria-label="Wertung">${[1, 2, 3, 4, 5].map(i => `<button data-a="fstar" data-v="${i}" role="radio" aria-checked="${m.stars === i}" aria-label="${i} ${i === 1 ? 'Stern' : 'Sterne'}">${STAR(i <= (m.stars || 0))}</button>`).join('')}</div></div>` : ''}
-  ${up ? '' : `<label class="f" style="margin-top:12px">In deiner Sammlung<select class="in" data-a2="fown">${[['', 'Nein'], ['dvd', 'DVD'], ['bd', 'Blu-ray'], ['4k', '4K Blu-ray'], ['dig', 'Digital gekauft'], ['steel', 'Steelbook']].map(([k, n]) => `<option value="${k}" ${(m.own || '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
+  ${up ? '' : m.own ? '' : `<button class="btn w full" data-a="fhave" style="margin-top:12px">Habe ich (in die Sammlung)</button>`}
+  ${up || !m.own ? '' : `<label class="f" style="margin-top:12px">In deiner Sammlung<select class="in" data-a2="fown">${[['', 'Nein, entfernen'], ['ja', 'Ja (Format egal)'], ['dvd', 'DVD'], ['bd', 'Blu-ray'], ['4k', '4K Blu-ray'], ['dig', 'Digital gekauft'], ['steel', 'Steelbook']].map(([k, n]) => `<option value="${k}" ${(m.own || '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
   ${src.length ? `<div class="sec"><h2>Die Vorlage</h2><div class="sub">Auf diesen Comics beruht ${f.t === 's' ? 'die Serie' : 'der Film'}</div><div class="hs">${src.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au[0] || '')}</div></button>`).join('')}</div></div>` : ''}
   ${recRow(r.filter(x => !f.from.includes(x.s.id)), 'Wenn dir das gefällt', 'Diese Comics könnten dir auch gefallen')}
   ${gRow(f.own ? [] : gamesForFilm(f), 'Spiele dazu', 'Mit Metacritic-Wertung der Kritiker')}
@@ -1156,7 +1175,7 @@ VIEWS.legal = () => {
   <p><b>Buchdaten</b><br>Wenn du eine ISBN scannst, fragt Longbox die Deutsche Nationalbibliothek, lobid (Hochschulbibliothekszentrum NRW), Google Books und Open Library nach Titel und Cover. Dabei werden nur die ISBN und deine IP-Adresse übertragen. Cover-Bilder werden von dort bzw. vom Verzeichnis lieferbarer Bücher (über die DNB) geladen.</p>
   <p><b>Sammelkarten</b><br>Beim Scannen einer Karte liest Longbox den Text auf deinem Gerät (Texterkennung Tesseract, das Foto wird nicht hochgeladen und nicht gespeichert). Mit dem gelesenen Namen bzw. der Kartennummer fragt Longbox Scryfall (Magic), YGOPRODeck (Yu-Gi-Oh!) und TCGdex (Pokémon). Dabei werden nur Name oder Nummer und deine IP-Adresse übertragen. Kartenbilder werden von dort geladen, Yu-Gi-Oh!-Bilder klein bei deiner Karte gespeichert. Marktwerte stammen von Cardmarket über diese Dienste und sind ohne Gewähr.</p>
   <p><b>Kamera</b><br>Das Kamerabild zum Scannen wird nur auf deinem Gerät ausgewertet und nicht gespeichert. Ein Cover-Foto wird verkleinert bei deinem Comic gespeichert.</p>
-  <p><b>Cover</b><br>Für Reihen aus dem Katalog sucht Longbox ein Coverbild bei Open Library (Internet Archive) und merkt es sich auf deinem Gerät. Bilder deutscher Ausgaben kommen über die Deutsche Nationalbibliothek. Dabei wird nur der Reihenname bzw. die ISBN übertragen, dazu deine IP-Adresse.</p>
+  <p><b>Cover</b><br>Für Reihen aus dem Katalog sucht Longbox ein Coverbild bei Open Library (Internet Archive), für Filme und Serien ein Plakat über die iTunes-Suche von Apple, und merkt es sich auf deinem Gerät. Bilder deutscher Ausgaben kommen über die Deutsche Nationalbibliothek. Dabei wird nur der Reihenname bzw. die ISBN übertragen, dazu deine IP-Adresse.</p>
   <p><b>Link einfügen</b><br>Fügst du einen Link ein, liest Longbox zuerst nur die Adresse auf deinem Gerät. Bist du angemeldet und reicht die Adresse nicht, ruft unser Server (Supabase, Frankfurt) die Seite einmal ab und gibt Titel und Bild zurück. Gespeichert wird dabei nichts außer dem, was du in deine Sammlung übernimmst.</p>
   <p><b>Links</b><br>"Als Figur finden" und Suchlinks öffnen Google in einem neuen Fenster. Erst dann gelten die Regeln von Google.</p>
   <p><b>Löschen</b><br>Einträge löschst du in der App. Dein ganzes Konto kannst du in armoire unter Konto löschen, das löscht auch die Daten von Longbox.</p>
@@ -1182,7 +1201,15 @@ const H = {
   add() { go({ k: 'add' }); },
   addcat() { U.cq = ''; go({ k: 'cat' }); },
   addman() { U.f = newF(); U.fmsg = ''; go({ k: 'form' }); },
-  addser(v) { const s = SERM[v]; U.f = newF({ s: v, pub: s.pub, au: s.au.join(', '), n: s.f.includes('1') ? '' : 1 }); U.fmsg = 'Trag Band und Ausgabe ein und tippe auf Speichern.'; go({ k: 'form' }); },
+  async addser(v) {
+    const s = SERM[v]; if (!s) return;
+    const c = newF({ s: v, pub: s.pub, au: s.au.join(', '), n: s.f.includes('1') ? '' : 1, added: Date.now() });
+    c.img = serImg(v);
+    if (!c.img) { try { c.img = await Promise.race([scFind(s), new Promise(r => setTimeout(() => r(''), 4000))]) || ''; if (c.img) scPut(v, c.img); } catch (e) { } }
+    S.c[c.id] = c; doneWish(c); save(); U.undo = () => { delete S.c[c.id]; save(); };
+    U.st[U.st.length - 1] = { k: 'cm', id: c.id };
+    toast('In deiner Sammlung: ' + cTitle(c) + '. Andere Ausgabe oder Band? Tipp auf Bearbeiten.', 1); render(); scrollTo(0, 0);
+  },
   pub(v) { U.pub = v; render(); },
   sview(v) { S.set.view = v; save(); render(); },
   ser(v) { go({ k: 'ser', id: v }); },
@@ -1281,6 +1308,7 @@ const H = {
   async lkpaste() { try { const t = await navigator.clipboard.readText(); if (t) { $('#lkin').value = t.trim(); linkGo(t); } else lkSt('In der Zwischenablage ist nichts.'); } catch (e) { lkSt('Einsetzen ging nicht. Tippe ins Feld und wähle Einsetzen.'); } },
   scnum() { const n = ($('#scn').value || '').replace(/[^0-9Xx]/g, ''); if (n.length < 8) { scSt('Bitte die ganze Nummer eintippen (10 oder 13 Ziffern).'); return; } scanStop(); onCode(n); },
   fw(v) { U.fw = v; render(); },
+  fhave() { const id = cur().id, m = S.m[id] = S.m[id] || {}; m.own = 'ja'; m.at = m.at || Date.now(); save(); filmImg(id); U.undo = () => { delete m.own; clean(id); save(); }; toast('In deiner Sammlung. Format kannst du unten wählen.', 1); U.keep = 1; render(); },
   fo(v) { U.fo = v; U.keep = 1; render(); },
   fseen(v) { const m = S.m[v] = S.m[v] || {}; if (m.st === 'seen') { delete m.st; delete m.stars; } else { m.st = 'seen'; m.at = Date.now(); } clean(v); save(); U.keep = 1; render(); },
   fwant(v) { const m = S.m[v] = S.m[v] || {}; m.st = m.st === 'want' ? '' : 'want'; m.at = Date.now(); clean(v); save(); U.keep = 1; render(); },
@@ -1328,7 +1356,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset.a2 === 'shelf') { S.set.shelf = t.checked ? 1 : 0; save(); return; }
-  if (t.dataset.a2 === 'fown') { const id = cur().id, m = S.m[id] = S.m[id] || {}; if (t.value) m.own = t.value; else delete m.own; clean(id); save(); return; }
+  if (t.dataset.a2 === 'fown') { const id = cur().id, m = S.m[id] = S.m[id] || {}; if (t.value) m.own = t.value; else delete m.own; clean(id); save(); U.keep = 1; render(); return; }
   if (t.id === 'scf') { const f = t.files && t.files[0]; if (f) scanFile(f); t.value = ''; return; }
   if (t.id === 'scc') { const f = t.files && t.files[0]; t.value = ''; if (f) { scanStop(); U.f = null; U.cvAlt = null; coverPhoto(f); } return; }
   if (t.id === 'cimg' && U.f && !U.f.s && !S.c[U.f.id]) { const f = t.files && t.files[0]; t.value = ''; if (f) coverPhoto(f); return; }
@@ -1621,7 +1649,7 @@ VIEWS.kres = () => {
    <div class="grid2"><label class="f">Name<input class="in" id="krn" value="${esc(q.name || '')}" autocomplete="off"></label><label class="f">Nummer oder Code<input class="in" id="krnr" value="${esc(q.raw != null ? q.raw : q.yc || (q.nr ? q.nr + (q.tot ? '/' + q.tot : '') : ''))}" autocomplete="off" placeholder="z. B. 4 oder LOB-DE001"></label></div>
    ${(q.alt || []).length ? `<div class="xs mut">Auch gelesen: ${q.alt.map(a => `<button class="lk" data-a="kalt" data-v="${esc(a)}" style="min-height:0;padding:0 6px 0 0">${esc(a)}</button>`).join('')}</div>` : ''}
    <button class="btn w" data-a="kre">Neu suchen</button></div>
-  ${r.busy ? '<p class="sm mut" style="margin-top:16px">Einen Moment …</p>' : r.res.length ? `<div class="sec"><h2>${r.res.length} ${r.res.length === 1 ? 'Treffer' : 'Treffer'}</h2><div class="sub">Tipp die Version an, die du in der Hand hast. Set, Nummer und Jahr stehen darunter.</div>${r.res.map((k, i) => `<button class="li" data-a="kpick" data-v="${i}">${kImg(k, 56, 78)}<div class="grow"><div class="xs b" style="color:${KG[k.g][1]}">${esc(KG[k.g][0].toUpperCase())}</div><div class="b" style="line-height:1.25">${esc(k.n)}</div><div class="xs mut">${esc([k.set, k.nr ? 'Nr. ' + k.nr : '', kYear(k)].filter(Boolean).join(' · '))}</div>${k.rar ? `<div class="xs mut">${esc(k.rar)}</div>` : ''}</div>${k.mp ? `<span class="xs b">${eur(k.mp)}</span>` : ''}</button>`).join('')}</div>` : `<p class="sm mut" style="margin-top:16px">${navigator.onLine ? 'Keine Karte gefunden. Prüf den Namen (so wie er auf der Karte steht) und wähle das Spiel.' : 'Keine Verbindung. Die Kartensuche braucht Internet.'}</p>`}`;
+  ${r.busy ? '<p class="sm mut" style="margin-top:16px">Einen Moment …</p>' : r.res.length ? `<div class="sec"><h2>${r.res.length} ${r.res.length === 1 ? 'Treffer' : 'Treffer'}</h2><div class="sub">Tipp die Version an, die du in der Hand hast. Set, Nummer und Jahr stehen darunter.</div>${r.res.map((k, i) => `<div class="row kr" style="gap:8px;align-items:center"><button class="li grow" data-a="kpick" data-v="${i}" style="min-width:0">${kImg(k, 56, 78)}<div class="grow"><div class="xs b" style="color:${KG[k.g][1]}">${esc(KG[k.g][0].toUpperCase())}</div><div class="b" style="line-height:1.25">${esc(k.n)}</div><div class="xs mut">${esc([k.set, k.nr ? 'Nr. ' + k.nr : '', kYear(k)].filter(Boolean).join(' · '))}</div>${k.rar ? `<div class="xs mut">${esc(k.rar)}</div>` : ''}</div>${k.mp ? `<span class="xs b">${eur(k.mp)}</span>` : ''}</button><button class="btn w" data-a="kquick" data-v="${i}" style="flex:none;height:44px;padding:0 10px;font-size:12px">Habe ich</button></div>`).join('')}</div>` : `<p class="sm mut" style="margin-top:16px">${navigator.onLine ? 'Keine Karte gefunden. Prüf den Namen (so wie er auf der Karte steht) und wähle das Spiel.' : 'Keine Verbindung. Die Kartensuche braucht Internet.'}</p>`}`;
 };
 async function kGo(q, read) {
   U.kr = { q, res: [], busy: 1, read, msg: '' };
@@ -1702,6 +1730,11 @@ const KH = {
     kGo(q, 0);
   },
   kpick(v) { const k = U.kr.res[+v]; if (k) kForm(k, U.kr.q); },
+  async kquick(v) {
+    const k = U.kr.res[+v]; if (!k) return; const q = U.kr.q;
+    U.kf = Object.assign({ id: uid(), lang: (q && q.lang) || k.lang || 'de', cond: 'NM', qty: 1, ver: (k.vars || [])[0] || '', grd: '', pp: '', note: '', first: !!(q && q.first) }, clone(k));
+    U.kfNew = 1; await H.ksave(); const id = cur() && cur().id; if (id && S.k[id]) { const o = clone(S.k[id]), nw = kQty(o) === 1; U.undo = () => { if (nw) delete S.k[id]; else S.k[id].qty = kQty(S.k[id]) - 1; save(); }; toast('In deinen Karten: ' + o.n + '. Zustand oder Version ändern? Tipp auf Bearbeiten.', 1); render(); }
+  },
   async ksave() {
     readK(); const f = U.kf, isNew = !S.k[f.id];
     if (f.g === 'mtg' && (f.mpf || f.mpn)) f.mp = /foil/i.test(f.ver) ? f.mpf || f.mpn : f.mpn || f.mpf;

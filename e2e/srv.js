@@ -65,6 +65,9 @@ async function serve(ctx, opts = {}) {
     const n = (u.searchParams.get('name') || '').toLowerCase();
     J(r, P.filter(c => c.lang === lang && c.name.toLowerCase().includes(n)).map(c => ({ id: c.id, localId: c.localId, name: c.name, image: c.image })));
   });
+  // Filmplakate (iTunes-Suche): BOOKS.__itunes = {Suchbegriff: [results]}
+  await ctx.route('https://itunes.apple.com/**', r => { const u = new URL(r.request().url()); BOOKS.__itq = (BOOKS.__itq || 0) + 1; r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ results: (BOOKS.__itunes || {})[u.searchParams.get('term')] || [] }) }); });
+  await ctx.route('https://is1-ssl.mzstatic.com/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#c83"/></svg>' }));
   // Cover-Suche (Open Library search.json): BOOKS.__olsearch = [{title, cover_i, author_name}]
   await ctx.route('https://covers.openlibrary.org/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#38c"/></svg>' }));
   await ctx.route('https://openlibrary.org/**', r => { if (BOOKS.__down || BOOKS.__cors) return r.abort(); if (r.request().url().includes('/search.json')) { BOOKS.__olq = (BOOKS.__olq || 0) + 1; return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ docs: BOOKS.__olsearch || [] }) }); } r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });

@@ -20,7 +20,7 @@ BOOKS.__amz = { 'https://amzn.eu/d/0hkodbBi': 'https://www.amazon.de/Absolute-Su
   t(await p.evaluate(() => (document.querySelector('.soft .cov img') || {}).src === 'https://covers.openlibrary.org/b/id/4242-M.jpg'), 'Katalogseite: echtes Cover (passender Titel, nicht Year One)');
   t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-covers'))['abs-batman'].u.includes('4242')), 'Cover im Gerät gemerkt');
   const q0 = BOOKS.__olq; await p.evaluate(() => render()); await p.waitForTimeout(300);
-  t(BOOKS.__olq === q0 && await p.evaluate(() => !!document.querySelector('.soft .cov img')), 'zweites Mal ohne neue Abfrage, Bild sofort da');
+  t(await p.evaluate(() => { render(); return !!document.querySelector('.soft .cov img') && !SCQ.includes('abs-batman'); }), 'zweites Mal ohne neue Abfrage, Bild sofort da');
   // eigener Comic mit deutscher ISBN, ohne Bild: Cover über die Nationalbibliothek
   await p.evaluate(() => { const f = newF({ s: 'abs-flash', n: 2, isbn: '9783741601111', pub: 'dc' }); S.c[f.id] = f; U.st = [{ k: 'cm', id: f.id }]; render(); });
   t(await p.evaluate(() => /portal\.dnb\.de\/opac\/mvb\/cover\?isbn=9783741601111/.test(document.querySelector('.cov img') ? document.querySelector('.cov img').src : '')), 'eigener Comic: DNB-Cover zur ISBN');

@@ -84,7 +84,7 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   t(s.includes('DIE VORLAGE') || s.includes('Die Vorlage'), 'Vorlage zu Civil War');
   t(s.includes('Civil War') && s.includes('Captain America: Der Winter-Soldat'), 'Civil-War-Comics');
   t(s.includes('Wenn dir das gefällt') || s.includes('WENN DIR DAS GEFÄLLT'), 'Leiste "Wenn dir das gefällt"');
-  await p.selectOption('[data-a2="fown"]', 'bd');
+  await tap('[data-a="fhave"]'); await p.selectOption('[data-a2="fown"]', 'bd');
   await tap('[data-a="back"]');
   await tap('[data-a="fo"][data-v="chr"]');
   const first = await p.locator('.fl .b').first().innerText();
@@ -165,9 +165,8 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   await p.fill('#cq', 'snyder');
   s = await txt();
   t(s.includes('Batman: Der Rat der Eulen') && s.includes('Hast du'), 'Katalog-Suche nach Autor');
-  await tap('[data-a="kat"][data-v="bm-court-owls"]'); await tap('[data-a="addser"]');
-  t(await p.inputValue('[data-f="n"]') === '1', 'Habe ich aus Katalog: Band 1');
-  await tap('[data-a="fsave"]');
+  await tap('[data-a="kat"][data-v="bm-court-owls"]'); await tap('[data-a="addser"]'); await p.waitForTimeout(400);
+  t(await p.evaluate(() => Object.values(S.c).some(c => c.s === 'bm-court-owls' && c.n === 1) && cur().k === 'cm'), 'Habe ich aus Katalog: Band 1 direkt eingetragen');
 
   // Sammlung: Suche, Filter, Regal
   await tap('[data-a="tab"][data-v="samm"]');
