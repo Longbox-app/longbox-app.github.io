@@ -112,6 +112,9 @@ async function serve(ctx, opts = {}) {
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: TYPES[p.split('.').pop()] || 'application/octet-stream' });
   });
+  // Echte bilder.json aus dem Repo nicht in Tests verwenden (bix.js setzt eine eigene)
+  await ctx.route('**/bilder.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ b: opts.bix || {} }) }));
+
   // nach mock.test registriert, damit diese Route Vorrang hat
   // Eigene Server-Abfrage (Edge Function isbn): kommt an DNB und lobid heran, auch wenn der Browser gesperrt ist
   await ctx.route('**/functions/v1/isbn**', r => {

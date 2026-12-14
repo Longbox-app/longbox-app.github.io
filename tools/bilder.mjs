@@ -51,19 +51,35 @@ function volOf(text) {
 
 /* ---------- Filme: Wikipedia, sonst iTunes ---------- */
 const WPA = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=pageimages|description&piprop=thumbnail&pithumbsize=500&pilicense=any';
+// Einzelabfrage (REST), falls der Block nichts lieferte
+async function wpSum(title) {
+  const j = await get('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')) + '?redirect=true');
+  const im = j && (j.thumbnail || j.originalimage); if (!im) return '';
+  return String(im.source).replace(/\/(\d+)px-/, (a, w) => +w < 500 ? '/500px-' : a);
+}
 async function films() {
   const T = [...new Set(Object.values(WPT))], wp = {};
-  for (let i = 0; i < T.length; i += 50) {
-    const ts = T.slice(i, i + 50), j = await get(WPA + '&redirects=1&pilimit=50&titles=' + encodeURIComponent(ts.join('|')));
-    const q = (j && j.query) || {}, mp = {}, img = {};
-    (q.normalized || []).concat(q.redirects || []).forEach(x => { mp[x.from] = x.to; });
-    (q.pages || []).forEach(p => { if (p.thumbnail) img[p.title] = p.thumbnail.source; });
+  for (let i = 0; i < T.length; i += 20) {
+    const ts = T.slice(i, i + 20), mp = {}, img = {};
+    let cont = '';
+    for (let k = 0; k < 5; k++) {
+      const j = await get(WPA + '&redirects=1&pilimit=50&titles=' + encodeURIComponent(ts.join('|')) + cont);
+      if (!j) { console.log('Wikipedia-Block ohne Antwort', i); break; }
+      const q = j.query || {};
+      (q.normalized || []).concat(q.redirects || []).forEach(x => { mp[x.from] = x.to; });
+      (q.pages || []).forEach(p => { if (p.thumbnail) img[p.title] = p.thumbnail.source; });
+      if (!j.continue) break;
+      cont = Object.entries(j.continue).map(([a, b]) => '&' + a + '=' + encodeURIComponent(b)).join('');
+    }
     ts.forEach(t => { let r = t; for (let k = 0; k < 3 && mp[r]; k++) r = mp[r]; wp[t] = img[r] || ''; });
+    await sleep(500);
   }
+  console.log('Wikipedia-Plakate aus Blöcken:', Object.values(wp).filter(Boolean).length, 'von', T.length);
   await pool(K.FILM, 4, async f => {
     const key = 'f:' + f.id; if (B[key]) return;
     const y = f.d.slice(0, 4), serie = f.t === 's';
     let u = WPT[f.id] ? wp[WPT[f.id]] : '';
+    if (!u && WPT[f.id]) u = await wpSum(WPT[f.id]);
     if (!u) {
       const q = (FEN[f.id] || f.n.replace(/\s*\(.*\)/, '')) + (serie ? ' TV series' : ' ' + y + ' film');
       const j = await get(WPA + '&generator=search&gsrlimit=6&gsrsearch=' + encodeURIComponent(q));
@@ -95,18 +111,58 @@ async function games() {
 
 /* ---------- Comics: Open Library (US) und Nationalbibliothek/lobid (deutsch) ---------- */
 const last = a => norm(a).split(' ').pop();
-async function usCovers(s) {
-  const name = s.n.replace(/\s*\(.*\)/, ''), nn = norm(name), au = s.au.map(last);
-  if (B[s.id] && B[s.id + '#2']) return;
+const isLatin = t => /^[\x20-\x7e’]+$/.test(t);
+const enNames = s => [...new Set([s.n.replace(/\s*\(.*\)/, ''), ...s.al.filter(a => a.length >= 5 && isLatin(a))])];
+async function olFind(name, au) {
+  const nn = norm(name);
   const j = await get('https://openlibrary.org/search.json?limit=40&fields=title,subtitle,cover_i,author_name,first_publish_year&title=' + encodeURIComponent(name));
-  const D = ((j && j.docs) || []).filter(d => d.cover_i && norm(d.title).startsWith(nn) && (!au.length || (d.author_name || []).some(a => au.includes(last(a)))));
+  await sleep(700);
+  const D = ((j && j.docs) || []).filter(d => d.cover_i && norm(d.title).includes(nn) && (!au.length || (d.author_name || []).some(a => au.includes(last(a)))));
   const by = {};
   for (const d of D) {
-    const t = [d.title, d.subtitle].filter(Boolean).join(': ');
-    let v = volOf(t.slice(name.length)); if (!v && !/\b(vol(ume)?|book|band)\b/i.test(t)) v = 1;
+    const t = [d.title, d.subtitle].filter(Boolean).join(': '), at = t.toLowerCase().indexOf(name.toLowerCase());
+    let v = volOf(at >= 0 ? t.slice(at + name.length) : t); if (!v && !/\b(vol(ume)?|book|band)\b/i.test(t)) v = 1;
     if (v && v <= 12 && !by[v]) by[v] = 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg';
   }
-  if (!B[s.id]) { if (by[1] && await imgOk(by[1] + '?default=false')) B[s.id] = by[1]; else MISS.push(s.id + ' (US) ' + s.n); }
+  return by;
+}
+// Wikipedia-Artikel zur Comic-Reihe/Geschichte: Artikelbild ist meist das Cover
+async function wpComic(s) {
+  for (const name of enNames(s)) {
+    const j = await get(WPA + '&generator=search&gsrlimit=6&gsrsearch=' + encodeURIComponent(name + ' comic'));
+    const P = ((j && j.query && j.query.pages) || []).sort((a, b) => a.index - b.index), nn = norm(name);
+    const hit = P.find(p => p.thumbnail && norm(p.title).includes(nn) && /comic|graphic novel|storyline|limited series|crossover|manga/i.test(p.description || '') && !/film|television|video game|character\b/i.test(p.description || ''));
+    if (hit) return hit.thumbnail.source;
+    await sleep(300);
+  }
+  return '';
+}
+// Apple Books (E-Books der Sammelbände), Autor muss passen
+async function appleBook(s, n) {
+  const au = s.au.map(last);
+  for (const name of enNames(s)) {
+    const j = await get('https://itunes.apple.com/search?media=ebook&limit=25&country=us&term=' + encodeURIComponent(name + (n > 1 ? ' vol. ' + n : '')));
+    await sleep(3200);
+    const nn = norm(name);
+    const hit = ((j && j.results) || []).find(r => {
+      const t = r.trackName || '', nt = norm(t); if (!r.artworkUrl100 || !nt.includes(nn)) return false;
+      if (au.length && !au.some(a => norm(r.artistName || '').includes(a))) return false;
+      const v = volOf(t.slice(Math.max(0, t.toLowerCase().indexOf(name.toLowerCase())) + name.length));
+      return n === 1 ? (!v || v === 1) : v === n;
+    });
+    if (hit) return hit.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');
+  }
+  return '';
+}
+async function usCovers(s) {
+  const au = s.au.map(last);
+  if (B[s.id] && B[s.id + '#2']) return;
+  const by = {};
+  for (const name of enNames(s)) { const b = await olFind(name, au); for (const k in b) if (!by[k]) by[k] = b[k]; if (by[1] && by[2]) break; }
+  if (!B[s.id] && by[1] && await imgOk(by[1] + '?default=false')) B[s.id] = by[1];
+  if (!B[s.id]) { const u = await wpComic(s); if (u && await imgOk(u)) B[s.id] = u; }
+  if (!B[s.id]) { const u = await appleBook(s, 1); if (u && await imgOk(u)) B[s.id] = u; }
+  if (!B[s.id]) MISS.push(s.id + ' (US) ' + s.n);
   for (let n = 2; n <= 12; n++) { const k = s.id + '#' + n; if (!B[k] && by[n] && await imgOk(by[n] + '?default=false')) B[k] = by[n]; }
 }
 function dcRecords(xml) {
@@ -115,25 +171,44 @@ function dcRecords(xml) {
     return { title: g('title')[0] || '', pub: g('publisher').join(' '), date: g('date').join(' '), isbn: g('identifier').map(i => ((i.match(/97[89][\d-]{10,16}/) || [''])[0]).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i)) || '' };
   });
 }
-async function deCovers(s) {
-  const name = s.n.replace(/\s*\(.*\)/, ''), nn = norm(name), C = {};
-  for (const [k, i] of Object.entries(K.DEI || {})) if (k.startsWith(s.id + '#')) C[+k.split('#')[1]] = [{ isbn: i, sc: 9 }];
-  const xml = await get('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=100&query=' + encodeURIComponent('tit="' + name.replace(/"/g, '') + '"'), 'text');
-  let any = false;
-  for (const r of dcRecords(xml || '')) {
-    const t = r.title.replace(/\s+\/\s+.*$/, ''); if (!norm(t).startsWith(nn) || !r.isbn) continue;
-    any = true;
-    const v = volOf(t.slice(name.length)) || (norm(t) === nn ? 1 : 0); if (!v || v > 40) continue;
-    (C[v] = C[v] || []).push({ isbn: r.isbn, sc: (/panini/i.test(r.pub) ? 2 : 0) + (/^9783/.test(r.isbn) ? 1 : 0) });
+// Titel passt, wenn der Reihenname am Anfang steht oder nach einem Sammel-Präfix ("Marvel Must-Have: Civil War")
+function deVol(t, names) {
+  const nt = norm(t);
+  for (const name of names) {
+    const nn = norm(name); if (nn.length < 4) continue;
+    const at = nt.indexOf(nn); if (at < 0) continue;
+    const pre = nt.slice(0, at).trim();
+    if (pre && !(pre.split(' ').length <= 3 && /(^| )(marvel|dc|panini|must have|exklusiv|deluxe|collection|paperback|hardcover|sonderband|black label|graphic novel)( (der|die|das|the))?$/.test(pre))) continue;
+    const i = t.toLowerCase().indexOf(name.toLowerCase()), rest = i >= 0 ? t.slice(i + name.length) : nt.slice(at + nn.length);
+    const v = volOf(rest) || (norm(rest) === '' ? 1 : 0);
+    return { ok: 1, v };
   }
-  const lj = await get('https://lobid.org/resources/search?format=json&size=100&q=' + encodeURIComponent('title:"' + name.replace(/"/g, '') + '"'));
-  for (const v of (lj && lj.member) || []) {
-    const t = [v.title, ...(v.otherTitleInformation || [])].join(': '); if (!norm(t).startsWith(nn)) continue;
-    const isbn = (v.isbn || []).map(i => String(i).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i)); if (!isbn) continue;
-    any = true;
-    const part = (v.isPartOf || [])[0], n = +(part && part.numbering) || volOf(t.slice(name.length)) || (norm(v.title) === nn ? 1 : 0); if (!n || n > 40) continue;
-    const pub = ((v.publication || [])[0] || {}).publishedBy || [];
-    (C[n] = C[n] || []).push({ isbn, sc: (/panini/i.test(pub.join(' ')) ? 2 : 0) + (/^9783/.test(isbn) ? 1 : 0) });
+  return { ok: 0, v: 0 };
+}
+async function deCovers(s) {
+  const names = [...new Set([s.n.replace(/\s*\(.*\)/, ''), ...s.al.filter(a => a.length >= 5)])], C = {};
+  for (const [k, i] of Object.entries(K.DEI || {})) if (k.startsWith(s.id + '#')) C[+k.split('#')[1]] = [{ isbn: i, sc: 9 }];
+  let any = false;
+  for (const name of names.slice(0, 3)) {
+    const xml = await get('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=100&query=' + encodeURIComponent('tit="' + name.replace(/"/g, '') + '"'), 'text');
+    for (const r of dcRecords(xml || '')) {
+      const t = r.title.replace(/\s+\/\s+.*$/, ''); if (!r.isbn) continue;
+      const m = deVol(t, names); if (!m.ok) continue;
+      any = true;
+      if (!m.v || m.v > 40) continue;
+      (C[m.v] = C[m.v] || []).push({ isbn: r.isbn, sc: (/panini/i.test(r.pub) ? 2 : 0) + (/^9783/.test(r.isbn) ? 1 : 0) });
+    }
+    const lj = await get('https://lobid.org/resources/search?format=json&size=100&q=' + encodeURIComponent('title:"' + name.replace(/"/g, '') + '"'));
+    for (const v of (lj && lj.member) || []) {
+      const t = [v.title, ...(v.otherTitleInformation || [])].join(': ');
+      const isbn = (v.isbn || []).map(i => String(i).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i)); if (!isbn) continue;
+      const m = deVol(t, names); if (!m.ok) continue;
+      any = true;
+      const part = (v.isPartOf || [])[0], n = +(part && part.numbering) || m.v; if (!n || n > 40) continue;
+      const pub = ((v.publication || [])[0] || {}).publishedBy || [];
+      (C[n] = C[n] || []).push({ isbn, sc: (/panini/i.test(pub.join(' ')) ? 2 : 0) + (/^9783/.test(isbn) ? 1 : 0) });
+    }
+    if (C[1]) break;
   }
   for (const [n, L] of Object.entries(C)) {
     const key = s.id + '#' + n + '@de'; if (B[key]) continue;
@@ -149,7 +224,7 @@ async function deCovers(s) {
   if (!B[s.id + '#1@de'] && any) MISS.push(s.id + ' (deutsch Band 1) ' + s.n);
 }
 async function comics() {
-  await pool(K.SER, 3, async s => { await usCovers(s); await deCovers(s); });
+  await pool(K.SER, 2, async s => { await usCovers(s); await deCovers(s); });
 }
 
 const t0 = Date.now();

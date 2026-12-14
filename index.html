@@ -289,7 +289,8 @@ let BIX = {}; try { BIX = JSON.parse(localStorage.getItem('longbox-bix')) || {};
 function bixGet(id) {
   if (BIX[id]) return BIX[id];
   let m = id.match(/^([^#@]+)#1$/); if (m && BIX[m[1]]) return BIX[m[1]];
-  m = id.match(/^([^#@]+)#1@de$/); if (m && BIX['nde:' + m[1]] && BIX[m[1]]) return BIX[m[1]];
+  // Deutscher Band 1 ohne deutsches Cover: lieber das US-Cover zeigen als ein gezeichnetes (Marvin: Cover sind das Wichtigste)
+  m = id.match(/^([^#@]+)#1@de$/); if (m && BIX[m[1]]) return BIX[m[1]];
   return '';
 }
 async function bixLoad() {
@@ -338,7 +339,7 @@ async function deCov(s, n) {
   try { u = await dnbCov(s, n); } catch (e) { }
   if (!u) try { u = await lobidCov(s, n); } catch (e) { }
   if (u) return u;
-  return n === 1 && !dnbCov.any ? scFind(s, 1) : '';
+  return n === 1 ? (BIX[s.id] || scFind(s, 1)) : '';
 }
 async function lobidCov(s, n) {
   if (!navigator.onLine) throw new Error('offline');
@@ -678,7 +679,7 @@ const VIEWS = {};
 function go(v) { U.st.push(v); render(); scrollTo(0, 0); }
 function back() { U.st.pop(); scanSync(); render(); }
 const cur = () => U.st[U.st.length - 1];
-const TABS = [['samm', 'Sammlung', 'box'], ['stap', 'Lesestapel', 'stack'], ['film', 'Filme', 'film'], ['ent', 'Entdecken', 'spark'], ['wun', 'Wünsche', 'heart'], ['kart', 'Karten', 'cards']];
+const TABS = [['samm', 'Sammlung', 'box'], ['film', 'Filme', 'film'], ['ent', 'Entdecken', 'spark'], ['wun', 'Wünsche', 'heart'], ['kart', 'Karten', 'cards']];
 function render() {
   try { render0(); } catch (e) {
     console.error(e);
@@ -704,7 +705,13 @@ function render0() {
 function toast(t, u) { U.toast = { t, u }; clearTimeout(toast.t); toast.t = setTimeout(() => { U.toast = null; const n = $('.toast'); if (n) n.remove(); }, u ? 7000 : 3000); }
 
 /* ---------- Sammlung ---------- */
+// Sammlung und Lesestapel in einem Reiter (Marvin: unten zu viele Reiter), Umschalter oben
+function sammSeg() {
+  const n = Object.values(S.c).filter(c => c.st === 'u' || c.st === 'r').length;
+  return `<div class="seg" style="margin:4px 0 14px"><button class="${U.sv !== 'stap' ? 'on' : ''}" data-a="ssv" data-v="">Sammlung</button><button class="${U.sv === 'stap' ? 'on' : ''}" data-a="ssv" data-v="stap">Lesestapel${n ? ' · ' + n : ''}</button></div>`;
+}
 VIEWS.samm = () => {
+  if (U.sv === 'stap' && Object.keys(S.c).length) return sammSeg() + VIEWS.stap();
   const G = Object.values(groups());
   if (!G.length) return `<div class="empty"><div style="display:flex;justify-content:center;margin:10px 0 22px">${cov({ t: 'Deine Longbox', pub: 'marvel' }, 120, 180, 'big')}</div><h2>Deine Sammlung ist leer</h2><p class="sm mut" style="margin:0 0 18px">Scanne den Barcode auf der Rückseite deines Comics. Deutsche Ausgaben haben eine ISBN, die erkennt Longbox.</p>
     <div class="col"><button class="btn sh full" data-a="scan">${ico('scan')} Ersten Comic scannen</button><button class="btn w full" data-a="addcat">Im Katalog suchen</button><button class="btn w full" data-a="addman">Selbst eintragen</button></div>
@@ -715,7 +722,7 @@ VIEWS.samm = () => {
   L.sort((a, b) => b.added - a.added);
   const n = Object.keys(S.c).length, rd = Object.values(S.c).filter(c => c.st === 'd').length;
   const shelfOn = S.set.shelf && S.set.view === 'shelf';
-  return `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px"><div><h1>Sammlung</h1><div class="xs mut">${n} ${n === 1 ? 'Comic' : 'Comics'} · ${rd} gelesen · ${G.length} ${G.length === 1 ? 'Reihe' : 'Reihen'}</div></div><button class="ib" data-a="add" aria-label="Comic hinzufügen">${ico('plus')}</button></div>
+  return sammSeg() + `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px"><div><h1>Sammlung</h1><div class="xs mut">${n} ${n === 1 ? 'Comic' : 'Comics'} · ${rd} gelesen · ${G.length} ${G.length === 1 ? 'Reihe' : 'Reihen'}</div></div><button class="ib" data-a="add" aria-label="Comic hinzufügen">${ico('plus')}</button></div>
   <div style="position:relative;margin:14px 0 10px"><input class="in" id="q" type="search" placeholder="Suchen: Titel, Reihe, Autor" value="${esc(U.q)}" autocomplete="off" style="padding-left:40px"><span style="position:absolute;left:12px;top:13px">${ico('search', 18)}</span></div>
   <div class="chips"><button class="chip ${!U.pub ? 'on' : ''}" data-a="pub" data-v="">Alle</button>${pubs.map(p => `<button class="chip ${U.pub === p ? 'on' : ''}" data-a="pub" data-v="${p}">${esc(pubName(p))}</button>`).join('')}</div>
   ${S.set.shelf ? `<div class="seg" style="margin:10px 0 6px"><button class="${!shelfOn ? 'on' : ''}" data-a="sview" data-v="list">Liste</button><button class="${shelfOn ? 'on' : ''}" data-a="sview" data-v="shelf">Regal</button></div>` : ''}
@@ -852,9 +859,9 @@ VIEWS.stap = () => {
   const by = {};
   for (const c of all.filter(c => c.st === 'u')) (by[serKey(c)] = by[serKey(c)] || []).push(c);
   const rows = Object.values(by).map(a => a.sort((x, y) => (x.n || 0) - (y.n || 0))).sort((a, b) => Math.max(...b.map(c => c.added || 0)) - Math.max(...a.map(c => c.added || 0)));
-  if (!all.length) return `<div class="empty"><h2>Alles gelesen</h2><p class="sm mut">Hier landen Comics, die du noch nicht gelesen hast, sortiert in der richtigen Lesereihenfolge.</p></div>`;
+  if (!all.length) return `<div class="empty" style="padding-top:20px"><h2>Alles gelesen</h2><p class="sm mut">Hier landen Comics, die du noch nicht gelesen hast, sortiert in der richtigen Lesereihenfolge.</p></div>`;
   const cnt = all.length;
-  return `<h1 style="margin-top:4px">Lesestapel</h1><div class="xs mut">${cnt} ${cnt === 1 ? 'Comic wartet' : 'Comics warten'} auf dich</div>
+  return `<div class="xs mut">${cnt} ${cnt === 1 ? 'Comic wartet' : 'Comics warten'} auf dich</div>
   ${reading.length ? `<div class="sec"><h2>Lese ich gerade</h2>${reading.map(c => stapLine(c, 1)).join('')}</div>` : ''}
   ${rows.length ? `<div class="sec"><h2>Als Nächstes</h2><div class="sub">Je Reihe der Band, der dran ist</div>${rows.map(a => stapLine(a[0], 0, a.length - 1)).join('')}</div>` : ''}`;
 };
@@ -1521,7 +1528,8 @@ VIEWS.fnew = () => `<h1 style="margin:6px 0 14px">Eigener Eintrag</h1><div class
 const H = {
   home() { U.st = []; U.tab = 'samm'; render(); },
   back() { back(); },
-  tab(v) { U.st = []; U.tab = v; U.selM = false; U.sel = []; U.toast = null; render(); scrollTo(0, 0); },
+  ssv(v) { U.sv = v; U.selM = false; U.sel = []; render(); scrollTo(0, 0); },
+  tab(v) { U.st = []; if (v === 'stap') { v = 'samm'; U.sv = 'stap'; } else if (v === 'samm') U.sv = ''; U.tab = v; U.selM = false; U.sel = []; U.toast = null; render(); scrollTo(0, 0); },
   menu() { go({ k: 'menu' }); },
   konto() { go({ k: 'menu' }); },
   legal() { go({ k: 'legal' }); },

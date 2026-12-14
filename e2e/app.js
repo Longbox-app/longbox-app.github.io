@@ -127,7 +127,7 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   t((await txt()).includes('Weil du The First Avenger: Civil War magst') || (await txt()).includes('WEIL DU THE FIRST AVENGER: CIVIL WAR MAGST'), 'Vorschläge aus Lieblingsfilm');
 
   // Lesestapel
-  await tap('[data-a="tab"][data-v="stap"]');
+  await tap('[data-a="tab"][data-v="samm"]'); await tap('[data-a="ssv"][data-v="stap"]');
   s = await txt();
   t(s.includes('Absolute Batman · Band 2') && !s.includes('Absolute Batman · Band 3'), 'Lesestapel zeigt je Reihe den nächsten Band');
   t(s.includes('danach noch 2 Bände'), 'Hinweis auf weitere Bände');

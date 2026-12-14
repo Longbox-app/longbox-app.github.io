@@ -48,7 +48,7 @@ const DRAW = `(g) => {
   await p.goto(URL); await p.waitForTimeout(500);
 
   // Reiter
-  t(await p.locator('nav.bot button').count() === 6, 'sechs Reiter unten');
+  t(await p.locator('nav.bot button').count() === 5, 'fünf Reiter unten');
   t((await p.locator('nav.bot button').last().innerText()).includes('Karten'), 'Karten ist der letzte Reiter');
   t(await p.locator('nav.bot button').first().evaluate(n => n.classList.contains('on')), 'Start bleibt Sammlung (Comics)');
   await tap('[data-a="tab"][data-v="kart"]');
