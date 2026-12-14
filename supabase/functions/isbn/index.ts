@@ -13,6 +13,22 @@ async function get(url: string, json: boolean) {
 }
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  // Amazon-Kurzlink auflösen: nur amzn.eu, amzn.to, a.co und Weiterleitungen zu amazon.*
+  const amz = new URL(req.url).searchParams.get('amz');
+  if (amz) {
+    const ok = (h: string) => /^(amzn\.(eu|to)|a\.co|(www\.)?amazon\.[a-z.]{2,8})$/i.test(h);
+    let u: URL;
+    try { u = new URL(amz); } catch { return new Response(JSON.stringify({ error: 'bad_url' }), { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } }); }
+    for (let i = 0; i < 6; i++) {
+      if (u.protocol !== 'https:' || !ok(u.hostname)) return new Response(JSON.stringify({ error: 'bad_url' }), { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
+      if (/amazon\./i.test(u.hostname)) break;
+      const r = await fetch(u.href, { redirect: 'manual', headers: UA }).catch(() => null);
+      const loc = r && r.headers.get('location'); await r?.body?.cancel();
+      if (!loc) break;
+      u = new URL(loc, u);
+    }
+    return new Response(JSON.stringify({ url: /amazon\./i.test(u.hostname) ? u.href : '' }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
+  }
   const isbn = (new URL(req.url).searchParams.get('isbn') || '').replace(/[^0-9X]/gi, '');
   if (!/^(\d{13}|\d{9}[\dX])$/i.test(isbn)) return new Response(JSON.stringify({ error: 'bad_isbn' }), { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
   const [dnb, lobid, gb, ol] = await Promise.all([

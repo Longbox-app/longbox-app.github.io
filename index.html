@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,6 +36,7 @@ header.top.sh{border-bottom-color:var(--line)}
 .ib svg{display:block}
 main{padding:8px 16px 24px}
 h1,h2,h3{margin:0;font-weight:400;font-family:Anton,sans-serif;letter-spacing:.5px;line-height:1.05}
+html,body{overflow-x:clip;touch-action:manipulation}
 h1{font-size:30px}
 h2{font-size:20px;text-transform:uppercase}
 .sec{margin-top:26px}
@@ -225,8 +226,9 @@ function cov(o, w = 104, h = 156, cls = '') {
   const lw = Math.max(4, ...String(o.t).split(/\s+/).map(x => x.length));
   const fs = Math.max(8, Math.min(Math.round(w / 7), Math.floor((w - 12) / (lw * 0.52)))), ns = Math.round(w / 3.6);
   const bg = COVC[hashN(norm(o.t)) % COVC.length];
+  if (!o.img && o.sid) o.img = serImg(o.sid);
   const img = o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
-  return `<div class="cov ${cls}" style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
+  return `<div class="cov ${cls}"${o.sid && !o.img ? ` data-sc="${esc(o.sid)}"` : ''} style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
 }
 function ghost(n, w = 44, h = 66) { return `<div class="cov ghost" style="width:${w}px;height:${h}px" aria-hidden="true"><div class="cn" style="font-size:${Math.round(w / 2.6)}px">${esc(n)}</div></div>`; }
 const filmCov = (f, w = 52, h = 76) => cov({ t: f.n, pub: f.u === 'mcu' || f.u === 'marvel' ? 'marvel' : /^dc/.test(f.u) ? 'dc' : 'andere' }, w, h);
@@ -239,7 +241,37 @@ const serKey = c => c.s || 'own:' + norm(c.sn || c.t);
 const serName = c => c.s && SERM[c.s] ? SERM[c.s].n : (c.sn || c.t || 'Ohne Titel');
 const cTitle = c => serName(c) + (c.n ? ' · Band ' + c.n : '');
 const cPub = c => c.pub || (c.s && SERM[c.s] ? SERM[c.s].pub : 'andere');
-const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img }, w, h, cls);
+const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img || (/^9783/.test(c.isbn || '') ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + c.isbn : ''), sid: c.s && (+c.n || 1) === 1 ? c.s : '' }, w, h, cls);
+/* Echte Cover für Katalog-Reihen: Open Library (Titelsuche, Bild über covers.openlibrary.org), im Gerät gemerkt.
+   Ohne Treffer bleibt das gezeichnete Cover. Bilder werden nachträglich eingesetzt, ohne neu zu zeichnen. */
+let SCOV = null; const SCQ = [], SCRUN = { n: 0 };
+function scLoad() { if (!SCOV) { try { SCOV = JSON.parse(localStorage.getItem('longbox-covers') || '{}'); } catch (e) { SCOV = {}; } } return SCOV; }
+function serImg(id) {
+  const C = scLoad(), v = C[id];
+  if (v && v.u) return v.u;
+  if (!v || (!v.u && Date.now() - (v.t || 0) > 14 * 864e5)) { if (!SCQ.includes(id)) SCQ.push(id); setTimeout(scRun, 50); }
+  return '';
+}
+async function scRun() {
+  while (SCRUN.n < 3 && SCQ.length) {
+    const id = SCQ.shift(), s = SERM[id]; if (!s) continue; SCRUN.n++;
+    scFind(s).then(u => {
+      const C = scLoad(); C[id] = { u: u || '', t: Date.now() }; try { localStorage.setItem('longbox-covers', JSON.stringify(C)); } catch (e) { }
+      if (u) document.querySelectorAll('[data-sc="' + id + '"]').forEach(el => { if (el.querySelector('img')) return; const im = document.createElement('img'); im.src = u; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); el.appendChild(im); el.removeAttribute('data-sc'); });
+    }, () => { }).finally(() => { SCRUN.n--; scRun(); });
+  }
+}
+async function scFind(s) {
+  if (!navigator.onLine) throw new Error('offline');
+  const name = s.n.replace(/\s*\(.*\)/, ''), nn = norm(name);
+  const Q = 'https://openlibrary.org/search.json?limit=15&fields=title,cover_i,author_name,first_publish_year&';
+  let j = await getJ(Q + 'q=' + encodeURIComponent(name + (s.au[0] ? ' ' + s.au[0].split(' ').pop() : '')), 9000);
+  if (!j || !(j.docs || []).some(d => d.cover_i)) j = await getJ(Q + 'title=' + encodeURIComponent(name), 9000);
+  const D = (j && j.docs || []).filter(d => d.cover_i && norm(d.title).includes(nn.split(' ').slice(0, 3).join(' ')));
+  const au = s.au.map(a => norm(a).split(' ').pop());
+  D.sort((a, b) => ((b.author_name || []).some(x => au.includes(norm(x).split(' ').pop())) - (a.author_name || []).some(x => au.includes(norm(x).split(' ').pop()))) || (/\b(1|one|i)\b/.test(norm(b.title)) - /\b(1|one|i)\b/.test(norm(a.title))));
+  return D[0] ? 'https://covers.openlibrary.org/b/id/' + D[0].cover_i + '-M.jpg' : '';
+}
 // Reihe zu einem Titel: längster passender Name; passt auch ein Autor (au), gewinnt diese Reihe
 function serMatch(text, au) {
   const t = ' ' + norm(text) + ' ', a = ' ' + norm(au) + ' ';
@@ -451,7 +483,7 @@ VIEWS.ser = v => {
 function recRow(r, title, sub) {
   if (!r.length) return '';
   const ws = wishSer();
-  return `<div class="sec"><h2>${esc(title)}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}<div class="hs">${r.map(x => `<button class="tile" data-a="kat" data-v="${x.s.id}">${cov({ t: x.s.n.replace(/\s*\(.*\)/, ''), pub: x.s.pub }, 104, 156)}<div class="tn">${esc(x.s.n)}</div><div class="tr">${ws.has(x.s.id) ? 'Auf der Wunschliste' : esc(x.why)}</div></button>`).join('')}</div></div>`;
+  return `<div class="sec"><h2>${esc(title)}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}<div class="hs">${r.map(x => `<button class="tile" data-a="kat" data-v="${x.s.id}">${cov({ t: x.s.n.replace(/\s*\(.*\)/, ''), pub: x.s.pub, sid: x.s.id }, 104, 156)}<div class="tn">${esc(x.s.n)}</div><div class="tr">${ws.has(x.s.id) ? 'Auf der Wunschliste' : esc(x.why)}</div></button>`).join('')}</div></div>`;
 }
 function filmRow(fl, title) {
   if (!fl.length) return '';
@@ -511,7 +543,7 @@ VIEWS.kat = v => {
   const w = S.w.find(x => !x.got && x.s === s.id);
   const fl = filmsFor([s.id], s.ch, 4), r = recs([[s.id, 1, s.n]], [], 8);
   const tg = [s.f.includes('e') ? 'Guter Einstieg' : '', s.f.includes('k') ? 'Klassiker' : '', s.f.includes('1') ? 'Abgeschlossen' : ''].filter(Boolean);
-  return `<div class="soft" style="margin-top:6px;display:flex;gap:16px;align-items:flex-end">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 110, 165, 'big')}<div class="col" style="gap:6px;min-width:0"><span class="pill" style="align-self:flex-start">${esc(pubName(s.pub).toUpperCase())}</span><h1 style="font-size:24px">${esc(s.n.toUpperCase())}</h1><div class="xs mut">${esc(s.au.join(', '))}${s.line ? '<br>' + esc(K.LINE[s.line]) : ''}</div><div class="row" style="flex-wrap:wrap;gap:6px">${tg.map(t => `<span class="pill l">${t}</span>`).join('')}</div></div></div>
+  return `<div class="soft" style="margin-top:6px;display:flex;gap:16px;align-items:flex-end">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 110, 165, 'big')}<div class="col" style="gap:6px;min-width:0"><span class="pill" style="align-self:flex-start">${esc(pubName(s.pub).toUpperCase())}</span><h1 style="font-size:24px">${esc(s.n.toUpperCase())}</h1><div class="xs mut">${esc(s.au.join(', '))}${s.line ? '<br>' + esc(K.LINE[s.line]) : ''}</div><div class="row" style="flex-wrap:wrap;gap:6px">${tg.map(t => `<span class="pill l">${t}</span>`).join('')}</div></div></div>
   <div class="row" style="margin-top:16px"><button class="btn w" data-a="addser" data-v="${s.id}" style="flex:1">Habe ich</button>${w ? '<span class="pill y" style="flex:1;height:46px;justify-content:center;border:2px solid var(--ink)">Auf der Wunschliste</span>' : `<button class="btn sh" data-a="wser" data-v="${s.id}" style="flex:1">Wunschliste</button>`}</div>
   ${filmRow(fl, 'Auf dem Bildschirm')}
   ${recRow(r, 'Ähnlich', '')}
@@ -525,8 +557,8 @@ VIEWS.ch = v => {
   const more = K.SER.filter(s => s.ch.includes(v.id) && !c[2].split(',').includes(s.id));
   const fl = allFilms().filter(f => f.ch.includes(v.id)).sort((a, b) => a.d < b.d ? -1 : 1);
   return `<div class="xs b" style="color:${pubCol(c[1])};margin-top:6px">${esc(pubName(c[1]).toUpperCase())}</div><h1 style="margin:4px 0 0">${esc(c[0].toUpperCase())}</h1>
-  <div class="sec"><h2>Wo fange ich an?</h2><div class="sub">In dieser Reihenfolge, von leicht zugänglich bis speziell</div><div class="card sh" style="padding:4px 14px">${ent.map((s, i) => `<button class="li" data-a="kat" data-v="${s.id}"><span style="font-family:Anton,sans-serif;font-size:24px;width:26px">${i + 1}</span>${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(s.n)}</div><div class="xs mut">${esc(s.au.slice(0, 2).join(', '))}</div></div>${own.has(s.id) ? `<span class="pill y">Hast du</span>` : ''}</button>`).join('')}</div></div>
-  ${more.length ? `<div class="sec"><h2>Mehr mit ${esc(c[0])}</h2><div class="hs">${more.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au[0] || '')}</div></button>`).join('')}</div></div>` : ''}
+  <div class="sec"><h2>Wo fange ich an?</h2><div class="sub">In dieser Reihenfolge, von leicht zugänglich bis speziell</div><div class="card sh" style="padding:4px 14px">${ent.map((s, i) => `<button class="li" data-a="kat" data-v="${s.id}"><span style="font-family:Anton,sans-serif;font-size:24px;width:26px">${i + 1}</span>${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(s.n)}</div><div class="xs mut">${esc(s.au.slice(0, 2).join(', '))}</div></div>${own.has(s.id) ? `<span class="pill y">Hast du</span>` : ''}</button>`).join('')}</div></div>
+  ${more.length ? `<div class="sec"><h2>Mehr mit ${esc(c[0])}</h2><div class="hs">${more.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au[0] || '')}</div></button>`).join('')}</div></div>` : ''}
   ${filmRow(fl, 'Filme und Serien')}
   ${gRow(gamesForCh(v.id), 'Spiele mit ' + c[0], 'Mit Metacritic-Wertung')}`;
 };
@@ -599,7 +631,7 @@ VIEWS.fl = v => {
   <div class="seg" style="margin-top:16px"><button class="${m.st === 'seen' ? 'on' : ''}" data-a="fst" data-v="seen" ${up ? 'disabled style="opacity:.4"' : ''}>Gesehen</button><button class="${m.st === 'want' ? 'on' : ''}" data-a="fst" data-v="want">${up ? 'Merken' : 'Will ich sehen'}</button></div>
   ${m.st === 'seen' ? `<div class="row" style="justify-content:space-between;margin-top:8px"><span class="sm mut">Deine Wertung</span><div class="stars" role="radiogroup" aria-label="Wertung">${[1, 2, 3, 4, 5].map(i => `<button data-a="fstar" data-v="${i}" role="radio" aria-checked="${m.stars === i}" aria-label="${i} ${i === 1 ? 'Stern' : 'Sterne'}">${STAR(i <= (m.stars || 0))}</button>`).join('')}</div></div>` : ''}
   ${up ? '' : `<label class="f" style="margin-top:12px">In deiner Sammlung<select class="in" data-a2="fown">${[['', 'Nein'], ['dvd', 'DVD'], ['bd', 'Blu-ray'], ['4k', '4K Blu-ray'], ['dig', 'Digital gekauft'], ['steel', 'Steelbook']].map(([k, n]) => `<option value="${k}" ${(m.own || '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
-  ${src.length ? `<div class="sec"><h2>Die Vorlage</h2><div class="sub">Auf diesen Comics beruht ${f.t === 's' ? 'die Serie' : 'der Film'}</div><div class="hs">${src.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au[0] || '')}</div></button>`).join('')}</div></div>` : ''}
+  ${src.length ? `<div class="sec"><h2>Die Vorlage</h2><div class="sub">Auf diesen Comics beruht ${f.t === 's' ? 'die Serie' : 'der Film'}</div><div class="hs">${src.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au[0] || '')}</div></button>`).join('')}</div></div>` : ''}
   ${recRow(r.filter(x => !f.from.includes(x.s.id)), 'Wenn dir das gefällt', 'Diese Comics könnten dir auch gefallen')}
   ${gRow(f.own ? [] : gamesForFilm(f), 'Spiele dazu', 'Mit Metacritic-Wertung der Kritiker')}
   ${ch.length ? `<div class="row" style="flex-wrap:wrap;gap:4px 18px;margin-top:16px">${ch.slice(0, 4).map(x => `<button class="lk" data-a="ch" data-v="${x}">Alles zu ${esc(K.CH[x][0])}</button>`).join('')}</div>` : ''}
@@ -740,7 +772,7 @@ VIEWS.cat = () => {
   <div id="cl">${catList(L, own)}</div>
   <p class="sm mut">Nicht dabei? <button class="lk" data-a="addman">Selbst eintragen</button></p>`;
 };
-const catList = (L, own) => L.slice(0, 60).map(s => `<button class="li" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(s.n)}</div><div class="xs mut">${esc(pubName(s.pub))} · ${esc(s.au.slice(0, 2).join(', '))}</div></div>${own.has(s.id) ? '<span class="pill y">Hast du</span>' : ''}</button>`).join('');
+const catList = (L, own) => L.slice(0, 60).map(s => `<button class="li" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(s.n)}</div><div class="xs mut">${esc(pubName(s.pub))} · ${esc(s.au.slice(0, 2).join(', '))}</div></div>${own.has(s.id) ? '<span class="pill y">Hast du</span>' : ''}</button>`).join('');
 VIEWS.form = () => {
   const f = U.f, s = f.s ? SERM[f.s] : null, isNew = !S.c[f.id];
   return `<h1 style="margin:6px 0 12px">${isNew ? 'NEUER COMIC' : 'BEARBEITEN'}</h1>
@@ -869,11 +901,23 @@ async function pageInfo(url) {
     if (!r.ok) return null; const j = await r.json(); return j && !j.error ? j : null;
   } catch (e) { return null; } finally { clearTimeout(t); }
 }
+// Amazon-Kurzlink (amzn.eu/…) auflösen: über die Server-Funktion "isbn" (folgt nur Weiterleitungen zu Amazon)
+async function amzLong(u) {
+  const C = window.LONGBOX_CONFIG || {}; if (!C.supabaseUrl || !C.supabaseKey) return '';
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000);
+  try { const r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/isbn?amz=' + encodeURIComponent(u), { headers: { apikey: C.supabaseKey }, signal: ac.signal }); if (!r.ok) return ''; const j = await r.json(); return j && j.url || ''; } catch (e) { return ''; } finally { clearTimeout(t); }
+}
 function lkSt(t) { const n = $('#lkst'); if (n) n.textContent = t; }
 async function linkGo(raw) {
   const L = linkParse(raw);
   if (!L.u && !L.isbn) { lkSt('Das ist kein Link. Kopiere die Adresse der Seite (Teilen › Kopieren) und füge sie hier ein.'); return; }
   if (L.isbn) { scanStop(); await onCode(L.isbn); return; }
+  if (/^(amzn\.(eu|to)|a\.co)$/i.test(L.host)) {
+    lkSt('Ich öffne den Amazon-Kurzlink …');
+    const full = await amzLong(L.u.href);
+    if (full) return linkGo(full);
+    lkSt('Den Amazon-Kurzlink kann ich noch nicht öffnen. Öffne ihn in Safari und kopiere oben die lange Adresse, oder richte die Funktion "isbn" ein (SETUP.md).'); return;
+  }
   lkSt('Ich schaue mir den Link an …');
   let txt = L.text, img = '', pi = null;
   const decide = t => {
@@ -1112,6 +1156,7 @@ VIEWS.legal = () => {
   <p><b>Buchdaten</b><br>Wenn du eine ISBN scannst, fragt Longbox die Deutsche Nationalbibliothek, lobid (Hochschulbibliothekszentrum NRW), Google Books und Open Library nach Titel und Cover. Dabei werden nur die ISBN und deine IP-Adresse übertragen. Cover-Bilder werden von dort bzw. vom Verzeichnis lieferbarer Bücher (über die DNB) geladen.</p>
   <p><b>Sammelkarten</b><br>Beim Scannen einer Karte liest Longbox den Text auf deinem Gerät (Texterkennung Tesseract, das Foto wird nicht hochgeladen und nicht gespeichert). Mit dem gelesenen Namen bzw. der Kartennummer fragt Longbox Scryfall (Magic), YGOPRODeck (Yu-Gi-Oh!) und TCGdex (Pokémon). Dabei werden nur Name oder Nummer und deine IP-Adresse übertragen. Kartenbilder werden von dort geladen, Yu-Gi-Oh!-Bilder klein bei deiner Karte gespeichert. Marktwerte stammen von Cardmarket über diese Dienste und sind ohne Gewähr.</p>
   <p><b>Kamera</b><br>Das Kamerabild zum Scannen wird nur auf deinem Gerät ausgewertet und nicht gespeichert. Ein Cover-Foto wird verkleinert bei deinem Comic gespeichert.</p>
+  <p><b>Cover</b><br>Für Reihen aus dem Katalog sucht Longbox ein Coverbild bei Open Library (Internet Archive) und merkt es sich auf deinem Gerät. Bilder deutscher Ausgaben kommen über die Deutsche Nationalbibliothek. Dabei wird nur der Reihenname bzw. die ISBN übertragen, dazu deine IP-Adresse.</p>
   <p><b>Link einfügen</b><br>Fügst du einen Link ein, liest Longbox zuerst nur die Adresse auf deinem Gerät. Bist du angemeldet und reicht die Adresse nicht, ruft unser Server (Supabase, Frankfurt) die Seite einmal ab und gibt Titel und Bild zurück. Gespeichert wird dabei nichts außer dem, was du in deine Sammlung übernimmst.</p>
   <p><b>Links</b><br>"Als Figur finden" und Suchlinks öffnen Google in einem neuen Fenster. Erst dann gelten die Regeln von Google.</p>
   <p><b>Löschen</b><br>Einträge löschst du in der App. Dein ganzes Konto kannst du in armoire unter Konto löschen, das löscht auch die Daten von Longbox.</p>

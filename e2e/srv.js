@@ -65,7 +65,9 @@ async function serve(ctx, opts = {}) {
     const n = (u.searchParams.get('name') || '').toLowerCase();
     J(r, P.filter(c => c.lang === lang && c.name.toLowerCase().includes(n)).map(c => ({ id: c.id, localId: c.localId, name: c.name, image: c.image })));
   });
-  await ctx.route('https://openlibrary.org/**', r => { if (BOOKS.__down || BOOKS.__cors) return r.abort(); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });
+  // Cover-Suche (Open Library search.json): BOOKS.__olsearch = [{title, cover_i, author_name}]
+  await ctx.route('https://covers.openlibrary.org/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#38c"/></svg>' }));
+  await ctx.route('https://openlibrary.org/**', r => { if (BOOKS.__down || BOOKS.__cors) return r.abort(); if (r.request().url().includes('/search.json')) { BOOKS.__olq = (BOOKS.__olq || 0) + 1; return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ docs: BOOKS.__olsearch || [] }) }); } r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });
   await ctx.route('https://books.google.com/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#333"/></svg>' }));
   await ctx.route('http://mock.test/**', async r => {
     const p = new URL(r.request().url()).pathname.slice(1), b = JSON.parse(r.request().postData() || '{}');
@@ -91,6 +93,8 @@ async function serve(ctx, opts = {}) {
   // nach mock.test registriert, damit diese Route Vorrang hat
   // Eigene Server-Abfrage (Edge Function isbn): kommt an DNB und lobid heran, auch wenn der Browser gesperrt ist
   await ctx.route('**/functions/v1/isbn**', r => {
+    const amz = new URL(r.request().url()).searchParams.get('amz');
+    if (amz) return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ url: (BOOKS.__amz || {})[amz] || '' }) });
     BOOKS.__srv = (BOOKS.__srv || 0) + 1;
     if (BOOKS.__down || BOOKS.__nosrv) return r.abort();
     const isbn = new URL(r.request().url()).searchParams.get('isbn'), b = BOOKS[isbn] || {}, x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
