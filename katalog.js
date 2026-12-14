@@ -6,11 +6,11 @@
 window.KAT = (function () {
   const PUB = {
     marvel: ['Marvel', '#e23b2e'], dc: ['DC', '#1d4ed8'], image: ['Image', '#14161c'], dh: ['Dark Horse', '#5b606c'],
-    boom: ['Boom', '#d9480f'], dyn: ['Dynamite', '#7c3aed'], starwars: ['Star Wars', '#b45309'], manga: ['Manga', '#db2777'], andere: ['Andere', '#1f8a57']
+    boom: ['Boom', '#d9480f'], dyn: ['Dynamite', '#7c3aed'], starwars: ['Star Wars', '#b45309'], sky: ['Skybound', '#c4552e'], idw: ['IDW', '#2f7d55'], ghost: ['Ghost Machine', '#2b2d33'], manga: ['Manga', '#db2777'], andere: ['Andere', '#1f8a57']
   };
   const LINE = {
     absolute: 'Absolute Universe', ultimate: 'Ultimate Universe (2024)', blacklabel: 'DC Black Label', elseworlds: 'Elseworlds',
-    rebirth: 'DC Rebirth', new52: 'New 52', krakoa: 'X-Men: Krakoa', ultimate00: 'Ultimate Marvel (2000)', highrepublic: 'Die Hohe Republik', roman: 'Roman'
+    rebirth: 'DC Rebirth', new52: 'New 52', krakoa: 'X-Men: Krakoa', ultimate00: 'Ultimate Marvel (2000)', highrepublic: 'Die Hohe Republik', roman: 'Roman', energon: 'Energon Universe'
   };
   // [id, Name, Verlag, Linie, Figuren, Autoren, Aliasnamen, Merkmale]
   const S = [
@@ -22,6 +22,7 @@ window.KAT = (function () {
     ['abs-mm', 'Absolute Martian Manhunter', 'dc', 'absolute', 'martianmanhunter', 'Deniz Camp,Javier Rodriguez', '', 'e'],
     ['abs-gl', 'Absolute Green Lantern', 'dc', 'absolute', 'greenlantern', 'Al Ewing,Jahnoy Lindsay', '', 'e'],
     ['abs-ev', 'Absolute Evil', 'dc', 'absolute', 'batman,superman,wonderwoman', 'Scott Snyder', '', ''],
+    ['abs-ga', 'Absolute Green Arrow', 'dc', 'absolute', 'greenarrow', '', '', 'e'],
     // DC: Batman
     ['bm-year-one', 'Batman: Das erste Jahr', 'dc', '', 'batman,gordon', 'Frank Miller,David Mazzucchelli', 'Batman Year One,Das erste Jahr', 'e,k,1'],
     ['bm-long-halloween', 'Batman: The Long Halloween', 'dc', '', 'batman,catwoman,twoface,joker', 'Jeph Loeb,Tim Sale', 'Long Halloween,Ein langer Halloween', 'e,k,1'],
@@ -182,7 +183,27 @@ window.KAT = (function () {
     ['monstress', 'Monstress', 'image', '', '', 'Marjorie Liu,Sana Takeda', '', ''],
     ['descender', 'Descender', 'image', '', '', 'Jeff Lemire,Dustin Nguyen', '', ''],
     ['paper-girls', 'Paper Girls', 'image', '', '', 'Brian K. Vaughan,Cliff Chiang', '', ''],
-    ['transformers-dw', 'Transformers (Energon Universe)', 'image', '', 'transformers', 'Daniel Warren Johnson', 'Transformers', 'e'],
+    // Skybound: Energon Universe (Transformers, G.I. Joe), deutsch bei Panini
+    ['transformers-dw', 'Transformers (Energon Universe)', 'sky', 'energon', 'transformers', 'Daniel Warren Johnson', 'Transformers', 'e'],
+    ['gij-sky', 'G.I. Joe (Energon Universe)', 'sky', 'energon', 'gijoe', 'Joshua Williamson,Tom Reilly', 'G.I. Joe,GI Joe', 'e'],
+    ['void-rivals', 'Void Rivals', 'sky', 'energon', 'transformers', 'Robert Kirkman,Lorenzo De Felici', '', 'e'],
+    ['gij-duke', 'Duke', 'sky', 'energon', 'gijoe', 'Joshua Williamson,Tom Reilly', '', '1'],
+    ['gij-cobra', 'Cobra Commander', 'sky', 'energon', 'gijoe', 'Joshua Williamson,Andrea Milana', '', '1'],
+    ['gij-scarlett', 'Scarlett', 'sky', 'energon', 'gijoe', 'Kelly Thompson,Marco Ferrari', '', '1'],
+    ['gij-destro', 'Destro', 'sky', 'energon', 'gijoe', 'Adam Gorham', '', '1'],
+    ['mask-sky', 'M.A.S.K.', 'sky', 'energon', '', 'Dan Watters,Pye Parr', 'MASK', ''],
+    // IDW: Teenage Mutant Ninja Turtles, deutsch bei Splitter
+    ['tmnt-coll', 'Teenage Mutant Ninja Turtles Splitter Collection', 'idw', '', 'tmnt', 'Kevin Eastman,Tom Waltz', 'TMNT Splitter Collection,Splitter Collection', 'e'],
+    ['tmnt-ronin', 'TMNT: The Last Ronin', 'idw', '', 'tmnt', 'Kevin Eastman,Peter Laird,Tom Waltz', 'The Last Ronin,Last Ronin', 'e,k,1'],
+    ['tmnt-ronin-ly', 'TMNT: The Last Ronin – Lost Years', 'idw', '', 'tmnt', 'Kevin Eastman,Tom Waltz', 'Lost Years', '1'],
+    ['tmnt-aaron', 'Teenage Mutant Ninja Turtles (2024)', 'idw', '', 'tmnt', 'Jason Aaron,Juan Ferreyra', 'TMNT,Ninja Turtles,Teenage Mutant Ninja Turtles', 'e'],
+    // Ghost Machine (Geoff Johns und Team, über Image)
+    ['geiger', 'Geiger', 'ghost', '', 'geiger', 'Geoff Johns,Gary Frank', '', 'e'],
+    ['junkyard-joe', 'Junkyard Joe', 'ghost', '', 'geiger', 'Geoff Johns,Gary Frank', '', '1'],
+    ['rook-exodus', 'Rook: Exodus', 'ghost', '', '', 'Geoff Johns,Jason Fabok', 'Rook Exodus', 'e'],
+    ['redcoat', 'Redcoat', 'ghost', '', '', 'Geoff Johns,Bryan Hitch', '', ''],
+    ['hyde-street', 'Hyde Street', 'ghost', '', '', 'Geoff Johns,Ivan Reis', '', ''],
+    ['rocketfellers', 'The Rocketfellers', 'ghost', '', '', 'Peter J. Tomasi,Francis Manapul', 'Rocketfellers', ''],
     ['hellboy', 'Hellboy', 'dh', '', 'hellboy', 'Mike Mignola', '', 'k'],
     ['umbrella', 'The Umbrella Academy', 'dh', '', 'umbrella', 'Gerard Way,Gabriel Bá', 'Umbrella Academy', ''],
     ['sin-city', 'Sin City', 'dh', '', '', 'Frank Miller', '', 'k'],
@@ -243,7 +264,11 @@ window.KAT = (function () {
     mando: ['The Mandalorian', 'starwars', 'sw-mando-comic,sw-bounty'],
     ahsoka: ['Ahsoka', 'starwars', 'sw-ahsoka-book'],
     thrawn: ['Thrawn', 'starwars', 'sw-heir,sw-thrawn'],
-    jedi: ['Die Hohe Republik', 'starwars', 'sw-light-jedi,sw-hr-comic']
+    jedi: ['Die Hohe Republik', 'starwars', 'sw-light-jedi,sw-hr-comic'],
+    transformers: ['Transformers', 'sky', 'transformers-dw,void-rivals'],
+    gijoe: ['G.I. Joe', 'sky', 'gij-duke,gij-cobra,gij-sky,gij-scarlett,gij-destro'],
+    tmnt: ['Teenage Mutant Ninja Turtles', 'idw', 'tmnt-coll,tmnt-ronin,tmnt-aaron,tmnt-ronin-ly'],
+    geiger: ['Geiger', 'ghost', 'geiger,junkyard-joe']
   };
 
   // Filme und Serien: [id, Titel, Datum, Welt, Art, Figuren, Vorlagen, Handlungs-Reihenfolge, neu im Katalog seit (für "Neu angekündigt"), Merkmale (m = nur Monat bekannt)]
@@ -387,7 +412,16 @@ window.KAT = (function () {
     ['hb-hellboy', 'Hellboy', '2004-04-01', 'andere', 'f', 'hellboy', 'hellboy', 0],
     ['sin-city-f', 'Sin City', '2005-08-11', 'andere', 'f', '', 'sin-city', 0],
     ['kick-ass-f', 'Kick-Ass', '2010-04-22', 'andere', 'f', '', 'kick-ass', 0],
-    ['tf-one', 'Transformers One', '2024-10-10', 'andere', 'f', 'transformers', 'transformers-dw', 0]
+    ['tf-one', 'Transformers One', '2024-10-10', 'andere', 'f', 'transformers', 'transformers-dw', 0],
+    ['tf-2007', 'Transformers', '2007-08-02', 'andere', 'f', 'transformers', 'transformers-dw', 0],
+    ['tf-bb', 'Bumblebee', '2018-12-20', 'andere', 'f', 'transformers', 'transformers-dw', 0],
+    ['tf-rotb', 'Transformers: Aufstieg der Bestien', '2023-06-08', 'andere', 'f', 'transformers', 'transformers-dw', 0],
+    ['gij-roc', 'G.I. Joe – Geheimauftrag Cobra', '2009-08-06', 'andere', 'f', 'gijoe', 'gij-sky,gij-cobra', 0],
+    ['gij-ret', 'G.I. Joe: Die Abrechnung', '2013-03-28', 'andere', 'f', 'gijoe', 'gij-sky', 0],
+    ['gij-snake', 'Snake Eyes: G.I. Joe Origins', '2021-08-19', 'andere', 'f', 'gijoe', 'gij-sky', 0],
+    ['tmnt-1990', 'Teenage Mutant Ninja Turtles (1990)', '1990-11-01', 'andere', 'f', 'tmnt', 'tmnt-coll', 0],
+    ['tmnt-mm', 'Teenage Mutant Ninja Turtles: Mutant Mayhem', '2023-08-03', 'andere', 'f', 'tmnt', 'tmnt-coll,tmnt-aaron', 0],
+    ['tmnt-mm2', 'Teenage Mutant Ninja Turtles: Mutant Mayhem 2', '2027-08-01', 'andere', 'f', 'tmnt', 'tmnt-aaron,tmnt-coll', 0, '2026-12-14', 'm']
   ];
   const FILM = F.map(a => ({ id: a[0], n: a[1], d: a[2], u: a[3], t: a[4], ch: a[5] ? a[5].split(',') : [], from: a[6] ? a[6].split(',') : [], o: a[7] || 0, a: a[8] || '', m: (a[9] || '').includes('m') ? 1 : 0 }));
   const WORLD = { mcu: 'Marvel Cinematic Universe', marvel: 'Weitere Marvel', dcu: 'DC Universe (ab 2024)', dceu: 'DC Extended Universe', dc: 'Weitere DC', sw: 'Star Wars', andere: 'Andere Verlage' };
@@ -419,7 +453,7 @@ window.KAT = (function () {
     'sw-7': [93, 80], 'sw-8': [91, 84], 'sw-9': [51, 53], 'sw-rogue': [84, 65], 'sw-solo': [69, 62], 'sw-mando-grogu': [62, 53],
     'sw-andor': [96, 0], 'sw-mando': [93, 0], 'sw-skeleton': [94, 0], 'sw-ahsoka': [86, 0], 'sw-acolyte': [78, 0],
     'am-the-boys': [85, 0], 'am-twd': [87, 0], 'hb-hellboy': [81, 72], 'sin-city-f': [78, 74], 'kick-ass-f': [76, 66],
-    'tf-one': [89, 65]
+    'tf-one': [89, 65], 'tf-2007': [57, 61], 'tf-bb': [91, 66], 'tf-rotb': [52, 42], 'gij-roc': [35, 32], 'gij-ret': [29, 41], 'gij-snake': [35, 43], 'tmnt-mm': [95, 74]
   };
   const RSTAND = '2026-12-13';
 
@@ -462,6 +496,22 @@ window.KAT = (function () {
   ];
 
   const GAME = GM.map(a => ({ id: a[0], n: a[1], y: a[2], mc: a[3], pf: a[4], ch: a[5] ? a[5].split(',') : [], fl: a[6] ? a[6].split(',') : [], u: a[7], d: a[8] }));
-  const STAND = '2026-12-13'; // letzte Aktualisierung der Termine
-  return { PUB, LINE, SER, CH, FILM, WORLD, STAND, R, RSTAND, GAME };
+  const STAND = '2026-12-14'; // letzte Aktualisierung der Termine
+
+  /* Neuerscheinungen (Comics), für "Kommt bald" bei verfolgten Reihen. Wird mit den Terminen alle zwei Wochen gepflegt.
+     [Reihen-id, Band (deutsche bzw. US-Zählung), Datum, Sprache (de|us), Verlag, Titel/Zusatz, Merkmale (m = nur Monat)]
+     Vergangenes darf stehen bleiben, die App zeigt nur Kommendes. */
+  const RL = [
+    ['abs-batman', 8, '2027-02-02', 'de', 'Panini', '', ''],
+    ['abs-superman', 7, '2027-02-02', 'de', 'Panini', '', ''],
+    ['abs-ww', 7, '2027-03-16', 'de', 'Panini', '', ''],
+    ['abs-batman', 9, '2027-04-20', 'de', 'Panini', '', ''],
+    ['abs-ga', 1, '2027-04-20', 'de', 'Panini', '', ''],
+    ['abs-superman', 8, '2027-05-04', 'de', 'Panini', '', ''],
+    ['abs-ww', 8, '2027-06-15', 'de', 'Panini', '', ''],
+    ['abs-batman', 1, '2027-08-24', 'us', 'DC', 'Vol. 1 Deluxe Edition', ''],
+    ['abs-ww', 1, '2027-08-31', 'us', 'DC', 'Vol. 1 Deluxe Edition', '']
+  ];
+  const REL = RL.map(a => ({ s: a[0], n: a[1], d: a[2], l: a[3], v: a[4], t: a[5], m: (a[6] || '').includes('m') ? 1 : 0 }));
+  return { PUB, LINE, SER, CH, FILM, WORLD, STAND, R, RSTAND, GAME, REL };
 })();

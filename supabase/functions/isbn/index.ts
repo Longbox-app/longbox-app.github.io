@@ -29,12 +29,13 @@ Deno.serve(async (req) => {
     }
     return new Response(JSON.stringify({ url: /amazon\./i.test(u.hostname) ? u.href : '' }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
   }
-  // Titelsuche in der Nationalbibliothek (für Cover deutscher Bände): nur tit="…", höchstens 80 Zeichen, nur Buchstaben, Ziffern und wenige Zeichen
+  // Titelsuche in der Nationalbibliothek (Cover deutscher Bände, angekündigte Bände): nur tit="…", optional mit zwei Erscheinungsjahren,
+  // höchstens 80 Zeichen Titel, nur Buchstaben, Ziffern und wenige Zeichen
   const q = new URL(req.url).searchParams.get('q');
   if (q !== null) {
-    const m = q.match(/^tit="([\p{L}\p{N} .,:'&!?-]{2,80})"$/u);
+    const m = q.match(/^tit="([\p{L}\p{N} .,:'&!?–-]{2,80})"( and \(jhr=(20\d\d) or jhr=(20\d\d)\))?$/u);
     if (!m) return new Response(JSON.stringify({ error: 'bad_q' }), { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
-    const dnb = await get('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=50&query=' + encodeURIComponent('tit="' + m[1] + '"'), false);
+    const dnb = await get('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=50&query=' + encodeURIComponent('tit="' + m[1] + '"' + (m[2] ? ' and (jhr=' + m[3] + ' or jhr=' + m[4] + ')' : '')), false);
     return new Response(JSON.stringify({ dnb }), { headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
   }
   const isbn = (new URL(req.url).searchParams.get('isbn') || '').replace(/[^0-9X]/gi, '');

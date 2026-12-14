@@ -57,6 +57,7 @@ h2{font-size:19px;font-weight:700;letter-spacing:-.3px}
 .btn.sh{box-shadow:none}
 .sbar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:15;padding:12px 0 4px;background:linear-gradient(rgba(255,255,255,0),var(--bg) 30%)}
 .btn.w{background:var(--gry);color:var(--ink)}
+.btn.w.on{background:#e8f3ec;color:#1f6b43}
 .btn.k{background:var(--ink);color:#fff}
 .btn.full{width:100%}
 .btn:disabled{opacity:.45}
@@ -348,8 +349,40 @@ async function itJ(url, ms = 9000) {
   });
 }
 // Filmplakat: iTunes-Suche (frei, ohne Schlüssel), deutscher Store, englischer Titel als zweiter Versuch
+// Filmplakate über die englische Wikipedia (erlaubt Abrufe aus dem Browser mit origin=*, ohne Schlüssel).
+// WPT: Film-id → Artikeltitel; alle bekannten Titel in 50er-Blöcken auf einmal, neue Filme über die Suche.
+const WPT = {'mcu-iron-man': "Iron Man (2008 film)", 'mcu-hulk': "The Incredible Hulk (film)", 'mcu-iron-man-2': "Iron Man 2", 'mcu-thor': "Thor (film)", 'mcu-cap': "Captain America: The First Avenger", 'mcu-avengers': "The Avengers (2012 film)", 'mcu-iron-man-3': "Iron Man 3", 'mcu-thor-2': "Thor: The Dark World", 'mcu-cap-2': "Captain America: The Winter Soldier", 'mcu-gotg': "Guardians of the Galaxy (film)", 'mcu-gotg-2': "Guardians of the Galaxy Vol. 2", 'mcu-aou': "Avengers: Age of Ultron", 'mcu-antman': "Ant-Man (film)", 'mcu-civil-war': "Captain America: Civil War", 'mcu-bw': "Black Widow (2021 film)", 'mcu-bp': "Black Panther (film)", 'mcu-spider-hc': "Spider-Man: Homecoming", 'mcu-ds': "Doctor Strange (2016 film)", 'mcu-ragnarok': "Thor: Ragnarok", 'mcu-antman-2': "Ant-Man and the Wasp", 'mcu-iw': "Avengers: Infinity War", 'mcu-cm': "Captain Marvel (film)", 'mcu-endgame': "Avengers: Endgame", 'mcu-ffh': "Spider-Man: Far From Home", 'mcu-wandavision': "WandaVision", 'mcu-fws': "The Falcon and the Winter Soldier", 'mcu-loki': "Loki (TV series)", 'mcu-shang': "Shang-Chi and the Legend of the Ten Rings", 'mcu-eternals': "Eternals (film)", 'mcu-hawkeye': "Hawkeye (2021 TV series)", 'mcu-nwh': "Spider-Man: No Way Home", 'mcu-moon-knight': "Moon Knight (TV series)", 'mcu-ds-2': "Doctor Strange in the Multiverse of Madness", 'mcu-ms-marvel': "Ms. Marvel (TV series)", 'mcu-thor-4': "Thor: Love and Thunder", 'mcu-she-hulk': "She-Hulk: Attorney at Law", 'mcu-bp-2': "Black Panther: Wakanda Forever", 'mcu-quantumania': "Ant-Man and the Wasp: Quantumania", 'mcu-gotg-3': "Guardians of the Galaxy Vol. 3", 'mcu-secret-invasion': "Secret Invasion (miniseries)", 'mcu-marvels': "The Marvels", 'mcu-echo': "Echo (miniseries)", 'mcu-dp-wolverine': "Deadpool & Wolverine", 'mcu-agatha': "Agatha All Along", 'mcu-cap-4': "Captain America: Brave New World", 'mcu-dd-ba': "Daredevil: Born Again", 'mcu-thunderbolts': "Thunderbolts*", 'mcu-ironheart': "Ironheart (miniseries)", 'mcu-ff': "The Fantastic Four: First Steps", 'mcu-wonder-man': "Wonder Man (miniseries)", 'mcu-spider-bnd': "Spider-Man: Brand New Day", 'mcu-doomsday': "Avengers: Doomsday", 'mcu-secret-wars': "Avengers: Secret Wars", 'mcu-yfnsm-2': "Your Friendly Neighborhood Spider-Man", 'mcu-xmen97': "X-Men '97", 'nf-daredevil': "Daredevil (TV series)", 'sony-spider-2002': "Spider-Man (2002 film)", 'sony-spider-2': "Spider-Man 2", 'sony-spiderverse': "Spider-Man: Into the Spider-Verse", 'sony-across': "Spider-Man: Across the Spider-Verse", 'sony-beyond': "Spider-Man: Beyond the Spider-Verse", 'sony-venom': "Venom (2018 film)", 'fox-xmen-dofp': "X-Men: Days of Future Past", 'fox-logan': "Logan (film)", 'fox-deadpool': "Deadpool (film)", 'fox-deadpool-2': "Deadpool 2", 'dcu-creature': "Creature Commandos (TV series)", 'dcu-superman': "Superman (2025 film)", 'dcu-peacemaker-2': "Peacemaker (TV series)", 'dceu-peacemaker': "Peacemaker (TV series)", 'dcu-supergirl': "Supergirl (film)", 'dcu-lanterns': "Lanterns (TV series)", 'dcu-clayface': "Clayface (film)", 'dcu-man-tomorrow': "Man of Tomorrow (film)", 'dc-batman-89': "Batman (1989 film)", 'dc-begins': "Batman Begins", 'dc-dark-knight': "The Dark Knight", 'dc-dkr': "The Dark Knight Rises", 'dc-the-batman': "The Batman (film)", 'dc-penguin': "The Penguin (TV series)", 'dc-batman-2': "The Batman Part II", 'dc-joker': "Joker (2019 film)", 'dc-joker-2': "Joker: Folie à Deux", 'dceu-mos': "Man of Steel (film)", 'dceu-bvs': "Batman v Superman: Dawn of Justice", 'dceu-ss': "Suicide Squad (film)", 'dceu-ww': "Wonder Woman (2017 film)", 'dceu-jl': "Justice League (film)", 'dceu-aquaman': "Aquaman (film)", 'dceu-shazam': "Shazam! (film)", 'dceu-bop': "Birds of Prey (2020 film)", 'dceu-ww84': "Wonder Woman 1984", 'dceu-zsjl': "Zack Snyder's Justice League", 'dceu-tss': "The Suicide Squad (film)", 'dceu-flash': "The Flash (film)", 'dceu-blue-beetle': "Blue Beetle (film)", 'dceu-aquaman-2': "Aquaman and the Lost Kingdom", 'dc-watchmen': "Watchmen (film)", 'dc-sandman': "The Sandman (TV series)", 'dc-v': "V for Vendetta (film)", 'sw-1': "Star Wars: Episode I – The Phantom Menace", 'sw-2': "Star Wars: Episode II – Attack of the Clones", 'sw-cw': "Star Wars: The Clone Wars (2008 TV series)", 'sw-3': "Star Wars: Episode III – Revenge of the Sith", 'sw-solo': "Solo: A Star Wars Story", 'sw-kenobi': "Obi-Wan Kenobi (TV series)", 'sw-andor': "Andor (TV series)", 'sw-rogue': "Rogue One", 'sw-4': "Star Wars (film)", 'sw-5': "The Empire Strikes Back", 'sw-6': "Return of the Jedi", 'sw-mando': "The Mandalorian", 'sw-boba': "The Book of Boba Fett", 'sw-skeleton': "Skeleton Crew", 'sw-ahsoka': "Ahsoka (TV series)", 'sw-mando-grogu': "The Mandalorian and Grogu", 'sw-7': "Star Wars: The Force Awakens", 'sw-8': "Star Wars: The Last Jedi", 'sw-9': "Star Wars: The Rise of Skywalker", 'sw-starfighter': "Star Wars: Starfighter", 'sw-acolyte': "The Acolyte", 'am-invincible': "Invincible (TV series)", 'am-the-boys': "The Boys (TV series)", 'nf-umbrella': "The Umbrella Academy (TV series)", 'am-twd': "The Walking Dead (TV series)", 'hb-hellboy': "Hellboy (2004 film)", 'sin-city-f': "Sin City (film)", 'kick-ass-f': "Kick-Ass (film)", 'tf-one': "Transformers One", 'tmnt-mm': "Teenage Mutant Ninja Turtles: Mutant Mayhem", 'tmnt-1990': "Teenage Mutant Ninja Turtles (1990 film)", 'tf-2007': "Transformers (film)", 'tf-bb': "Bumblebee (film)", 'tf-rotb': "Transformers: Rise of the Beasts", 'gij-roc': "G.I. Joe: The Rise of Cobra", 'gij-ret': "G.I. Joe: Retaliation", 'gij-snake': "Snake Eyes (2021 film)"};
+const WPA = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any';
+let WPM = null;
+function wpMap() {
+  if (WPM) return WPM;
+  WPM = (async () => {
+    const T = [...new Set(Object.values(WPT))], out = {};
+    for (let i = 0; i < T.length; i += 50) {
+      const ts = T.slice(i, i + 50), j = await getJ(WPA + '&redirects=1&pilimit=50&titles=' + encodeURIComponent(ts.join('|')), 12000);
+      if (!j || !j.query) throw new Error('Wikipedia antwortet nicht');
+      const q = j.query, mp = {}, img = {};
+      (q.normalized || []).concat(q.redirects || []).forEach(x => { mp[x.from] = x.to; });
+      (q.pages || []).forEach(pg => { if (pg.thumbnail) img[pg.title] = pg.thumbnail.source; });
+      ts.forEach(t => { let r = t; for (let k = 0; k < 3 && mp[r]; k++) r = mp[r]; out[t] = img[r] || ''; });
+    }
+    return out;
+  })();
+  WPM.catch(() => { WPM = null; });
+  return WPM;
+}
+async function wpFind(f) {
+  if (WPT[f.id]) return (await wpMap())[WPT[f.id]] || '';
+  const y = f.d.slice(0, 4), serie = f.t === 's';
+  const q = (FEN[f.id] || f.n.replace(/\s*\(.*\)/, '')) + (serie ? ' TV series' : ' ' + y + ' film');
+  const j = await getJ(WPA + '&prop=pageimages|description&generator=search&gsrlimit=6&gsrsearch=' + encodeURIComponent(q), 12000);
+  const P = (j && j.query && j.query.pages || []).sort((a, b) => a.index - b.index);
+  const hit = P.find(pg => pg.thumbnail && (serie ? /series|miniseries|show/i : new RegExp('\\b' + y + '\\b.*film|film.*\\b' + y + '\\b', 'i')).test(pg.description || ''));
+  return hit ? hit.thumbnail.source : '';
+}
 async function fpFind(f) {
   if (!navigator.onLine) throw new Error('offline');
+  try { const u = await wpFind(f); if (u) return u; } catch (e) { }
   const serie = f.t === 's', y = +f.d.slice(0, 4);
   const core = n => norm(n.replace(/\s*\((?!staffel)[^)]*\)/i, '').replace(/^marvel s /, '').replace(/\(staffel \d+\)/i, ''));
   for (const term of [f.n.replace(/\s*\(.*\)/, ''), FEN[f.id]].filter(Boolean)) {
@@ -466,6 +499,72 @@ function mySeeds() {
   for (const [id, m] of Object.entries(S.m)) { const f = FILMM[id]; if (f && m.st === 'seen' && (m.stars || 0) !== 0) { const w = wOf(m.stars); if (w > 0) fs.push([f, w * 0.8]); } }
   return [ss, fs];
 }
+/* ---------- Kommt bald: verfolgte Reihen ----------
+   S.set.fol = Reihen-Schlüssel (serKey), die Marvin verfolgt. Quellen: K.REL (im Katalog gepflegt, deutsche und US-Termine)
+   und die Nationalbibliothek (angekündigte deutsche Bände dieses und nächsten Jahres, gemerkt in localStorage longbox-rel). */
+const folOn = k => (S.set.fol || []).includes(k);
+const folName = k => SERM[k] ? SERM[k].n : groups()[k] ? groups()[k].n : k.replace(/^own:/, '');
+const vlShort = p => /panini/i.test(p) ? 'Panini' : /splitter/i.test(p) ? 'Splitter' : /cross ?cult/i.test(p) ? 'Cross Cult' : /carlsen/i.test(p) ? 'Carlsen' : /egmont/i.test(p) ? 'Egmont' : /schreiber/i.test(p) ? 'Schreiber & Leser' : String(p || '').split(/[:;]/).pop().trim().slice(0, 30);
+function relC() { try { return JSON.parse(localStorage.getItem('longbox-rel')) || {}; } catch (e) { return {}; } }
+function relPut(k, r) { const C = relC(); C[k] = { t: Date.now(), r }; try { localStorage.setItem('longbox-rel', JSON.stringify(C)); } catch (e) { } }
+async function relDnb(k) {
+  const name = folName(k).replace(/\s*\(.*\)/, '').replace(/["]/g, '').trim(), y = +today().slice(0, 4), head = norm(name);
+  const txt = await dnbSru('tit="' + name + '" and (jhr=' + y + ' or jhr=' + (y + 1) + ')'); if (!txt) return [];
+  const x = new DOMParser().parseFromString(txt, 'application/xml'), DC = 'http://purl.org/dc/elements/1.1/', out = [];
+  for (const rec of x.getElementsByTagNameNS('*', 'recordData')) {
+    const g = t => [...rec.getElementsByTagNameNS(DC, t)].map(e => e.textContent.trim()).filter(Boolean);
+    const t = dnbTitle(g('title')[0] || ''); if (!norm(t).startsWith(head)) continue;
+    const yr = +((g('date').join(' ').match(/\b(20\d\d)\b/) || [])[1] || 0); if (yr < y) continue;
+    const isbn = g('identifier').map(i => ((i.match(/97[89][\d-]{10,16}/) || [''])[0]).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i)) || '';
+    const n = volOf(t.slice(name.length)) || volOf(t) || 0;
+    if (out.some(o => (isbn && o.isbn === isbn) || (n && o.n === n))) continue;
+    out.push({ n, y: yr, isbn, v: vlShort(g('publisher').join(' ')), t });
+  }
+  return out;
+}
+const RELQ = new Set();
+async function relRun() {
+  if (!navigator.onLine || relRun.on) return; relRun.on = 1;
+  try {
+    const C = relC();
+    for (const k of (S.set.fol || [])) {
+      if (RELQ.has(k) || (C[k] && Date.now() - C[k].t < 3 * 864e5)) continue;
+      RELQ.add(k);
+      try { relPut(k, await relDnb(k)); if (['ent', 'ser', 'kat'].includes((U.st[U.st.length - 1] || {}).k || U.tab)) { U.keep = 1; render(); } } catch (e) { }
+    }
+  } finally { relRun.on = 0; }
+}
+// Kommende Bände aller verfolgten Reihen (ohne die, die schon in der Sammlung sind), nach Termin sortiert
+function relList(only) {
+  const td = today(), C = relC(), G = groups(), out = [];
+  for (const k of (only ? [only] : (S.set.fol || []))) {
+    const g = G[k], has = (n, l) => g && g.items.some(c => +c.n === +n && (l === 'us' ? c.lang === 'en' : c.lang !== 'en'));
+    const hasI = i => g && g.items.some(c => c.isbn === i);
+    for (const r of K.REL || []) if (r.s === k && r.d >= td && !has(r.n, r.l)) out.push({ k, n: r.n, d: r.d, m: r.m, l: r.l, v: r.v, t: r.t });
+    for (const r of (C[k] && C[k].r) || []) {
+      if (has(r.n, 'de') || (r.isbn && hasI(r.isbn))) continue;
+      if (out.some(o => o.k === k && o.l === 'de' && r.n && +o.n === +r.n)) continue;
+      out.push({ k, n: r.n, d: '', y: r.y, l: 'de', v: r.v, t: r.n ? '' : r.t, isbn: r.isbn });
+    }
+  }
+  return out.sort((a, b) => (a.d || a.y + '-12-31') < (b.d || b.y + '-12-31') ? -1 : 1);
+}
+const relWhen = x => x.d ? (x.m ? fmtM(x.d) : fmtD(x.d)) : x.y + ' angekündigt';
+const relLang = x => x.l === 'us' ? 'US-Ausgabe' : 'Deutsch';
+function relDays(x) { if (!x.d || x.m) return ''; const d = Math.round((new Date(x.d) - new Date(today())) / 864e5); return d <= 0 ? 'Heute' : d === 1 ? 'Morgen' : 'in ' + d + ' Tagen'; }
+function relCov(x, w, h) {
+  const s = SERM[x.k], t = folName(x.k).replace(/\s*\(.*\)/, '');
+  return cov({ t, n: x.n || '', pub: s ? s.pub : (groups()[x.k] || {}).pub || 'andere', img: x.isbn ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + x.isbn : '', sid: s && x.n && !x.isbn ? (x.l === 'de' ? x.k + '#' + x.n + '@de' : x.n > 1 ? x.k + '#' + x.n : x.k) : '' }, w, h);
+}
+const relTile = x => `<button class="tile" data-a="${groups()[x.k] ? 'ser' : 'kat'}" data-v="${esc(x.k)}">${relCov(x, 104, 156)}<div class="tn">${esc(folName(x.k))}${x.n ? ' ' + x.n : ''}${x.t ? ' ' + esc(x.t) : ''}</div><div class="tr">${relLang(x)}: ${relWhen(x)}${x.v ? ' · ' + esc(x.v) : ''}</div></button>`;
+function relRows(k) {
+  const L = relList(k); if (!L.length) return '';
+  return `<div class="sec"><h2>Kommt bald</h2><div class="sub">Angekündigte Bände. Termine können sich noch ändern.</div>${L.map((x, i) => {
+    const w = S.w.find(w => !w.got && (SERM[k] ? w.s === k : norm(w.sn) === norm(folName(k))) && +w.n === +x.n);
+    return `<div class="row" style="gap:12px;align-items:center;margin-top:12px">${relCov(x, 48, 72)}<div class="grow"><div class="b">${x.n ? 'Band ' + x.n : esc(x.t || folName(k))}${x.n && x.t ? ' · ' + esc(x.t) : ''}</div><div class="xs mut">${relLang(x)}: ${relWhen(x)}${x.v ? ' · ' + esc(x.v) : ''}${relDays(x) ? ' · ' + relDays(x) : ''}</div></div>${x.n && x.l === 'de' ? (w ? '<span class="xs mut">Auf der Wunschliste</span>' : `<button class="btn w" data-a="relw" data-v="${esc(k)}|${i}" style="height:38px;padding:0 12px;font-size:13px">Wunschliste</button>`) : ''}</div>`;
+  }).join('')}</div>`;
+}
+const folBtn = k => `<button class="btn w${folOn(k) ? ' on' : ''}" data-a="fol" data-v="${esc(k)}" aria-pressed="${folOn(k)}" style="width:100%;margin-top:10px;height:40px;font-size:14px">${folOn(k) ? ico('check', 16) + ' Du verfolgst neue Bände' : 'Neue Bände verfolgen'}</button>`;
 function nextUp() {
   // Weiter lesen bzw. kaufen: in jeder Reihe der nächste Band oder eine Lücke
   const out = [];
@@ -594,10 +693,12 @@ VIEWS.ser = v => {
   const fl = s ? filmsFor([s.id], s.ch, 4) : [];
   const c0 = g.items.find(c => c.img) || g.items[0];
   return `${hero(cCov(c0, 150, 225, 'big'), esc(pubName(g.pub)) + (s && s.line ? ' · ' + esc(K.LINE[s.line]) : ''), g.n, s ? esc(s.au.join(', ')) : '', nx ? `<button class="btn" data-a="quick" data-v="${esc(g.k)}|${nx.n}">Band ${nx.n} habe ich</button>${heartB('wquick', g.k + '|' + nx.n, !!nx.wished)}` : '')}
-  <div class="card" style="margin-top:18px"><div class="row" style="justify-content:space-between"><span class="b">${g.items.length} ${g.items.length === 1 ? 'Ausgabe' : 'Ausgaben'} · ${g.read} gelesen</span>${g.miss.length ? `<span class="xs b" style="color:var(--red)">Band ${g.miss.join(', ')} fehlt</span>` : ''}</div>
+  ${folBtn(g.k)}${folOn(g.k) ? (setTimeout(relRun, 50), '') : ''}
+  <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><span class="b">${g.items.length} ${g.items.length === 1 ? 'Ausgabe' : 'Ausgaben'} · ${g.read} gelesen</span>${g.miss.length ? `<span class="xs b" style="color:var(--red)">Band ${g.miss.join(', ')} fehlt</span>` : ''}</div>
   ${g.max > 1 ? `<div class="prog">${Array.from({ length: g.max }, (_, i) => `<i class="${g.miss.includes(i + 1) ? 'g' : ''}"></i>`).join('')}</div>` : ''}
   ${nx ? `<div class="xs mut" style="margin-top:8px">${nx.gap ? 'Lücke: Band ' + nx.n : 'Als Nächstes: Band ' + nx.n}${nx.wished ? (nx.wished.date ? ' · auf der Wunschliste, erscheint ' + fmtD(nx.wished.date) : ' · auf der Wunschliste') : ''}</div>` : ''}</div>
   <div class="sec"><h2>Deine Bände</h2><div class="hs">${g.items.map(c => `<button class="tile" data-a="cm" data-v="${c.id}">${cCov(c, 104, 156)}<div class="tn">${c.n ? 'Band ' + c.n : esc(c.t || serName(c))}</div><div class="tr">${STL[c.st]}${c.var ? ' · ' + esc(c.var) : ''}</div></button>`).join('')}${nx ? `<button class="tile" data-a="quick" data-v="${esc(g.k)}|${nx.n}" aria-label="Band ${nx.n} habe ich">${ghost('+', 104, 156)}<div class="tn">Band ${nx.n}</div><div class="tr">Fehlt</div></button>` : ''}</div></div>
+  ${folOn(g.k) ? relRows(g.k) : ''}
   ${recRow(r, 'Könnte dir auch gefallen', '')}
   ${filmRow(fl, 'Auf dem Bildschirm')}
   <button class="lk" data-a="rmser" data-v="${esc(g.k)}" style="color:var(--red);margin-top:18px">Ganze Reihe entfernen (${g.items.length} ${g.items.length === 1 ? 'Ausgabe' : 'Ausgaben'})</button>`;
@@ -662,7 +763,9 @@ VIEWS.kat = v => {
   const fl = filmsFor([s.id], s.ch, 4), r = recs([[s.id, 1, s.n]], [], 8);
   const tg = [s.f.includes('e') ? 'Guter Einstieg' : '', s.f.includes('k') ? 'Klassiker' : '', s.f.includes('1') ? 'Abgeschlossen' : ''].filter(Boolean);
   return `${hero(cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 150, 225, 'big'), esc(pubName(s.pub)) + (s.line ? ' · ' + esc(K.LINE[s.line]) : ''), s.n, esc(s.au.join(', ')), `<button class="btn" data-a="addser" data-v="${s.id}">Habe ich</button>${heartB('wser', s.id, !!w)}`)}
+  ${folBtn(s.id)}${folOn(s.id) ? (setTimeout(relRun, 50), '') : ''}
   ${tg.length ? `<div class="row" style="flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px">${tg.map(t => `<span class="pill l">${t}</span>`).join('')}</div>` : ''}${w ? '<div class="xs mut" style="text-align:center;margin-top:8px">Auf der Wunschliste</div>' : ''}
+  ${folOn(s.id) ? relRows(s.id) : ''}
   ${filmRow(fl, 'Auf dem Bildschirm')}
   ${recRow(r, 'Ähnlich', '')}
   <div class="sec"><a class="lk" href="https://www.google.de/search?q=${encodeURIComponent(s.n.replace(/\s*\(.*\)/, '') + ' Panini Comic')}" target="_blank" rel="noopener">Im Netz nach deutscher Ausgabe suchen</a></div>`;
@@ -767,9 +870,10 @@ VIEWS.ent = () => {
   const up = allFilms().filter(f => upcoming(f) && fm(f.id).st === 'want').sort((a, b) => a.d < b.d ? -1 : 1).slice(0, 3);
   const wsoon = S.w.filter(w => !w.got && w.date && w.date >= today()).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 3);
   const chs = Object.entries(K.CH);
-  const empty = !ss.length && !fs.length;
+  const empty = !ss.length && !fs.length, relL = relList();
   return `<h1 style="margin-top:4px">Entdecken</h1>
   ${empty ? `<div class="soft" style="margin-top:14px"><b>So lernt Longbox dich kennen</b><p class="sm" style="margin:4px 0 0">Trag deine Comics ein, bewerte sie mit Sternen und markiere Filme als gesehen. Je mehr du bewertest, desto besser passen die Vorschläge.</p></div>` : ''}
+  ${(S.set.fol || []).length ? (setTimeout(relRun, 50), relL.length ? `<div class="sec"><h2>Kommt bald</h2><div class="sub">Angekündigte Bände aus Reihen, die du verfolgst</div><div class="hs">${relL.slice(0, 14).map(relTile).join('')}</div></div>` : `<div class="sec"><h2>Kommt bald</h2><div class="sub">Für deine verfolgten Reihen ist gerade nichts angekündigt.</div></div>`) : Object.keys(groups()).length ? `<div class="soft" style="margin-top:16px"><b>Neue Bände nicht verpassen</b><p class="sm" style="margin:4px 0 0">Öffne eine Reihe und tippe auf „Neue Bände verfolgen“. Dann siehst du hier, was bald erscheint und wann es auf Deutsch kommt.</p></div>` : ''}
   ${nx.length ? `<div class="sec"><h2>Nächste Bände</h2><div class="sub">Was in deinen Reihen als Nächstes kommt oder fehlt</div><div class="hs">${nx.map(x => `<button class="tile" data-a="ser" data-v="${esc(x.g.k)}">${cov({ t: x.g.n.replace(/\s*\(.*\)/, ''), n: x.n, pub: x.g.pub }, 104, 156, x.gap ? '' : '')}<div class="tn">${esc(x.g.n)} ${x.n}</div><div class="tr" style="${x.gap ? 'color:var(--red);font-weight:700' : ''}">${x.gap ? 'Lücke in deiner Reihe' : x.wished ? (x.wished.date ? 'Erscheint ' + fmtD(x.wished.date) : 'Auf der Wunschliste') : 'Als Nächstes'}</div></button>`).join('')}</div></div>` : ''}
   ${recRow(r, 'Könnte dir gefallen', ss.length ? 'Aus deiner Sammlung, deinen Sternen und deinen Filmen' : 'Aus den Filmen, die du gesehen hast')}
   ${fav && fr.length ? recRow(fr, 'Weil du ' + FILMM[fav[0]].n + ' magst', 'Diese Comics passen dazu') : ''}
@@ -1342,6 +1446,17 @@ const H = {
     S.w.push({ id: uid(), s: c0.s, sn: c0.s ? '' : g.n, pub: g.pub, n: +n, date: '', note: '', at: Date.now() }); save();
     toast('Band ' + n + ' steht auf der Wunschliste. Trag dort den Termin ein.'); U.keep = 1; render();
   },
+  fol(v) {
+    const on = folOn(v); S.set.fol = (S.set.fol || []).filter(k => k !== v);
+    if (!on) { S.set.fol.push(v); toast('Du verfolgst ' + folName(v) + '. Neue Bände stehen in Entdecken unter „Kommt bald“.'); setTimeout(relRun, 50); } else toast('Du verfolgst ' + folName(v) + ' nicht mehr.');
+    save(); U.keep = 1; render();
+  },
+  relw(v) {
+    const [k, i] = v.split('|'), x = relList(k)[+i]; if (!x) return;
+    const s = SERM[k], g = groups()[k];
+    S.w.push({ id: uid(), s: s ? k : '', sn: s ? '' : folName(k), pub: s ? s.pub : g ? g.pub : 'andere', n: x.n || '', date: x.d && !x.m ? x.d : '', note: [x.v, x.d ? '' : x.y ? 'angekündigt für ' + x.y : '', x.m ? 'erscheint ' + fmtM(x.d) : ''].filter(Boolean).join(', '), at: Date.now() });
+    save(); toast('Auf der Wunschliste' + (x.d && !x.m ? ', mit Termin.' : '.')); U.keep = 1; render();
+  },
   wser(v) { const s = SERM[v]; S.w.push({ id: uid(), s: v, pub: s.pub, n: s.f.includes('1') ? '' : 1, date: '', note: '', at: Date.now() }); save(); toast('Auf der Wunschliste.'); U.keep = 1; render(); },
   wadd() { U.wf = { id: uid(), s: '', sn: '', n: '', date: '', note: '', link: '' }; go({ k: 'wnew' }); },
   wsave() {
@@ -1435,6 +1550,7 @@ const H = {
     R.push(['Gerät', navigator.onLine ? 'online' : 'offline']);
     await step('Filmsuche normal', async () => { const j = await getJ(itu, 9000); return j ? (j.results || []).length + ' Treffer' : 'keine Antwort'; });
     await step('Filmsuche (zweiter Weg)', async () => { const cb = '__itt' + Date.now(); const j = await new Promise((res, rej) => { const sc = document.createElement('script'); const tm = setTimeout(() => { sc.remove(); rej(new Error('keine Antwort')); }, 9000); window[cb] = j => { clearTimeout(tm); sc.remove(); res(j); }; sc.onerror = () => { clearTimeout(tm); rej(new Error('gesperrt')); }; sc.src = itu + '&callback=' + cb; document.head.appendChild(sc); }); const r = (j.results || []).find(x => x.artworkUrl100); return (j.results || []).length + ' Treffer' + (r ? ', Plakat: ' + await img(r.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.')) : ''); });
+    await step('Wikipedia-Plakate', async () => { WPM = null; const m = await wpMap(); const n = Object.values(m).filter(Boolean).length; return n + ' von ' + Object.keys(m).length + ' Plakaten' + (m[WPT['mcu-iron-man']] ? ', Iron Man: ' + await img(m[WPT['mcu-iron-man']]) : ''); });
     await step('Open Library', async () => { const j = await getJ('https://openlibrary.org/search.json?limit=3&fields=title,cover_i&q=absolute+batman', 9000); return j ? (j.docs || []).length + ' Treffer' : 'keine Antwort'; });
     await step('Nationalbibliothek', async () => { const r = await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=1&query=' + encodeURIComponent('tit="Absolute Batman"')); return 'Antwort ' + r.status; });
     await step('Steam-Bild', () => img('https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/header.jpg'));

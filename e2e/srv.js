@@ -19,7 +19,7 @@ async function serve(ctx, opts = {}) {
   await ctx.route('https://services.dnb.de/**', r => {
     if (BOOKS.__down || BOOKS.__cors) return r.abort();
     const qq = decodeURIComponent(new URL(r.request().url()).searchParams.get('query') || '');
-    if (/^tit=/.test(qq)) { BOOKS.__dnbq = (BOOKS.__dnbq || 0) + 1; const L = BOOKS.__dnbtit || []; return r.fulfill({ status: 200, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' }, body: `<?xml version="1.0" encoding="UTF-8"?><searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><records>${L.map(b => `<record><recordData><dc xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${b.title.replace(/&/g, '&amp;')}</dc:title><dc:publisher>${b.publisher || ''}</dc:publisher><dc:identifier>${b.isbn}</dc:identifier></dc></recordData></record>`).join('')}</records></searchRetrieveResponse>` }); }
+    if (/^tit=/.test(qq)) { BOOKS.__dnbq = (BOOKS.__dnbq || 0) + 1; BOOKS.__dnblast = (BOOKS.__dnblast || '') + ' ' + qq; const L = BOOKS.__dnbtit || []; return r.fulfill({ status: 200, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' }, body: `<?xml version="1.0" encoding="UTF-8"?><searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><records>${L.map(b => `<record><recordData><dc xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${b.title.replace(/&/g, '&amp;')}</dc:title><dc:publisher>${b.publisher || ''}</dc:publisher><dc:identifier>${b.isbn}</dc:identifier>${b.date ? `<dc:date>${b.date}</dc:date>` : ''}</dc></recordData></record>`).join('')}</records></searchRetrieveResponse>` }); }
     const isbn = (decodeURIComponent(new URL(r.request().url()).searchParams.get('query') || '').match(/\d{13}/) || [''])[0], b = BOOKS[isbn] && BOOKS[isbn].dnb;
     const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const rec = b ? `<record><recordSchema>oai_dc</recordSchema><recordData><dc xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${x(b.title)}</dc:title>${(b.creator || []).map(c => `<dc:creator>${x(c)}</dc:creator>`).join('')}<dc:publisher>${x(b.publisher || '')}</dc:publisher><dc:date>${b.date || ''}</dc:date><dc:language>ger</dc:language><dc:identifier>${isbn}</dc:identifier></dc></recordData></record>` : '';
@@ -73,6 +73,17 @@ async function serve(ctx, opts = {}) {
     // BOOKS.__itnocors: ohne CORS-Kopfzeile wie im echten Browser möglich, dann hilft nur JSONP
     if (cb) return r.fulfill({ status: 200, contentType: 'text/javascript', body: cb + '(' + j + ');' });
     r.fulfill({ status: 200, contentType: 'application/json', headers: BOOKS.__itnocors ? {} : { 'access-control-allow-origin': '*' }, body: j }); });
+  // Wikipedia: BOOKS.__wp = {Artikeltitel: Bild-URL}, BOOKS.__wpr = {von: nach} (Weiterleitungen), BOOKS.__wps = Suchtreffer [{title, description, thumbnail}]
+  await ctx.route('https://en.wikipedia.org/**', r => {
+    if (BOOKS.__down || BOOKS.__wpdown) return r.abort();
+    const u = new URL(r.request().url()); BOOKS.__wpq = (BOOKS.__wpq || 0) + 1;
+    const W = BOOKS.__wp || {}, RR = BOOKS.__wpr || {};
+    let q;
+    if (u.searchParams.get('generator') === 'search') { BOOKS.__wpsq = u.searchParams.get('gsrsearch'); q = { pages: (BOOKS.__wps || []).map((p, i) => Object.assign({ index: i + 1 }, p)) }; }
+    else { const T = (u.searchParams.get('titles') || '').split('|'); const red = T.filter(t => RR[t]).map(t => ({ from: t, to: RR[t] })); q = { redirects: red, pages: T.map(t => RR[t] || t).map(t => W[t] ? { title: t, thumbnail: { source: W[t] } } : { title: t }) }; }
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: q }) });
+  });
+  await ctx.route('https://upload.wikimedia.org/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#6a3"/></svg>' }));
   await ctx.route('https://is1-ssl.mzstatic.com/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#c83"/></svg>' }));
   // Cover-Suche (Open Library search.json): BOOKS.__olsearch = [{title, cover_i, author_name}]
   await ctx.route('https://covers.openlibrary.org/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192"><rect width="128" height="192" fill="#38c"/></svg>' }));
