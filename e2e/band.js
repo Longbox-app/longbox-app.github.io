@@ -37,7 +37,7 @@ BOOKS.__itunes = { 'Batman v Superman: Dawn of Justice': [{ trackName: 'Batman v
   t(await p.evaluate(() => !document.querySelector('.soft .cov img')), 'Absolute Evil: Roman einer anderen Autorin wird nicht genommen');
   // Filmplakate auf der Comic-Seite ("Auf dem Bildschirm"), auch wenn der Browser die iTunes-Abfrage sperrt (JSONP)
   BOOKS.__itnocors = 1;
-  await p.evaluate(() => { localStorage.removeItem('longbox-cv-it'); const C = JSON.parse(localStorage.getItem('longbox-covers2')); C['f:bvs'] = { u: '', t: Date.now() }; localStorage.setItem('longbox-covers2', JSON.stringify(C)); SCOV = null; U.st = [{ k: 'kat', id: 'abs-ev' }]; render(); });
+  await p.evaluate(() => { localStorage.removeItem('longbox-cv-it2'); const C = JSON.parse(localStorage.getItem('longbox-covers2')); C['f:bvs'] = { u: '', t: Date.now() }; localStorage.setItem('longbox-covers2', JSON.stringify(C)); SCOV = null; U.st = [{ k: 'kat', id: 'abs-ev' }]; render(); });
   await p.waitForTimeout(2000);
   const fid = await p.evaluate(() => K.FILM.find(f => /Dawn of Justice/.test(f.n)).id);
   t(await p.evaluate(fid => [...document.querySelectorAll('.fl .cov img')].some(i => /bvs\/600x600bb/.test(i.src)) && /bvs/.test(JSON.parse(localStorage.getItem('longbox-covers2'))['f:' + fid].u), fid), 'Comic-Seite: Filmplakat trotz gesperrter Abfrage, alter leerer Treffer vergessen');

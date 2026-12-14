@@ -1,0 +1,32 @@
+// Spielbilder (Steam) und Cover-Prüfung im Menü. node e2e/gm2.js
+const { chromium } = require('playwright');
+const { serve, URL, BOOKS } = require('./srv');
+let ok = 0, bad = 0;
+const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER:', m); } };
+BOOKS.__itunes = { 'Iron Man': [{ trackName: 'Iron Man', artworkUrl100: 'https://is1-ssl.mzstatic.com/im/100x100bb.jpg' }] };
+(async () => {
+  const br = await chromium.launch();
+  const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
+  await serve(ctx);
+  const IMG = '<svg xmlns="http://www.w3.org/2000/svg" width="460" height="215"><rect width="460" height="215" fill="#246"/></svg>';
+  await ctx.route('https://shared.cloudflare.steamstatic.com/**', r => r.request().url().includes('/1817070/') || r.request().url().includes('/35140/') ? r.fulfill({ status: 200, contentType: 'image/svg+xml', body: IMG }) : r.fulfill({ status: 404, body: '' }));
+  await ctx.route('https://cdn.akamai.steamstatic.com/**', r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: IMG }));
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|40[04]/i.test(m.text())) errs.push(m.text()); });
+  await p.goto(URL); await p.waitForTimeout(500);
+  await p.evaluate(() => { U.tab = 'ent'; U.st = []; render(); }); await p.waitForTimeout(1200);
+  const n = await p.evaluate(() => [...document.querySelectorAll('.tile.gt .cov img')].filter(i => i.complete && i.naturalWidth).length);
+  t(n >= 3, 'Entdecken: Spiele mit Bild (' + n + ')');
+  await p.evaluate(() => { U.st = [{ k: 'gm', id: 'g-wolf' }]; render(); }); await p.waitForTimeout(800);
+  t(await p.evaluate(() => { const i = document.querySelector('.soft .cov img'); return i && i.complete && i.naturalWidth > 0 && /akamai.*250320/.test(i.src); }), 'Spielseite: Ersatzadresse, wenn das erste Bild fehlt');
+  await p.evaluate(() => { U.st = [{ k: 'gm', id: 'g-wolverine' }]; render(); });
+  t(await p.evaluate(() => !document.querySelector('.soft .cov')), 'Spiel ohne Steam: kein leeres Bild');
+  await p.evaluate(() => { U.st = [{ k: 'menu' }]; render(); });
+  await p.locator('[data-a="cvtest"]').click(); await p.waitForFunction(() => U.cvt && !U.cvt.run, null, { timeout: 30000 }).catch(() => {});
+  const tx = await p.evaluate(() => document.body.innerText);
+  t(/Filmsuche \(zweiter Weg\): 1 Treffer, Plakat: Bild geladen/.test(tx), 'Prüfung: Filmsuche mit Plakat');
+  t(/Steam-Bild: Bild geladen/.test(tx) && /Open Library: /.test(tx) && /Gemerkt: /.test(tx), 'Prüfung: alle Zeilen');
+  t(!errs.length, 'keine JS-Fehler ' + errs.join(' | '));
+  console.log(ok + ' ok, ' + bad + ' Fehler');
+  await br.close(); process.exit(bad ? 1 : 0);
+})();

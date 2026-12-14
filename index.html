@@ -227,7 +227,7 @@ function cov(o, w = 104, h = 156, cls = '') {
   const fs = Math.max(8, Math.min(Math.round(w / 7), Math.floor((w - 12) / (lw * 0.52)))), ns = Math.round(w / 3.6);
   const bg = COVC[hashN(norm(o.t)) % COVC.length];
   if (!o.img && o.sid) o.img = serImg(o.sid);
-  const img = o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+  const img = o.img ? `<img src="${esc(o.img)}"${o.img2 ? ` data-b="${esc(o.img2)}"` : ''} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.b){this.src=this.dataset.b;this.dataset.b=''}else this.remove()">` : '';
   return `<div class="cov ${cls}"${o.sid && !o.img ? ` data-sc="${esc(o.sid)}"` : ''} style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
 }
 function ghost(n, w = 44, h = 66) { return `<div class="cov ghost" style="width:${w}px;height:${h}px" aria-hidden="true"><div class="cn" style="font-size:${Math.round(w / 2.6)}px">${esc(n)}</div></div>`; }
@@ -250,7 +250,7 @@ function scLoad() {
   if (!SCOV) {
     try { localStorage.removeItem('longbox-covers'); SCOV = JSON.parse(localStorage.getItem('longbox-covers2') || '{}'); } catch (e) { SCOV = {}; }
     // Einmalig: leere Treffer vergessen (Filmplakate und Apple Books scheiterten vorher an der Browser-Sperre)
-    if (!localStorage.getItem('longbox-cv-it')) { for (const k in SCOV) if (!SCOV[k].u) delete SCOV[k]; try { localStorage.setItem('longbox-covers2', JSON.stringify(SCOV)); localStorage.setItem('longbox-cv-it', '1'); } catch (e) { } }
+    if (!localStorage.getItem('longbox-cv-it2')) { for (const k in SCOV) if (!SCOV[k].u) delete SCOV[k]; try { localStorage.setItem('longbox-covers2', JSON.stringify(SCOV)); localStorage.setItem('longbox-cv-it2', '1'); } catch (e) { } }
   }
   return SCOV;
 }
@@ -310,8 +310,10 @@ async function scRun() {
   }
 }
 // iTunes-Suche: erst normal, sonst als JSONP (die Suche erlaubt Browser-Abfragen nicht immer, mit callback klappt es immer)
-let ITN = 0;
+let ITN = 0, ITT = 0;
 async function itJ(url, ms = 9000) {
+  // Apple erlaubt etwa 20 Suchen pro Minute: Abstand halten, sonst sperrt die Suche eine Weile
+  const w = Math.max(0, ITT - Date.now()); ITT = Math.max(ITT, Date.now()) + (window.__itgap ?? 3100); if (w) await new Promise(r => setTimeout(r, w));
   try { const j = await getJ(url, ms); if (j) return j; } catch (e) { }
   return new Promise((res, rej) => {
     const cb = '__it' + (++ITN) + '_' + Date.now(), sc = document.createElement('script');
@@ -799,7 +801,11 @@ function gRecs(seedSer, seedFilms, lim = 10) {
     .map(([id, o]) => ({ g: GAMEM[id], why: o.why, v: o.v * Math.pow(GAMEM[id].mc / 80, 4) }))
     .sort((a, b) => b.v - a.v || b.g.mc - a.g.mc).slice(0, lim);
 }
-const gTile = (g, why) => `<button class="tile gt" data-a="gm" data-v="${g.id}"><div style="position:relative">${cov({ t: g.n.replace(/^Marvel's |^Star Wars:? /, ''), pub: g.u === 'sw' ? 'starwars' : g.u }, 150, 92)}<div style="position:absolute;right:6px;bottom:6px">${mcBox(g.mc, 30)}</div></div><div class="tn">${esc(g.n)}</div><div class="tr">${gmOf(g.id).st === 'want' ? 'Will ich spielen' : esc(why)}</div></button>`;
+// Spielbilder: Steam-Titelbild (header.jpg, 460x215) über die Steam-App-Nummer, ohne Abfrage. Ohne Steam-Fassung bleibt es gezeichnet.
+const GST = { 'g-arkham-asylum': 35140, 'g-arkham-city': 200260, 'g-arkham-knight': 208650, 'g-gotham-knights': 1496790, 'g-injustice-2': 627270, 'g-ssktjl': 315210, 'g-lego-dc': 829110, 'g-spidey-2018': 1817070, 'g-spidey-miles': 1817190, 'g-spidey-2': 2651280, 'g-gotg': 1088850, 'g-midnight-suns': 368260, 'g-mvc-inf': 493840, 'g-lego-avengers': 647830, 'g-avengers': 997070, 'g-rivals': 2767030, 'g-jedi-fo': 1172380, 'g-jedi-survivor': 1774580, 'g-squadrons': 1222730, 'g-outlaws': 2842040, 'g-lego-sw': 920210, 'g-kotor': 32370, 'g-bf2': 1237950, 'g-invincible': 2060870, 'g-twd': 1449690, 'g-wolf': 250320, 'g-tmnt': 1361510, 'g-sifu': 2138710, 'g-sunset': 847370, 'g-prototype': 10150, 'g-hifi': 1817230 };
+const gImg = g => GST[g.id] ? { img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/' + GST[g.id] + '/header.jpg', img2: 'https://cdn.akamai.steamstatic.com/steam/apps/' + GST[g.id] + '/header.jpg' } : {};
+const gCov = (g, w, h) => cov(Object.assign({ t: g.n.replace(/^Marvel's |^Star Wars:? /, ''), pub: g.u === 'sw' ? 'starwars' : g.u }, gImg(g)), w, h);
+const gTile = (g, why) => `<button class="tile gt" data-a="gm" data-v="${g.id}"><div style="position:relative">${gCov(g, 150, 92)}<div style="position:absolute;right:6px;bottom:6px">${mcBox(g.mc, 30)}</div></div><div class="tn">${esc(g.n)}</div><div class="tr">${gmOf(g.id).st === 'want' ? 'Will ich spielen' : esc(why)}</div></button>`;
 function gRow(list, title, sub) {
   if (!list.length) return '';
   return `<div class="sec"><h2>${esc(title)}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}<div class="hs">${list.map(x => gTile(x.g, x.why)).join('')}</div></div>`;
@@ -816,7 +822,7 @@ VIEWS.gm = v => {
   const fl = g.fl.map(id => FILMM[id]).filter(Boolean);
   const ch = g.ch.filter(x => K.CH[x]);
   const sim = K.GAME.filter(x => x.id !== g.id && (x.u === g.u || x.ch.some(c => g.ch.includes(c)))).sort((a, b) => (b.ch.filter(c => g.ch.includes(c)).length - a.ch.filter(c => g.ch.includes(c)).length) || b.mc - a.mc).slice(0, 8);
-  return `<div class="soft" style="margin-top:6px"><span class="pill">SPIEL · ${g.y}</span><h1 style="font-size:26px;margin-top:8px">${esc(g.n.toUpperCase())}</h1><p class="sm" style="margin:6px 0 0">${esc(g.d)}</p>
+  return `<div class="soft" style="margin-top:6px">${GST[g.id] ? `<div style="margin:-2px 0 12px">${gCov(g, 300, 140).replace('style="width:300px;height:140px', 'style="width:100%;height:auto;aspect-ratio:460/215')}</div>` : ''}<span class="pill">SPIEL · ${g.y}</span><h1 style="font-size:26px;margin-top:8px">${esc(g.n.toUpperCase())}</h1><p class="sm" style="margin:6px 0 0">${esc(g.d)}</p>
   <div class="row" style="gap:10px;margin-top:12px">${mcBox(g.mc, 44)}<div class="xs"><b>Metacritic ${g.mc}</b><br><span class="mut">${g.mc >= 90 ? 'Herausragend' : g.mc >= 75 ? 'Sehr gut' : g.mc >= 61 ? 'Gut' : 'Gemischt'}, Kritiker-Wertung</span></div></div>
   <div class="xs mut" style="margin-top:10px">Für ${esc(g.pf)}</div></div>
   <div class="seg" style="margin-top:16px"><button class="${st === 'want' ? 'on' : ''}" data-a="gst" data-v="want">Will ich spielen</button><button class="${st === 'done' ? 'on' : ''}" data-a="gst" data-v="done">Gespielt</button><button class="${st === 'no' ? 'on' : ''}" data-a="gst" data-v="no">Nichts für mich</button></div>
@@ -1246,6 +1252,7 @@ VIEWS.menu = () => `<h1 style="margin:6px 0 14px">MENÜ</h1>
   <div class="card col" style="gap:4px"><h2 style="font-size:18px">Einstellungen</h2>
    <label class="sw"><span><b>Regal-Ansicht</b><br><span class="xs mut">In der Sammlung zwischen Liste und Regal wechseln</span></span><input type="checkbox" data-a2="shelf" ${S.set.shelf ? 'checked' : ''}></label></div>
   <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.k).length} Karten, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
+  <div class="card col" style="gap:8px"><h2 style="font-size:18px">Cover und Plakate prüfen</h2><p class="sm mut" style="margin:0">Fehlen Bilder, prüft das, welche Bildquellen dein Gerät erreicht. Mach dann ein Bildschirmfoto.</p>${U.cvt ? `<div class="col sm" style="gap:2px">${U.cvt.map(r => `<div><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join('')}</div>` : ''}<button class="btn w" data-a="cvtest">${U.cvt && U.cvt.run ? 'Prüfe …' : 'Jetzt prüfen'}</button></div>
   <button class="lk" data-a="legal">Datenschutz und Impressum</button>
   <p class="xs mut">Longbox · Buchdaten von Deutscher Nationalbibliothek, lobid, Google Books und Open Library. Kartendaten von Scryfall, YGOPRODeck und TCGdex. Filmtermine, Kritiker-Werte (Rotten Tomatoes, Metacritic) und Spiele-Wertungen ohne Gewähr, Stand ${fmtD(K.STAND)}. Sie werden alle zwei Wochen geprüft.</p></div>`;
 VIEWS.legal = () => {
@@ -1402,6 +1409,21 @@ const H = {
     save(); U.st = [{ k: 'fl', id }]; render();
   },
   fdel(v) { delete S.of[v]; delete S.m[v]; save(); U.st = []; render(); },
+  async cvtest() {
+    if (U.cvt && U.cvt.run) return;
+    const R = []; R.run = 1; U.cvt = R; U.keep = 1; render();
+    const step = async (n, f) => { const t0 = Date.now(); try { R.push([n, (await f()) + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)']); } catch (e) { R.push([n, 'Fehler: ' + (e && e.message || e)]); } U.keep = 1; render(); };
+    const img = u => new Promise(res => { const im = new Image(); const tm = setTimeout(() => res('keine Antwort'), 9000); im.onload = () => { clearTimeout(tm); res(im.naturalWidth > 20 ? 'Bild geladen (' + im.naturalWidth + ' px)' : 'nur Platzhalter'); }; im.onerror = () => { clearTimeout(tm); res('Bild lädt nicht'); }; im.src = u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(); });
+    const itu = 'https://itunes.apple.com/search?country=de&limit=5&media=movie&entity=movie&term=' + encodeURIComponent('Iron Man');
+    R.push(['Gerät', navigator.onLine ? 'online' : 'offline']);
+    await step('Filmsuche normal', async () => { const j = await getJ(itu, 9000); return j ? (j.results || []).length + ' Treffer' : 'keine Antwort'; });
+    await step('Filmsuche (zweiter Weg)', async () => { const cb = '__itt' + Date.now(); const j = await new Promise((res, rej) => { const sc = document.createElement('script'); const tm = setTimeout(() => { sc.remove(); rej(new Error('keine Antwort')); }, 9000); window[cb] = j => { clearTimeout(tm); sc.remove(); res(j); }; sc.onerror = () => { clearTimeout(tm); rej(new Error('gesperrt')); }; sc.src = itu + '&callback=' + cb; document.head.appendChild(sc); }); const r = (j.results || []).find(x => x.artworkUrl100); return (j.results || []).length + ' Treffer' + (r ? ', Plakat: ' + await img(r.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.')) : ''); });
+    await step('Open Library', async () => { const j = await getJ('https://openlibrary.org/search.json?limit=3&fields=title,cover_i&q=absolute+batman', 9000); return j ? (j.docs || []).length + ' Treffer' : 'keine Antwort'; });
+    await step('Nationalbibliothek', async () => { const r = await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=1&query=' + encodeURIComponent('tit="Absolute Batman"')); return 'Antwort ' + r.status; });
+    await step('Steam-Bild', () => img('https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/header.jpg'));
+    const C = scLoad(), ks = Object.keys(C); R.push(['Gemerkt', ks.filter(k => C[k].u).length + ' Bilder, ' + ks.filter(k => !C[k].u).length + ' ohne Treffer']);
+    R.run = 0; U.keep = 1; render();
+  },
   exp() {
     const blob = new Blob([JSON.stringify({ app: 'Longbox', at: new Date().toISOString(), konto: CL.email || null, daten: S }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'longbox-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();

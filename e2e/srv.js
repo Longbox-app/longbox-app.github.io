@@ -8,6 +8,7 @@ const BOOKS = {};
 const CARDS = { mtg: [], ygo: [], ygoSets: [], pkm: [], pkmSets: {}, log: [] };
 function tick() { DB.t = Math.max(DB.t + 1, Date.now()); return new Date(DB.t).toISOString(); }
 async function serve(ctx, opts = {}) {
+  await ctx.addInitScript(() => { window.__itgap = 0; });
   await ctx.route('https://www.googleapis.com/**', r => {
     const isbn = (new URL(r.request().url()).searchParams.get('q') || '').replace('isbn:', ''), b = BOOKS[isbn];
     if (BOOKS.__down || BOOKS.__cors) return r.abort();
