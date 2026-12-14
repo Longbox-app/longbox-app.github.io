@@ -85,6 +85,8 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:70
 .rt{margin-top:14px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--bg,#fff)}
 .rtp{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 8px;border-radius:6px;color:#fff;font-weight:700;font-size:15px;border:2px solid var(--ink)}
 .tile.gt{width:150px}
+.ckb{width:26px;height:26px;flex:none;border:2px solid var(--ink);border-radius:7px;display:flex;align-items:center;justify-content:center;background:#fff}
+.ckb.on{background:var(--yel)}
 .tile{width:104px;flex:none;background:none;border:none;padding:0;text-align:left}
 .tile .tn{font-size:12px;font-weight:700;margin-top:6px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .tr{font-size:11px;color:var(--mut);line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -192,7 +194,7 @@ async function kvSet(k, v) { const d = await idb(); return new Promise((ok, no) 
 /* Zustand. c: Comics {id: Teil}, m: Filme/Serien {film-id: {st, stars, own, at}}, of: eigene Filme, w: Wunschliste, set: Einstellungen */
 const DEF = { v: 1, c: {}, m: {}, of: {}, w: [], k: {}, gm: {}, set: { shelf: 1, view: 'list' } };
 let S = clone(DEF);
-const U = { tab: 'samm', st: [], q: '', pub: '', fw: 'marvel', fo: 'rel', toast: null };
+const U = { tab: 'samm', st: [], sel: [], selM: false, q: '', pub: '', fw: 'marvel', fo: 'rel', toast: null };
 function fixS() {
   for (const k of Object.keys(DEF)) if (S[k] == null) S[k] = clone(DEF[k]);
   S.set = Object.assign(clone(DEF.set), S.set || {});
@@ -402,7 +404,9 @@ VIEWS.samm = () => {
   <div style="position:relative;margin:14px 0 10px"><input class="in" id="q" type="search" placeholder="Suchen: Titel, Reihe, Autor" value="${esc(U.q)}" autocomplete="off" style="padding-left:40px"><span style="position:absolute;left:12px;top:13px">${ico('search', 18)}</span></div>
   <div class="chips"><button class="chip ${!U.pub ? 'on' : ''}" data-a="pub" data-v="">Alle</button>${pubs.map(p => `<button class="chip ${U.pub === p ? 'on' : ''}" data-a="pub" data-v="${p}">${esc(pubName(p))}</button>`).join('')}</div>
   ${S.set.shelf ? `<div class="seg" style="margin:10px 0 6px"><button class="${!shelfOn ? 'on' : ''}" data-a="sview" data-v="list">Liste</button><button class="${shelfOn ? 'on' : ''}" data-a="sview" data-v="shelf">Regal</button></div>` : ''}
-  <div id="sl">${shelfOn ? shelfHTML(L) : listHTML(L)}</div>`;
+  <div class="row" style="justify-content:flex-end;margin-top:6px">${U.selM ? `<button class="lk" data-a="selall">${U.sel.length === L.length ? 'Keine auswählen' : 'Alle auswählen'}</button><button class="lk" data-a="selm" style="margin-left:14px">Fertig</button>` : `<button class="lk" data-a="selm">Auswählen und entfernen</button>`}</div>
+  <div id="sl">${shelfOn && !U.selM ? shelfHTML(L) : listHTML(L)}</div>
+  ${U.selM ? `<div class="sbar"><button class="btn sh full" data-a="rmsel" ${U.sel.length ? '' : 'disabled style="opacity:.4"'} style="background:var(--red);color:#fff">${U.sel.length ? U.sel.length + (U.sel.length === 1 ? ' Reihe' : ' Reihen') + ' entfernen' : 'Reihen antippen zum Auswählen'}</button></div>` : ''}`;
 };
 function listHTML(L) {
   if (!L.length) return `<p class="sm mut" style="margin-top:20px">Nichts gefunden.</p>`;
@@ -410,7 +414,8 @@ function listHTML(L) {
     const c0 = g.items[g.items.length - 1];
     const nums = g.items.map(c => c.n).filter(Boolean);
     const info = nums.length ? (nums.length === 1 ? 'Band ' + nums[0] : 'Band ' + [...new Set(nums)].sort((a, b) => a - b).join(', ')) : g.items.length + (g.items.length === 1 ? ' Ausgabe' : ' Ausgaben');
-    return `<button class="li" data-a="ser" data-v="${esc(g.k)}">${cCov(c0, 48, 72)}<div class="grow"><div class="xs b" style="color:${pubCol(g.pub)}">${esc(pubName(g.pub).toUpperCase())}</div><div class="b" style="line-height:1.25">${esc(g.n)}</div><div class="xs mut">${esc(info)}${g.miss.length ? ` · <span style="color:var(--red);font-weight:700">Band ${g.miss.join(', ')} fehlt</span>` : ''}</div>${g.stars ? starsRO(Math.round(g.stars), 12) : ''}</div><span class="xs b">${g.read}/${g.items.length}</span></button>`;
+    const sel = U.selM && U.sel.includes(g.k);
+    return `<button class="li${U.selM ? ' selm' : ''}" data-a="${U.selM ? 'selg' : 'ser'}" data-v="${esc(g.k)}" ${U.selM ? `aria-pressed="${sel}"` : ''}>${U.selM ? `<span class="ckb ${sel ? 'on' : ''}">${sel ? ico('check', 16, '#14161c') : ''}</span>` : ''}${cCov(c0, 48, 72)}<div class="grow"><div class="xs b" style="color:${pubCol(g.pub)}">${esc(pubName(g.pub).toUpperCase())}</div><div class="b" style="line-height:1.25">${esc(g.n)}</div><div class="xs mut">${esc(info)}${g.miss.length ? ` · <span style="color:var(--red);font-weight:700">Band ${g.miss.join(', ')} fehlt</span>` : ''}</div>${g.stars ? starsRO(Math.round(g.stars), 12) : ''}</div><span class="xs b">${g.read}/${g.items.length}</span></button>`;
   }).join('')}</div>`;
 }
 function shelfHTML(L) {
@@ -440,7 +445,8 @@ VIEWS.ser = v => {
   <div class="row" style="margin-top:10px"><button class="btn w" data-a="quick" data-v="${esc(g.k)}|${nx.n}" style="flex:1">Habe ich</button>${nx.wished ? '' : `<button class="btn" data-a="wquick" data-v="${esc(g.k)}|${nx.n}" style="flex:1">Wunschliste</button>`}</div>` : ''}</div>
   <div class="sec"><h2>Deine Bände</h2><div class="hs">${g.items.map(c => `<button class="tile" data-a="cm" data-v="${c.id}">${cCov(c, 104, 156)}<div class="tn">${c.n ? 'Band ' + c.n : esc(c.t || serName(c))}</div><div class="tr">${STL[c.st]}${c.var ? ' · ' + esc(c.var) : ''}</div></button>`).join('')}</div></div>
   ${recRow(r, 'Könnte dir auch gefallen', '')}
-  ${filmRow(fl, 'Auf dem Bildschirm')}`;
+  ${filmRow(fl, 'Auf dem Bildschirm')}
+  <button class="lk" data-a="rmser" data-v="${esc(g.k)}" style="color:var(--red);margin-top:18px">Ganze Reihe entfernen (${g.items.length} ${g.items.length === 1 ? 'Ausgabe' : 'Ausgaben'})</button>`;
 };
 function recRow(r, title, sub) {
   if (!r.length) return '';
@@ -491,7 +497,7 @@ VIEWS.cm = v => {
    ${c.readAt && c.st === 'd' ? `<div class="kv"><span>Gelesen</span><span>${fmtD(c.readAt)}</span></div>` : ''}
    ${c.note ? `<p class="sm" style="white-space:pre-wrap">${esc(c.note)}</p>` : ''}
    ${c.lent ? `<div class="kv"><span>Verliehen an</span><span>${esc(c.lent.to)} · seit ${fmtD(c.lent.at)}</span></div><button class="lk" data-a="lback">Ist zurück</button>` : ''}
-   <div class="row" style="flex-wrap:wrap;gap:4px 18px;margin-top:6px"><button class="lk" data-a="edit" data-v="${c.id}">Bearbeiten</button>${c.st !== 'x' ? '<button class="lk" data-a="cst" data-v="x">Abgebrochen</button>' : ''}${c.lent ? '' : '<button class="lk" data-a="lend">Verliehen?</button>'}</div>
+   <div class="row" style="flex-wrap:wrap;gap:4px 18px;margin-top:6px"><button class="lk" data-a="edit" data-v="${c.id}">Bearbeiten</button>${c.st !== 'x' ? '<button class="lk" data-a="cst" data-v="x">Abgebrochen</button>' : ''}${c.lent ? '' : '<button class="lk" data-a="lend">Verliehen?</button>'}<button class="lk" data-a="rmc" data-v="${c.id}" style="color:var(--red)">Entfernen</button></div>
    ${ch.length ? `<div class="row" style="flex-wrap:wrap;gap:4px 18px">${ch.slice(0, 3).map(x => `<button class="lk" data-a="ch" data-v="${x}">Alles zu ${esc(K.CH[x][0])}</button>`).join('')}</div>` : ''}
    <a class="lk" style="display:inline-flex;align-items:center;gap:6px" href="https://www.google.de/search?tbm=shop&q=${shopQ}" target="_blank" rel="noopener">${esc((s ? s.n.replace(/\s*\(.*\)/, '') : serName(c)))} als Figur finden ${ico('ext', 13)}</a>
   </div>`;
@@ -1123,7 +1129,7 @@ VIEWS.fnew = () => `<h1 style="margin:6px 0 14px">EIGENER EINTRAG</h1><div class
 const H = {
   home() { U.st = []; U.tab = 'samm'; render(); },
   back() { back(); },
-  tab(v) { U.st = []; U.tab = v; U.toast = null; render(); scrollTo(0, 0); },
+  tab(v) { U.st = []; U.tab = v; U.selM = false; U.sel = []; U.toast = null; render(); scrollTo(0, 0); },
   menu() { go({ k: 'menu' }); },
   konto() { go({ k: 'menu' }); },
   legal() { go({ k: 'legal' }); },
@@ -1192,6 +1198,32 @@ const H = {
     save(); U.f = null;
     U.st = [{ k: 'cm', id: f.id }]; render(); scrollTo(0, 0);
     toast(isNew ? 'In deiner Sammlung.' : 'Gespeichert.');
+  },
+  rmc(v) {
+    const o = S.c[v]; if (!o || !confirm('"' + cTitle(o) + '" aus der Sammlung entfernen?')) return;
+    delete S.c[v]; save(); U.undo = () => { S.c[v] = o; save(); };
+    U.st.pop(); toast('Entfernt: ' + cTitle(o), 1); render();
+  },
+  rmser(v) {
+    const g = groups()[v]; if (!g || !confirm('Alle ' + g.items.length + ' Ausgaben von "' + g.n + '" entfernen?')) return;
+    const old = g.items.map(c => S.c[c.id]); old.forEach(c => delete S.c[c.id]); save();
+    U.undo = () => { old.forEach(c => { S.c[c.id] = c; }); save(); };
+    U.st = []; U.tab = 'samm'; toast(g.n + ' entfernt.', 1); render();
+  },
+  rmk(v) {
+    const o = S.k[v]; if (!o || !confirm('Karte "' + o.n + '" entfernen?')) return;
+    delete S.k[v]; save(); U.undo = () => { S.k[v] = o; save(); };
+    U.st = []; U.tab = 'kart'; toast('Karte entfernt.', 1); render();
+  },
+  selm() { U.selM = !U.selM; U.sel = []; U.keep = 1; render(); },
+  selg(v) { U.sel = U.sel || []; const i = U.sel.indexOf(v); if (i < 0) U.sel.push(v); else U.sel.splice(i, 1); U.keep = 1; render(); },
+  selall() { const G = Object.values(groups()), q = norm(U.q); const L = G.filter(g => (!U.pub || g.pub === U.pub) && (!q || norm(g.n + ' ' + g.items.map(c => (c.t || '') + ' ' + (c.au || '')).join(' ')).includes(q))).map(g => g.k); U.sel = U.sel.length === L.length ? [] : L; U.keep = 1; render(); },
+  rmsel() {
+    const G = groups(), ids = U.sel.flatMap(k => G[k] ? G[k].items.map(c => c.id) : []); if (!ids.length) return;
+    if (!confirm(U.sel.length + (U.sel.length === 1 ? ' Reihe' : ' Reihen') + ' mit ' + ids.length + (ids.length === 1 ? ' Ausgabe' : ' Ausgaben') + ' entfernen?')) return;
+    const old = ids.map(id => S.c[id]); ids.forEach(id => delete S.c[id]); save();
+    U.undo = () => { old.forEach(c => { S.c[c.id] = c; }); save(); };
+    U.selM = false; U.sel = []; toast(ids.length + (ids.length === 1 ? ' Ausgabe' : ' Ausgaben') + ' entfernt.', 1); render();
   },
   fdelc() {
     const id = U.f.id, o = S.c[id]; if (!o) return;
@@ -1321,7 +1353,7 @@ VIEWS.kc = v => {
    ${k.mp ? `<div style="margin-top:6px"><div class="xs mut">Marktwert</div><div class="b" style="font-size:20px">ca. ${eur(k.mp)}</div><div class="xs mut">Cardmarket${k.mpAt ? ', Stand ' + fmtD(k.mpAt) : ''}${kQty(k) > 1 ? ' · zusammen ' + eur(kVal(k)) : ''}</div></div>` : ''}</div></div>
   <div class="card row" style="margin-top:16px;justify-content:space-between"><span class="b">Anzahl</span><div class="row"><button class="ib" data-a="kqty" data-v="-1" aria-label="Eine weniger">−</button><b style="min-width:28px;text-align:center;font-size:18px">${kQty(k)}</b><button class="ib" data-a="kqty" data-v="1" aria-label="Eine mehr">${ico('plus', 18)}</button></div></div>
   <div class="sec"><h2>Details</h2><div class="card" style="padding:4px 14px">${rows.map(r => `<div class="row kv"><span class="mut sm">${r[0]}</span><span class="sm b" style="text-align:right">${esc(r[1])}</span></div>`).join('')}</div>${k.note ? `<p class="sm" style="white-space:pre-line">${esc(k.note)}</p>` : ''}</div>
-  <div class="col" style="margin-top:16px"><button class="btn w full" data-a="kedit" data-v="${k.id}">${ico('edit', 18)} Bearbeiten</button>${k.ref ? `<button class="btn w full" data-a="kprice" data-v="${k.id}">Marktwert aktualisieren</button>` : ''}</div>
+  <div class="col" style="margin-top:16px"><button class="btn w full" data-a="kedit" data-v="${k.id}">${ico('edit', 18)} Bearbeiten</button><button class="lk" data-a="rmk" data-v="${k.id}" style="color:var(--red);align-self:flex-start">Karte entfernen</button>${k.ref ? `<button class="btn w full" data-a="kprice" data-v="${k.id}">Marktwert aktualisieren</button>` : ''}</div>
   <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:4px 16px"><a class="lk" href="https://www.cardmarket.com/de/${cm}/Products/Search?searchString=${encodeURIComponent(k.en || k.n)}" target="_blank" rel="noopener">Bei Cardmarket ansehen</a>${k.url ? `<a class="lk" href="${esc(k.url)}" target="_blank" rel="noopener">Mehr zu dieser Karte</a>` : ''}</div>`;
 };
 
