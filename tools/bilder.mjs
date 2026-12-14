@@ -17,6 +17,16 @@ const WPT = grab('WPT'), FEN = grab('FEN'), GST = grab('GST');
 const OUT = ROOT + 'bilder.json';
 const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
 const B = Object.assign({}, old.b || {}), MISS = [];
+// Reihen mit allgemeinem Namen (Lauf eines Autors "Captain America (Chip Zdarsky)" oder Figurenname): nur mit passendem Autor
+const CHN = new Set(Object.values(K.CH).map(c => c[0].toLowerCase()));
+const generic = s => /\(/.test(s.n) || CHN.has(s.n.toLowerCase());
+const isCh = n => CHN.has(String(n).toLowerCase());
+// Version 2: Wikipedia-Treffer bei Comics und alles zu allgemeinen Reihen neu suchen (Marvin: falsches Cover bei Captain America)
+if ((old.v || 1) < 2) for (const k of Object.keys(B)) {
+  if (/^(f|g|nde):/.test(k)) continue;
+  const sid = k.split(/[#@]/)[0], s = K.SER.find(x => x.id === sid);
+  if (/wikimedia\.org/.test(B[k]) || (s && generic(s))) delete B[k];
+}
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -114,7 +124,7 @@ async function games() {
 /* ---------- Comics: Open Library (US) und Nationalbibliothek/lobid (deutsch) ---------- */
 const last = a => norm(a).split(' ').pop();
 const isLatin = t => /^[\x20-\x7e’]+$/.test(t);
-const enNames = s => [...new Set([s.n.replace(/\s*\(.*\)/, ''), ...s.al.filter(a => a.length >= 5 && isLatin(a))])];
+const enNames = s => [...new Set([s.n.replace(/\s*\(.*\)/, ''), ...s.al.filter(a => a.length >= 5 && isLatin(a) && !isCh(a))])];
 async function olFind(name, au) {
   const nn = norm(name);
   const j = await get('https://openlibrary.org/search.json?limit=40&fields=title,subtitle,cover_i,author_name,first_publish_year&title=' + encodeURIComponent(name));
@@ -130,10 +140,11 @@ async function olFind(name, au) {
 }
 // Wikipedia-Artikel zur Comic-Reihe/Geschichte: Artikelbild ist meist das Cover
 async function wpComic(s) {
+  if (generic(s)) return '';
   for (const name of enNames(s)) {
     const j = await get(WPA + '&generator=search&gsrlimit=6&gsrsearch=' + encodeURIComponent(name + ' comic'));
     const P = ((j && j.query && j.query.pages) || []).sort((a, b) => a.index - b.index), nn = norm(name);
-    const hit = P.find(p => p.thumbnail && norm(p.title).includes(nn) && /comic|graphic novel|storyline|limited series|crossover|manga/i.test(p.description || '') && !/film|television|video game|character\b/i.test(p.description || ''));
+    const hit = P.find(p => p.thumbnail && (norm(p.title) === nn || norm(p.title) === nn + ' comics') && !isCh(p.title) && /comic|graphic novel|storyline|limited series|crossover|manga/i.test(p.description || '') && !/film|television|video game|character\b/i.test(p.description || ''));
     if (hit) return hit.thumbnail.source;
     await sleep(300);
   }
@@ -158,7 +169,7 @@ async function appleBook(s, n) {
 }
 async function usCovers(s) {
   const au = s.au.map(last);
-  if (B[s.id] && B[s.id + '#2']) return;
+  if (B[s.id] && (B[s.id + '#2'] || s.f.includes('1'))) return;
   const by = {};
   for (const name of enNames(s)) { const b = await olFind(name, au); for (const k in b) if (!by[k]) by[k] = b[k]; if (by[1] && by[2]) break; }
   if (!B[s.id] && by[1] && await imgOk(by[1] + '?default=false')) B[s.id] = by[1];
@@ -170,7 +181,7 @@ async function usCovers(s) {
 function dcRecords(xml) {
   return [...xml.matchAll(/<recordData>([\s\S]*?)<\/recordData>/g)].map(m => {
     const g = t => [...m[1].matchAll(new RegExp('<dc:' + t + '[^>]*>([\\s\\S]*?)</dc:' + t + '>', 'g'))].map(x => x[1].replace(/&amp;/g, '&').trim());
-    return { title: g('title')[0] || '', pub: g('publisher').join(' '), date: g('date').join(' '), isbn: g('identifier').map(i => ((i.match(/97[89][\d-]{10,16}/) || [''])[0]).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i)) || '' };
+    return { title: g('title')[0] || '', cr: g('creator').concat(g('contributor')).join(' '), pub: g('publisher').join(' '), date: g('date').join(' '), isbn: g('identifier').map(i => ((i.match(/97[89][\d-]{10,16}/) || [''])[0]).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i)) || '' };
   });
 }
 // Titel passt, wenn der Reihenname am Anfang steht oder nach einem Sammel-Präfix ("Marvel Must-Have: Civil War")
@@ -188,13 +199,16 @@ function deVol(t, names) {
   return { ok: 0, v: 0 };
 }
 async function deCovers(s) {
-  const names = [...new Set([s.n.replace(/\s*\(.*\)/, ''), ...s.al.filter(a => a.length >= 5)])], C = {};
+  if (B[s.id + '#1@de'] || B['nde:' + s.id]) return;
+  const gen = generic(s), AU = s.au.map(last), auOk = txt => !AU.length || AU.some(a => norm(txt).includes(a));
+  const names = [...new Set([s.n.replace(/\s*\(.*\)/, ''), ...s.al.filter(a => a.length >= 5 && !isCh(a))])], C = {};
   for (const [k, i] of Object.entries(K.DEI || {})) if (k.startsWith(s.id + '#')) C[+k.split('#')[1]] = [{ isbn: i, sc: 9 }];
   let any = false;
   for (const name of names.slice(0, 3)) {
     const xml = await get('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=100&query=' + encodeURIComponent('tit="' + name.replace(/"/g, '') + '"'), 'text');
     for (const r of dcRecords(xml || '')) {
       const t = r.title.replace(/\s+\/\s+.*$/, ''); if (!r.isbn) continue;
+      if (gen && !auOk(r.cr + ' ' + r.title)) continue;
       const m = deVol(t, names); if (!m.ok) continue;
       any = true;
       if (!m.v || m.v > 40) continue;
@@ -205,6 +219,7 @@ async function deCovers(s) {
       const t = [v.title, ...(v.otherTitleInformation || [])].join(': ');
       const isbn = (v.isbn || []).map(i => String(i).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i)); if (!isbn) continue;
       const m = deVol(t, names); if (!m.ok) continue;
+      if (gen && !auOk(JSON.stringify(v.contribution || '') + ' ' + (v.responsibilityStatement || ''))) continue;
       any = true;
       const part = (v.isPartOf || [])[0], n = +(part && part.numbering) || m.v; if (!n || n > 40) continue;
       const pub = ((v.publication || [])[0] || {}).publishedBy || [];
@@ -225,7 +240,16 @@ async function deCovers(s) {
   if (!any) B['nde:' + s.id] = 1; else delete B['nde:' + s.id]; // nde = gibt es nicht auf Deutsch
   if (!B[s.id + '#1@de'] && any) MISS.push(s.id + ' (deutsch Band 1) ' + s.n);
 }
+// Von Hand geprüfte Cover (katalog.js CV: Schlüssel → ISBN oder Bildadresse), gehen immer vor
+async function curated() {
+  for (const [k, v] of Object.entries(K.CV || {})) {
+    const L = /^https?:/.test(v) ? [v] : /^9783/.test(v) ? ['https://portal.dnb.de/opac/mvb/cover?isbn=' + v] : ['https://images.penguinrandomhouse.com/cover/' + v, 'https://covers.openlibrary.org/b/isbn/' + v + '-L.jpg?default=false'];
+    let hit = ''; for (const u of L) if (await imgOk(u)) { hit = u; break; }
+    if (hit) B[k] = hit; else LOG.push('Von Hand eingetragenes Cover lädt nicht: ' + k + ' ' + v);
+  }
+}
 async function comics() {
+  await curated();
   await pool(K.SER, 4, async s => { await usCovers(s); await deCovers(s); });
 }
 
@@ -234,8 +258,8 @@ await films(); LOG.push('Filme fertig nach ' + sec() + ' s'); console.log(LOG.at
 await games(); LOG.push('Spiele fertig nach ' + sec() + ' s');
 await comics(); LOG.push('Comics fertig nach ' + sec() + ' s'); console.log(LOG.join('\n'));
 const sorted = Object.fromEntries(Object.entries(B).sort((a, b) => a[0] < b[0] ? -1 : 1));
-const same = JSON.stringify(sorted) === JSON.stringify(old.b || {});
-fs.writeFileSync(OUT, JSON.stringify({ at: same ? old.at : new Date().toISOString().slice(0, 10), b: sorted }, null, 0) + '\n');
+const same = JSON.stringify(sorted) === JSON.stringify(old.b || {}) && old.v === 2;
+fs.writeFileSync(OUT, JSON.stringify({ v: 2, at: same ? old.at : new Date().toISOString().slice(0, 10), b: sorted }, null, 0) + '\n');
 fs.writeFileSync(ROOT + 'bilder-fehlen.txt', LOG.join('\n') + '\n\nOhne Bild (Stand ' + new Date().toISOString().slice(0, 10) + '):\n' + MISS.sort().join('\n') + '\n');
 const n = k => Object.keys(sorted).filter(x => k(x)).length;
 console.log('Filme', n(x => x.startsWith('f:')), 'von', K.FILM.length, '| Spiele', n(x => x.startsWith('g:')), '| US-Cover', n(x => !x.includes(':') && !x.includes('@')), '| deutsche Cover', n(x => x.endsWith('@de')), '| fehlen', MISS.length);

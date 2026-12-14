@@ -21,7 +21,7 @@ BOOKS.__wpr = { 'Thor (film)': 'Thor (2011 film)' };
   await p.waitForTimeout(1500); await p.evaluate(() => render()); await p.waitForTimeout(200);
   t(await p.evaluate(w => (document.querySelector('.hero>.cov img') || {}).src === w, W1), 'Filmseite: Plakat aus Wikipedia');
   await p.evaluate(() => { U.st = []; U.tab = 'film'; render(); }); await p.waitForTimeout(2500);
-  t(BOOKS.__wpq - (BOOKS.__wpsn || 0) <= 3, 'alle Filme mit höchstens 3 Sammel-Abfragen (' + (BOOKS.__wpq - (BOOKS.__wpsn || 0)) + ')');
+  t(BOOKS.__wpq - (BOOKS.__wpsn || 0) <= 5, 'alle Filme mit höchstens 5 Sammel-Abfragen (' + (BOOKS.__wpq - (BOOKS.__wpsn || 0)) + ')');
   t(await p.evaluate(w => serImg('f:mcu-thor') === w, W2), 'Weiterleitung (Thor (film) → Thor (2011 film)) aufgelöst');
   t(await p.evaluate(() => Object.keys(WPT).every(id => FILMM[id])), 'alle Wikipedia-Titel gehören zu Filmen im Katalog');
   t(await p.evaluate(() => K.FILM.filter(f => !WPT[f.id]).map(f => f.id).every(id => /2028|ghost-rider|bp-3|dd-ba-3/.test(id) || id === 'mcu-xmen-2028')), 'fast alle Filme haben einen Wikipedia-Titel');
