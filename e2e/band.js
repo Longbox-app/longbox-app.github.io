@@ -1,0 +1,31 @@
+// Cover für Band 2 und folgende, Bilder blitzen beim Neuzeichnen nicht. node e2e/band.js
+const { chromium } = require('playwright');
+const { serve, URL, BOOKS } = require('./srv');
+let ok = 0, bad = 0;
+const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER:', m); } };
+BOOKS.__olsearch = [{ title: 'Absolute Superman Vol. 1: The Last Dust of Krypton', cover_i: 101, author_name: ['Jason Aaron'] }, { title: 'Absolute Superman Vol. 2: The Lazarus Planet', cover_i: 202, author_name: ['Jason Aaron'] }];
+BOOKS.__itunes = { 'Absolute Flash vol. 2': [{ trackName: 'Absolute Flash Vol. 2', artistName: 'Jeff Lemire', artworkUrl100: 'https://is1-ssl.mzstatic.com/x/100x100bb.jpg' }] };
+(async () => {
+  const br = await chromium.launch();
+  const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
+  await serve(ctx);
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|40[04]/i.test(m.text())) errs.push(m.text()); });
+  await p.goto(URL); await p.waitForTimeout(500);
+  await p.evaluate(() => { for (const n of [1, 2]) { const f = newF({ s: 'abs-superman', n, pub: 'dc' }); S.c[f.id] = f; } U.st = [{ k: 'kat', id: 'abs-superman' }]; render(); });
+  await p.waitForTimeout(1500); await p.evaluate(() => render()); await p.waitForTimeout(300);
+  const src = await p.evaluate(() => [...document.querySelectorAll('.cov img')].map(i => i.src).join(' '));
+  t(/202-M/.test(src), 'Band 2: eigenes Cover (Vol. 2) ' + src);
+  t(/101-M/.test(src), 'Band 1 weiter mit Vol. 1');
+  t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-covers'))['abs-superman#2'].u.includes('202')), 'Band 2 im Gerät gemerkt');
+  // Zweiter Weg Apple Books, wenn Open Library nichts hat
+  await p.evaluate(() => { const f = newF({ s: 'abs-flash', n: 2, pub: 'dc' }); S.c[f.id] = f; U.st = [{ k: 'cm', id: f.id }]; render(); });
+  await p.waitForTimeout(1500);
+  t(await p.evaluate(() => [...document.querySelectorAll('.cov img')].some(i => /mzstatic.*600x600bb/.test(i.src))), 'Band 2 ohne Open Library: Cover von Apple Books');
+  // Nicht neu laden beim Neuzeichnen
+  await p.evaluate(() => { U.st = [{ k: 'kat', id: 'abs-superman' }]; render(); }); await p.waitForTimeout(500);
+  t(await p.evaluate(() => { const a = [...document.querySelectorAll('.cov img')]; window.__old = a; render(); const b = [...document.querySelectorAll('.cov img')]; return a.length >= 2 && a.every(x => b.includes(x)); }), 'Bilder bleiben beim Neuzeichnen dieselben (kein weißes Aufblitzen)');
+  t(!errs.length, 'keine JS-Fehler ' + errs.join(' | '));
+  console.log(ok + ' ok, ' + bad + ' Fehler');
+  await br.close(); process.exit(bad ? 1 : 0);
+})();

@@ -241,7 +241,7 @@ const serKey = c => c.s || 'own:' + norm(c.sn || c.t);
 const serName = c => c.s && SERM[c.s] ? SERM[c.s].n : (c.sn || c.t || 'Ohne Titel');
 const cTitle = c => serName(c) + (c.n ? ' · Band ' + c.n : '');
 const cPub = c => c.pub || (c.s && SERM[c.s] ? SERM[c.s].pub : 'andere');
-const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img || (/^9783/.test(c.isbn || '') ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + c.isbn : ''), sid: c.s && (+c.n || 1) === 1 ? c.s : '' }, w, h, cls);
+const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img || (/^9783/.test(c.isbn || '') ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + c.isbn : ''), sid: c.s ? ((+c.n || 1) === 1 ? c.s : c.s + '#' + (+c.n || c.n)) : '' }, w, h, cls);
 /* Echte Cover für Katalog-Reihen: Open Library (Titelsuche, Bild über covers.openlibrary.org), im Gerät gemerkt.
    Ohne Treffer bleibt das gezeichnete Cover. Bilder werden nachträglich eingesetzt, ohne neu zu zeichnen. */
 let SCOV = null; const SCQ = [], SCRUN = { n: 0 };
@@ -255,7 +255,7 @@ function serImg(id) {
   return '';
 }
 const filmImg = id => serImg('f:' + id);
-function scFor(id) { if (id.startsWith('f:')) { const f = FILMM[id.slice(2)]; return f ? fpFind(f) : Promise.resolve(''); } const s = SERM[id]; return s ? scFind(s) : Promise.resolve(''); }
+function scFor(id) { if (id.startsWith('f:')) { const f = FILMM[id.slice(2)]; return f ? fpFind(f) : Promise.resolve(''); } const [sid, n] = id.split('#'), s = SERM[sid]; return s ? scFind(s, +n || 1) : Promise.resolve(''); }
 async function scRun() {
   while (SCRUN.n < 3 && SCQ.length) {
     const id = SCQ.shift(); SCRUN.n++;
@@ -279,16 +279,36 @@ async function fpFind(f) {
   }
   return '';
 }
-async function scFind(s) {
+async function scFind(s, n = 1) {
   if (!navigator.onLine) throw new Error('offline');
-  const name = s.n.replace(/\s*\(.*\)/, ''), nn = norm(name);
-  const Q = 'https://openlibrary.org/search.json?limit=15&fields=title,cover_i,author_name,first_publish_year&';
-  let j = await getJ(Q + 'q=' + encodeURIComponent(name + (s.au[0] ? ' ' + s.au[0].split(' ').pop() : '')), 9000);
-  if (!j || !(j.docs || []).some(d => d.cover_i)) j = await getJ(Q + 'title=' + encodeURIComponent(name), 9000);
-  const D = (j && j.docs || []).filter(d => d.cover_i && norm(d.title).includes(nn.split(' ').slice(0, 3).join(' ')));
+  const name = s.n.replace(/\s*\(.*\)/, ''), nn = norm(name), head = nn.split(' ').slice(0, 3).join(' ');
+  // Band n im Titel: "Vol. 2", "Volume 2", "Band 2", "#2", "Book Two" oder " 2" am Ende bzw. vor dem Doppelpunkt
+  const NW = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const volRe = new RegExp('(\\b(vol(ume)?|band|book|bd|nr)\\.?\\s*(' + n + (NW[n] ? '|' + NW[n] : '') + ')\\b)|#\\s*' + n + '\\b|^' + head.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+' + n + '\\b', 'i');
+  const isVol = t => n === 1 ? !/\b(vol(ume)?|band|book)\.?\s*([2-9]|\d{2}|two|three|four|five)\b/i.test(t) : volRe.test(t);
+  const Q = 'https://openlibrary.org/search.json?limit=20&fields=title,cover_i,author_name,first_publish_year&';
   const au = s.au.map(a => norm(a).split(' ').pop());
-  D.sort((a, b) => ((b.author_name || []).some(x => au.includes(norm(x).split(' ').pop())) - (a.author_name || []).some(x => au.includes(norm(x).split(' ').pop()))) || (/\b(1|one|i)\b/.test(norm(b.title)) - /\b(1|one|i)\b/.test(norm(a.title))));
-  return D[0] ? 'https://covers.openlibrary.org/b/id/' + D[0].cover_i + '-M.jpg' : '';
+  const auHit = d => (d.author_name || []).some(x => au.includes(norm(x).split(' ').pop()));
+  const pick = j => {
+    const D = (j && j.docs || []).filter(d => d.cover_i && norm(d.title).includes(head) && isVol(String(d.title).toLowerCase()));
+    D.sort((a, b) => (auHit(b) - auHit(a)) || (n === 1 ? /\b(1|one|i)\b/.test(norm(b.title)) - /\b(1|one|i)\b/.test(norm(a.title)) : 0));
+    return D[0] ? 'https://covers.openlibrary.org/b/id/' + D[0].cover_i + '-M.jpg' : '';
+  };
+  let u = '';
+  try {
+    let j = await getJ(Q + 'q=' + encodeURIComponent(name + (n > 1 ? ' ' + n : '') + (s.au[0] ? ' ' + s.au[0].split(' ').pop() : '')), 9000);
+    u = pick(j);
+    if (!u) { j = await getJ(Q + 'title=' + encodeURIComponent(name), 9000); u = pick(j); }
+  } catch (e) { }
+  if (u) return u;
+  // Zweiter Weg: Apple Books (DC, Marvel und Panini verkaufen dort ihre Sammelbände), Bild im Seitenverhältnis des Covers
+  for (const term of [name + (n > 1 ? ' vol. ' + n : ''), name + (n > 1 ? ' ' + n : '')]) {
+    const j = await getJ('https://itunes.apple.com/search?country=de&media=ebook&entity=ebook&limit=25&term=' + encodeURIComponent(term), 9000).catch(() => null);
+    const R = (j && j.results || []).filter(r => r.artworkUrl100 && norm(r.trackName || '').includes(head) && isVol(String(r.trackName).toLowerCase()));
+    R.sort((a, b) => (au.some(x => norm(b.artistName || '').includes(x)) - au.some(x => norm(a.artistName || '').includes(x))) || (/\b(vol|volume|band)\b/i.test(b.trackName) - /\b(vol|volume|band)\b/i.test(a.trackName)));
+    if (R[0]) return R[0].artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');
+  }
+  return '';
 }
 // Reihe zu einem Titel: längster passender Name; passt auch ein Autor (au), gewinnt diese Reihe
 function serMatch(text, au) {
@@ -432,7 +452,11 @@ function render0() {
   const body = v ? VIEWS[v.k](v) : VIEWS[U.tab]();
   const nav = `<nav class="bot"><div>${TABS.map(([k, n, i]) => `<button class="${!v && U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${n}">${ico(i, 20)}<span>${n}</span></button>`).join('')}</div></nav>`;
   const t = U.toast ? `<div class="toast" role="status"><span>${esc(U.toast.t)}</span>${U.toast.u ? '<button data-a="undo">Rückgängig</button>' : ''}</div>` : '';
+  // Geladene Bilder behalten: gleiche Quelle → altes Element wiederverwenden, sonst blitzen Cover bei jedem Tippen weiß auf
+  const keep = new Map();
+  $('#app').querySelectorAll('img').forEach(im => { if (im.complete && im.naturalWidth) { const k = im.getAttribute('src'); if (!keep.has(k)) keep.set(k, []); keep.get(k).push(im); } });
   $('#app').innerHTML = head + `<main>${body}</main>` + nav + t;
+  if (keep.size) $('#app').querySelectorAll('img').forEach(im => { const a = keep.get(im.getAttribute('src')); if (a && a.length) { const o = a.shift(); o.className = im.className; im.replaceWith(o); } });
   if (U.keep) { scrollTo(0, sy); U.keep = 0; }
   scanSync();
 }
