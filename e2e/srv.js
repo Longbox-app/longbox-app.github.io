@@ -17,6 +17,8 @@ async function serve(ctx, opts = {}) {
   // Deutsche Nationalbibliothek (SRU, oai_dc) und lobid: BOOKS[isbn].dnb = {title, creator: [...], publisher, date}
   await ctx.route('https://services.dnb.de/**', r => {
     if (BOOKS.__down || BOOKS.__cors) return r.abort();
+    const qq = decodeURIComponent(new URL(r.request().url()).searchParams.get('query') || '');
+    if (/^tit=/.test(qq)) { BOOKS.__dnbq = (BOOKS.__dnbq || 0) + 1; const L = BOOKS.__dnbtit || []; return r.fulfill({ status: 200, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' }, body: `<?xml version="1.0" encoding="UTF-8"?><searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><records>${L.map(b => `<record><recordData><dc xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${b.title.replace(/&/g, '&amp;')}</dc:title><dc:publisher>${b.publisher || ''}</dc:publisher><dc:identifier>${b.isbn}</dc:identifier></dc></recordData></record>`).join('')}</records></searchRetrieveResponse>` }); }
     const isbn = (decodeURIComponent(new URL(r.request().url()).searchParams.get('query') || '').match(/\d{13}/) || [''])[0], b = BOOKS[isbn] && BOOKS[isbn].dnb;
     const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const rec = b ? `<record><recordSchema>oai_dc</recordSchema><recordData><dc xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${x(b.title)}</dc:title>${(b.creator || []).map(c => `<dc:creator>${x(c)}</dc:creator>`).join('')}<dc:publisher>${x(b.publisher || '')}</dc:publisher><dc:date>${b.date || ''}</dc:date><dc:language>ger</dc:language><dc:identifier>${isbn}</dc:identifier></dc></recordData></record>` : '';

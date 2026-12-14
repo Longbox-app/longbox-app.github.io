@@ -48,3 +48,5 @@ Damit das Scannen sicher Daten findet, fragt Longbox die Buchdatenbanken notfall
 5. Den ganzen Text im Editor löschen und den Inhalt der Datei `supabase/functions/isbn/index.ts` aus dem Repo einfügen.
 6. Auf **Deploy function** tippen und warten, bis es fertig ist.
 7. In der Funktion auf **Details** (oder Einstellungen) gehen und **Verify JWT** ausschalten, dann speichern.
+
+Hast du die Funktion schon früher eingerichtet: Sie hat am 14.12.2026 die Cover-Suche für deutsche Bände dazubekommen. Öffne sie unter **Edge Functions** › `isbn` › **Code**, lösche den Text, füge den neuen Inhalt der Datei ein und tippe auf **Deploy**.

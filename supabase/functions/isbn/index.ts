@@ -29,6 +29,14 @@ Deno.serve(async (req) => {
     }
     return new Response(JSON.stringify({ url: /amazon\./i.test(u.hostname) ? u.href : '' }), { headers: { ...CORS, 'Content-Type': 'application/json' } });
   }
+  // Titelsuche in der Nationalbibliothek (für Cover deutscher Bände): nur tit="…", höchstens 80 Zeichen, nur Buchstaben, Ziffern und wenige Zeichen
+  const q = new URL(req.url).searchParams.get('q');
+  if (q !== null) {
+    const m = q.match(/^tit="([\p{L}\p{N} .,:'&!?-]{2,80})"$/u);
+    if (!m) return new Response(JSON.stringify({ error: 'bad_q' }), { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
+    const dnb = await get('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=50&query=' + encodeURIComponent('tit="' + m[1] + '"'), false);
+    return new Response(JSON.stringify({ dnb }), { headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
+  }
   const isbn = (new URL(req.url).searchParams.get('isbn') || '').replace(/[^0-9X]/gi, '');
   if (!/^(\d{13}|\d{9}[\dX])$/i.test(isbn)) return new Response(JSON.stringify({ error: 'bad_isbn' }), { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
   const [dnb, lobid, gb, ol] = await Promise.all([

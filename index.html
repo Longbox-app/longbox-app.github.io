@@ -241,7 +241,7 @@ const serKey = c => c.s || 'own:' + norm(c.sn || c.t);
 const serName = c => c.s && SERM[c.s] ? SERM[c.s].n : (c.sn || c.t || 'Ohne Titel');
 const cTitle = c => serName(c) + (c.n ? ' · Band ' + c.n : '');
 const cPub = c => c.pub || (c.s && SERM[c.s] ? SERM[c.s].pub : 'andere');
-const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img || (/^9783/.test(c.isbn || '') ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + c.isbn : ''), sid: c.s ? ((+c.n || 1) === 1 ? c.s : c.s + '#' + (+c.n || c.n)) : '' }, w, h, cls);
+const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img || (/^9783/.test(c.isbn || '') ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + c.isbn : ''), sid: c.s ? (c.lang === 'en' ? ((+c.n || 1) === 1 ? c.s : c.s + '#' + (+c.n || c.n)) : c.s + '#' + (+c.n || 1) + '@de') : '' }, w, h, cls);
 /* Echte Cover für Katalog-Reihen: Open Library (Titelsuche, Bild über covers.openlibrary.org), im Gerät gemerkt.
    Ohne Treffer bleibt das gezeichnete Cover. Bilder werden nachträglich eingesetzt, ohne neu zu zeichnen. */
 let SCOV = null; const SCQ = [], SCRUN = { n: 0 };
@@ -255,7 +255,44 @@ function serImg(id) {
   return '';
 }
 const filmImg = id => serImg('f:' + id);
-function scFor(id) { if (id.startsWith('f:')) { const f = FILMM[id.slice(2)]; return f ? fpFind(f) : Promise.resolve(''); } const [sid, n] = id.split('#'), s = SERM[sid]; return s ? scFind(s, +n || 1) : Promise.resolve(''); }
+function scFor(id) { if (id.startsWith('f:')) { const f = FILMM[id.slice(2)]; return f ? fpFind(f) : Promise.resolve(''); } const de = id.endsWith('@de'), [sid, n0] = id.replace(/@de$/, '').split('#'), s = SERM[sid], n = +n0 || 1; if (!s) return Promise.resolve('');
+  // Deutsche Ausgabe: Bände sind oft anders zusammengefasst als in den USA, daher Cover über die Nationalbibliothek (Panini-Band n).
+  // Ohne Treffer nur bei Band 1 das Reihen-Cover, sonst bleibt das gezeichnete (ein US-Cover wäre ein anderer Inhalt).
+  if (de) return dnbCov(s, n).catch(() => '').then(u => u || (n === 1 ? scFind(s, 1) : ''));
+  return scFind(s, n); }
+// Deutscher Band über die Nationalbibliothek suchen (Titelsuche), Cover über portal.dnb.de zur gefundenen ISBN
+async function dnbSru(q) {
+  const url = 'https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=50&query=' + encodeURIComponent(q);
+  try { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000); try { const r = await fetch(url, { signal: ac.signal }); if (r.ok) return await r.text(); } finally { clearTimeout(tm); } } catch (e) { }
+  const C = window.LONGBOX_CONFIG || {}; if (!C.supabaseUrl || !C.supabaseKey) return '';
+  const r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/isbn?q=' + encodeURIComponent(q), { headers: { apikey: C.supabaseKey } });
+  if (!r.ok) return ''; const j = await r.json(); return (j && j.dnb) || '';
+}
+async function dnbCov(s, n) {
+  if (!navigator.onLine) throw new Error('offline');
+  const name = s.n.replace(/\s*\(.*\)/, ''), head = norm(name);
+  const txt = await dnbSru('tit="' + name.replace(/"/g, '') + '"'); if (!txt) return '';
+  const x = new DOMParser().parseFromString(txt, 'application/xml'), DC = 'http://purl.org/dc/elements/1.1/';
+  const H = [];
+  for (const rec of x.getElementsByTagNameNS('*', 'recordData')) {
+    const g = k => [...rec.getElementsByTagNameNS(DC, k)].map(e => e.textContent.trim()).filter(Boolean);
+    const t = dnbTitle(g('title')[0] || ''), nt = norm(t);
+    if (!nt.startsWith(head)) continue;
+    const v = volOf(t.slice(name.length)) || volOf(t);
+    if (n === 1 ? (v && v !== 1) : v !== n) continue;
+    const isbn = g('identifier').map(i => ((i.match(/97[89][\d-]{10,16}/) || [''])[0]).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i));
+    if (!isbn) continue;
+    const pub = g('publisher').join(' ');
+    H.push({ isbn, sc: (/panini/i.test(pub) ? 2 : 0) + (/^9783/.test(isbn) ? 1 : 0) + (v === n ? 1 : 0) });
+  }
+  H.sort((a, b) => b.sc - a.sc);
+  for (const h of H.slice(0, 3)) {
+    const u = 'https://portal.dnb.de/opac/mvb/cover?isbn=' + h.isbn;
+    const okImg = await new Promise(res => { const im = new Image(); const tm = setTimeout(() => res(false), 8000); im.onload = () => { clearTimeout(tm); res(im.naturalWidth > 20); }; im.onerror = () => { clearTimeout(tm); res(false); }; im.src = u; });
+    if (okImg) return u;
+  }
+  return '';
+}
 async function scRun() {
   while (SCRUN.n < 3 && SCQ.length) {
     const id = SCQ.shift(); SCRUN.n++;

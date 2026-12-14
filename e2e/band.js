@@ -12,16 +12,26 @@ BOOKS.__itunes = { 'Absolute Flash vol. 2': [{ trackName: 'Absolute Flash Vol. 2
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|40[04]/i.test(m.text())) errs.push(m.text()); });
   await p.goto(URL); await p.waitForTimeout(500);
-  await p.evaluate(() => { for (const n of [1, 2]) { const f = newF({ s: 'abs-superman', n, pub: 'dc' }); S.c[f.id] = f; } U.st = [{ k: 'kat', id: 'abs-superman' }]; render(); });
+  await p.evaluate(() => { for (const n of [1, 2]) { const f = newF({ s: 'abs-superman', n, pub: 'dc', lang: 'en' }); S.c[f.id] = f; } U.st = [{ k: 'kat', id: 'abs-superman' }]; render(); });
   await p.waitForTimeout(1500); await p.evaluate(() => render()); await p.waitForTimeout(300);
   const src = await p.evaluate(() => [...document.querySelectorAll('.cov img')].map(i => i.src).join(' '));
   t(/202-M/.test(src), 'Band 2: eigenes Cover (Vol. 2) ' + src);
   t(/101-M/.test(src), 'Band 1 weiter mit Vol. 1');
   t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-covers2'))['abs-superman#2'].u.includes('202')), 'Band 2 im Gerät gemerkt');
   // Zweiter Weg Apple Books, wenn Open Library nichts hat
-  await p.evaluate(() => { const f = newF({ s: 'abs-flash', n: 2, pub: 'dc' }); S.c[f.id] = f; U.st = [{ k: 'cm', id: f.id }]; render(); });
+  await p.evaluate(() => { const f = newF({ s: 'abs-flash', n: 2, pub: 'dc', lang: 'en' }); S.c[f.id] = f; U.st = [{ k: 'cm', id: f.id }]; render(); });
   await p.waitForTimeout(1500);
   t(await p.evaluate(() => [...document.querySelectorAll('.cov img')].some(i => /mzstatic.*600x600bb/.test(i.src))), 'Band 2 ohne Open Library: Cover von Apple Books');
+  // Deutsche Ausgabe: Panini-Band 2 über die Nationalbibliothek, nicht das US-Cover
+  BOOKS.__dnbtit = [{ title: 'Absolute Wonder Woman. 1, Das letzte Amazonenkind', publisher: 'Stuttgart : Panini', isbn: '978-3-7416-1111-1 Broschur : EUR 22.00' }, { title: 'Absolute Wonder Woman. 2, Wildes Land', publisher: 'Stuttgart : Panini', isbn: '978-3-7416-2222-2' }];
+  BOOKS.__olsearch.push({ title: 'Absolute Wonder Woman Vol. 2: Ascent', cover_i: 909, author_name: ['Kelly Thompson'] });
+  await p.evaluate(() => { const f = newF({ s: 'abs-ww', n: 2, pub: 'dc' }); S.c[f.id] = f; U.st = [{ k: 'cm', id: f.id }]; render(); });
+  await p.waitForTimeout(1500); await p.evaluate(() => render());
+  let ds = await p.evaluate(() => [...document.querySelectorAll('.cov img')].map(i => i.src).join(' '));
+  t(/portal\.dnb\.de.*isbn=9783741622222/.test(ds) && !/909-M/.test(ds), 'Deutscher Band 2: Panini-Cover statt US Vol. 2 ' + ds);
+  await p.evaluate(() => { const f = newF({ s: 'abs-ww', n: 3, pub: 'dc' }); S.c[f.id] = f; U.st = [{ k: 'cm', id: f.id }]; render(); });
+  await p.waitForTimeout(1500); await p.evaluate(() => render());
+  t(await p.evaluate(() => !document.querySelector('.hero .cov img, main > .cov img') && !JSON.parse(localStorage.getItem('longbox-covers2'))['abs-ww#3@de'].u), 'Deutscher Band 3 ohne Eintrag: gezeichnet, kein US-Cover');
   // Fremdes Buch mit gleichem Titel (Marvins Bildschirmfoto): kein Cover
   await p.evaluate(() => { U.st = [{ k: 'kat', id: 'abs-ev' }]; render(); }); await p.waitForTimeout(1500); await p.evaluate(() => render());
   t(await p.evaluate(() => !document.querySelector('.soft .cov img')), 'Absolute Evil: Roman einer anderen Autorin wird nicht genommen');
