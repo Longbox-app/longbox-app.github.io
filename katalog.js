@@ -10,7 +10,7 @@ window.KAT = (function () {
   };
   const LINE = {
     absolute: 'Absolute Universe', ultimate: 'Ultimate Universe (2024)', blacklabel: 'DC Black Label', elseworlds: 'Elseworlds',
-    rebirth: 'DC Rebirth', new52: 'New 52', krakoa: 'X-Men: Krakoa', ultimate00: 'Ultimate Marvel (2000)', highrepublic: 'Die Hohe Republik', roman: 'Roman', energon: 'Energon Universe'
+    rebirth: 'DC Rebirth', new52: 'New 52', krakoa: 'X-Men: Krakoa', ultimate00: 'Ultimate Marvel (2000)', highrepublic: 'Die Hohe Republik', roman: 'Roman', energon: 'Energon Universe', midnight: 'Midnight Universe'
   };
   // [id, Name, Verlag, Linie, Figuren, Autoren, Aliasnamen, Merkmale]
   const S = [
@@ -92,6 +92,10 @@ window.KAT = (function () {
     ['ult-bp', 'Ultimate Black Panther', 'marvel', 'ultimate', 'blackpanther', 'Bryan Hill,Stefano Caselli', '', ''],
     ['ult-wolverine', 'Ultimate Wolverine', 'marvel', 'ultimate', 'wolverine', 'Chris Condon,Alessandro Cappuccio', '', ''],
     ['ult-invasion', 'Ultimate Invasion', 'marvel', 'ultimate', 'ironman', 'Jonathan Hickman,Bryan Hitch', '', '1'],
+    // Marvel: Midnight Universe (Horror-Linie, seit 7.10.2026, noch nicht auf Deutsch)
+    ['mid-xmen', 'Midnight X-Men', 'marvel', 'midnight', 'xmen', 'Jonathan Hickman,Matteo Della Fonte', '', 'e'],
+    ['mid-spider', 'Midnight Spider-Man', 'marvel', 'midnight', 'spiderman', 'Phillip Kennedy Johnson,Scie Tronc', '', 'e'],
+    ['mid-ff', 'Midnight Fantastic Four', 'marvel', 'midnight', 'fantasticfour', 'Benjamin Percy', '', 'e'],
     // Marvel: Avengers und große Events
     ['civil-war', 'Civil War', 'marvel', '', 'captainamerica,ironman,spiderman', 'Mark Millar,Steve McNiven', 'Bürgerkrieg', 'k,1'],
     ['infinity-gauntlet', 'Der Infinity-Handschuh', 'marvel', '', 'thanos,avengers', 'Jim Starlin,George Pérez', 'Infinity Gauntlet,Infinity Handschuh', 'k,1'],
@@ -594,6 +598,10 @@ window.KAT = (function () {
      [Reihen-id, Band (deutsche bzw. US-Zählung), Datum, Sprache (de|us), Verlag, Titel/Zusatz, Merkmale (m = nur Monat)]
      Vergangenes darf stehen bleiben, die App zeigt nur Kommendes. */
   const RL = [
+    ['mid-xmen', 1, '2026-10-07', 'us', 'Marvel', '', ''], ['mid-spider', 1, '2026-10-07', 'us', 'Marvel', '', ''], ['mid-ff', 1, '2026-10-07', 'us', 'Marvel', '', ''],
+    ['mid-xmen', 2, '2026-11-18', 'us', 'Marvel', '', ''], ['mid-spider', 2, '2026-11-18', 'us', 'Marvel', '', ''], ['mid-ff', 2, '2026-11-18', 'us', 'Marvel', '', ''],
+    ['mid-xmen', 3, '2026-12-16', 'us', 'Marvel', '', ''], ['mid-spider', 3, '2026-12-16', 'us', 'Marvel', '', ''], ['mid-ff', 3, '2026-12-16', 'us', 'Marvel', '', ''],
+    ['mid-xmen', 5, '2027-02-17', 'us', 'Marvel', '', ''],
     ['abs-batman', 8, '2027-02-02', 'de', 'Panini', '', ''],
     ['abs-superman', 7, '2027-02-02', 'de', 'Panini', '', ''],
     ['abs-ww', 7, '2027-03-16', 'de', 'Panini', '', ''],
@@ -609,6 +617,7 @@ window.KAT = (function () {
   // Leseordnungen für große Ereignisse und Universen: [id, Name, Verlag, Beschreibung, [[Titel, Reihen-id oder '', Band]]]
   const LO = [
     ['absolute', 'DC Absolute Universe', 'dc', 'Das neue Universum ab 2024, jede Reihe für sich lesbar. So erschienen die ersten Bände.', [['DC All In Special', '', 0], ['Absolute Batman', 'abs-batman', 1], ['Absolute Wonder Woman', 'abs-ww', 1], ['Absolute Superman', 'abs-superman', 1], ['Absolute Flash', 'abs-flash', 1], ['Absolute Martian Manhunter', 'abs-mm', 1], ['Absolute Green Lantern', 'abs-gl', 1], ['Absolute Batman', 'abs-batman', 2], ['Absolute Wonder Woman', 'abs-ww', 2], ['Absolute Superman', 'abs-superman', 2], ['Absolute Evil', 'abs-ev', 1], ['Absolute Green Arrow', 'abs-ga', 1]]],
+    ['midnight', 'Marvel Midnight Universe', 'marvel', 'Horror-Version des Marvel-Universums (seit Oktober 2026). Die drei Reihen starten gleichzeitig und laufen nebeneinander, Hickmans X-Men ist das Herzstück.', [['Midnight X-Men', 'mid-xmen', 1], ['Midnight Spider-Man', 'mid-spider', 1], ['Midnight Fantastic Four', 'mid-ff', 1]]],
     ['ultimate', 'Marvel Ultimate Universe (2024)', 'marvel', 'Hickmans neues Ultimate-Universum. Ultimate Invasion zuerst, danach die Reihen nebeneinander.', [['Ultimate Invasion', 'ult-invasion', 1], ['Ultimate Universe (One-Shot)', '', 0], ['Ultimate Spider-Man', 'ult-spider', 1], ['Ultimate Black Panther', 'ult-bp', 1], ['Ultimate X-Men', 'ult-xmen', 1], ['The Ultimates', 'ult-ultimates', 1], ['Ultimate Wolverine', 'ult-wolverine', 1]]],
     ['civilwar', 'Civil War', 'marvel', 'Helden gegen Helden: das Registrierungsgesetz und seine Folgen.', [['Civil War', 'civil-war', 1], ['Civil War: Front Line', '', 0], ['The Amazing Spider-Man: Civil War', '', 0], ['Iron Man/Captain America: Casualties of War', '', 0], ['Captain America: Der Tod von Captain America', 'cap-death', 1]]],
     ['infinity', 'Die Infinity-Saga', 'marvel', 'Thanos und die Infinity-Steine, die Vorlage für Infinity War und Endgame.', [['Thanos Quest', '', 0], ['Der Infinity-Handschuh', 'infinity-gauntlet', 1], ['Infinity War', '', 0], ['Infinity Crusade', '', 0]]],

@@ -940,10 +940,13 @@ async function neuLoad() {
   try { const r = await fetch('neu.json', { cache: 'no-cache' }); if (!r.ok) return; const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(NEU); NEU = j; try { localStorage.setItem('longbox-neu', JSON.stringify(j)); } catch (e) { } if (ch && U.ev === 'neu') { U.keep = 1; render(); } } catch (e) { }
 }
 const NEUF = [['', 'Alle'], ['marvel', 'Marvel'], ['dc', 'DC'], ['starwars', 'Star Wars'], ['ghost', 'Ghost Machine'], ['sky', 'Transformers & G.I. Joe'], ['idw', 'TMNT'], ['x', 'Weitere']];
-function neuItems() {
+// Neuerscheinungen: Deutsch oder US-Hefte (Marvin: neue Marvel-Reihen wie Midnight gibt es erst auf Englisch), Standard = eingestellte Sprache
+const neuUs = () => U.nl ? U.nl === 'us' : !edDe();
+function neuItems(us0) {
+  const us = us0 === undefined ? neuUs() : us0;
   const L = [], seen = new Set(), td = today(), min = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10);
-  for (const x of (NEU && NEU.it) || []) { if (seen.has(x.isbn)) continue; seen.add(x.isbn); const s = x.s && SERM[x.s]; L.push({ t: (x.t || '').replace(/\s*(?:Bd\.?|Band)\s*\d+\s*$/i, '').replace(/\s+\d+\s*$/, x.n ? '' : '$&'), n: x.n || '', d: x.d, isbn: x.isbn, v: x.v, p: s ? s.pub : x.p, s: x.s || '', l: 'de' }); }
-  for (const r of K.REL || []) { if ((r.l === 'us') === edDe()) continue; const s = SERM[r.s]; if (!s || r.d < min) continue; if (L.some(x => x.s === r.s && +x.n === +r.n && x.l === r.l)) continue; L.push({ t: s.n.replace(/\s*\(.*\)/, ''), n: r.n, d: r.d, m: r.m, v: r.v, p: s.pub, s: r.s, l: r.l, note: r.t }); }
+  for (const x of (!us && NEU && NEU.it) || []) { if (seen.has(x.isbn)) continue; seen.add(x.isbn); const s = x.s && SERM[x.s]; L.push({ t: (x.t || '').replace(/\s*(?:Bd\.?|Band)\s*\d+\s*$/i, '').replace(/\s+\d+\s*$/, x.n ? '' : '$&'), n: x.n || '', d: x.d, isbn: x.isbn, v: x.v, p: s ? s.pub : x.p, s: x.s || '', l: 'de' }); }
+  for (const r of K.REL || []) { if ((r.l === 'us') !== us) continue; const s = SERM[r.s]; if (!s || r.d < min) continue; if (L.some(x => x.s === r.s && +x.n === +r.n && x.l === r.l)) continue; L.push({ t: s.n.replace(/\s*\(.*\)/, ''), n: r.n, d: r.d, m: r.m, v: r.v, p: s.pub, s: r.s, l: r.l, note: r.t }); }
   return L.filter(x => x.d >= min.slice(0, x.d.length)).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
 }
 function neuHTML() {
@@ -955,11 +958,13 @@ function neuHTML() {
   const has = x => (x.isbn && own.has(x.isbn)) || (x.s && G[x.s] && G[x.s].items.some(c => +c.n === +x.n && (x.l === 'us') === (c.lang === 'en')));
   const wished = x => S.w.some(w => w.s === x.s && x.s && +w.n === +x.n && !w.got);
   return `<div class="chips" style="margin-top:14px">${NEUF.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-a="nf" data-v="${k}">${n}</button>`).join('')}</div>
-  <div class="sub" style="margin-top:10px">${edDe() ? 'Deutsche Ausgaben' : 'US-Ausgaben'} der letzten Wochen und der nächsten Monate${NEU && NEU.at ? ` · Stand ${fmtD(NEU.at)}` : ''}. Termine können sich verschieben.</div>
+  <div class="seg" style="margin:12px 0 0"><button class="${neuUs() ? '' : 'on'}" data-a="nl" data-v="de">Deutsch</button><button class="${neuUs() ? 'on' : ''}" data-a="nl" data-v="us">US-Hefte</button></div>
+  ${(() => { if (neuUs()) return ''; const de = new Set(L.map(x => x.s).filter(Boolean)), ff = x => !f || (f === 'x' ? !['marvel', 'dc', 'starwars', 'ghost', 'sky', 'idw'].includes(x.p) : x.p === f); const n = [...new Set(neuItems(true).filter(x => ff(x) && x.s && !de.has(x.s) && !(K.REL || []).some(r => r.s === x.s && r.l === 'de') && !Object.keys(K.DEI || {}).some(k => k.split('#')[0] === x.s) && !Object.values(S.c).some(c => c.s === x.s && c.lang !== 'en')).map(x => x.t))]; return n.length ? `<button class="card sh row" data-a="nl" data-v="us" style="margin-top:12px;width:100%;text-align:left;border:0;padding:12px 14px"><div class="grow"><div class="b sm">Bisher nur auf Englisch</div><div class="xs mut">${esc(n.slice(0, 4).join(', '))}${n.length > 4 ? ' und ' + (n.length - 4) + ' mehr' : ''}</div></div><span class="xs b">US-Hefte</span></button>` : ''; })()}
+  <div class="sub" style="margin-top:10px">${neuUs() ? 'US-Hefte' : 'Deutsche Ausgaben'} der letzten Wochen und der nächsten Monate${NEU && NEU.at ? ` · Stand ${fmtD(NEU.at)}` : ''}. Termine können sich verschieben.</div>
   ${!L.length ? `<p class="sm mut" style="margin-top:16px">${NEU ? 'Gerade nichts gefunden.' : 'Die Liste wird geladen. Sie kommt einmal pro Woche neu vom Server.'}</p>` : Object.entries(by).map(([k, a]) => `<div class="sec"><h2>${k === ym ? 'Diesen Monat' : k < ym ? 'Gerade erschienen' : MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4)}</h2><div class="card sh" style="padding:4px 14px">${a.map((x, i) => {
     const s = x.s && SERM[x.s], idx = L.indexOf(x);
     const cv = cov({ t: x.t, n: x.n, pub: x.p, img: x.isbn ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + x.isbn : '', sid: !x.isbn && s ? (x.l === 'de' ? x.s + '#' + (x.n || 1) + '@de' : x.n > 1 ? x.s + '#' + x.n : x.s) : '' }, 40, 60);
-    const body = `${cv}<div class="grow"><div class="b" style="line-height:1.25">${esc(x.t)}${x.n ? ' · Band ' + x.n : ''}</div><div class="xs mut">${esc([x.v, x.d.length > 7 && !x.m ? fmtD(x.d) : fmtM(x.d.slice(0, 7))].filter(Boolean).join(' · '))}</div>${x.note ? `<div class="xs mut">${esc(x.note)}</div>` : ''}</div>`;
+    const body = `${cv}<div class="grow"><div class="b" style="line-height:1.25">${esc(x.t)}${x.n ? (x.l === 'us' ? ' #' : ' · Band ') + x.n : ''}</div><div class="xs mut">${esc([x.v, x.d.length > 7 && !x.m ? fmtD(x.d) : fmtM(x.d.slice(0, 7))].filter(Boolean).join(' · '))}</div>${x.note ? `<div class="xs mut">${esc(x.note)}</div>` : ''}</div>`;
     return `<div class="fl">${s ? `<button class="row grow" data-a="kat" data-v="${s.id}" style="background:none;border:none;padding:0;text-align:left">${body}</button>` : `<div class="row grow">${body}</div>`}
     ${has(x) ? '<span class="pill y">Hast du</span>' : wished(x) ? '<span class="pill">Gemerkt</span>' : `<button class="btn w" data-a="nw" data-v="${idx}" style="height:40px;padding:0 12px;font-size:12px">Merken</button>`}</div>`; }).join('')}</div></div>`).join('')}`;
 }
@@ -1754,6 +1759,7 @@ const H = {
     delete S.c[id]; save(); U.undo = () => { S.c[id] = o; save(); };
     U.st = []; U.tab = 'samm'; toast('Gelöscht.', 1); render();
   },
+  nl(v) { U.nl = v; U.keep = 1; render(); },
   cvbad(v) {
     const u = serImg(v); if (!u) { toast('Hier ist noch kein Cover.'); return; }
     if (!confirm('Dieses Cover ausblenden? Es wird dann gezeichnet, bis ein anderes Cover gefunden ist.')) return;
