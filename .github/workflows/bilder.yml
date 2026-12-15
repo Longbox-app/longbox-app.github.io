@@ -4,9 +4,9 @@ name: Bilder holen
 on:
   push:
     branches: [claude/festive-galileo-u8yxt4]
-    paths: [katalog.js, index.html, tools/bilder.mjs, .github/workflows/bilder.yml]
+    paths: [katalog.js, index.html, tools/bilder.mjs, tools/neu.mjs, .github/workflows/bilder.yml]
   schedule:
-    - cron: '17 4 * * 1'
+    - cron: '17 4 * * 1,4'
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,12 +22,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node tools/neu.mjs
+        continue-on-error: true
       - run: node tools/bilder.mjs
       - name: Speichern
         run: |
           git config user.name "longbox-bilder"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bilder.json bilder-fehlen.txt
+          git add bilder.json bilder-fehlen.txt neu.json
           if git diff --cached --quiet; then echo "Nichts Neues"; exit 0; fi
           git commit -m "Bilder aktualisiert"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done

@@ -58,7 +58,7 @@ window.KAT = (function () {
     ['sm-birthright', 'Superman: Birthright', 'dc', '', 'superman', 'Mark Waid,Leinil Francis Yu', 'Birthright,Geburtsrecht', 'e'],
     ['sm-red-son', 'Superman: Red Son', 'dc', 'elseworlds', 'superman,batman', 'Mark Millar', 'Red Son', '1,k'],
     ['sm-death', 'Der Tod von Superman', 'dc', '', 'superman,doomsday', 'Dan Jurgens', 'The Death of Superman,Death of Superman,Tod von Superman', 'k'],
-    ['sm-for-all-seasons', 'Superman: For All Seasons', 'dc', '', 'superman', 'Jeph Loeb,Tim Sale', 'For All Seasons', '1'],
+    ['sm-for-all-seasons', 'Superman: For All Seasons', 'dc', '', 'superman', 'Jeph Loeb,Tim Sale', 'For All Seasons', '1,k'],
     ['sm-up-in-the-sky', 'Superman: Up in the Sky', 'dc', '', 'superman', 'Tom King,Andy Kubert', 'Up in the Sky', '1'],
     ['supergirl-wot', 'Supergirl: Woman of Tomorrow', 'dc', '', 'supergirl', 'Tom King,Bilquis Evely', 'Woman of Tomorrow', '1'],
     ['ww-historia', 'Wonder Woman Historia', 'dc', 'blacklabel', 'wonderwoman', 'Kelly Sue DeConnick,Phil Jimenez', 'Historia', ''],
@@ -70,7 +70,7 @@ window.KAT = (function () {
     ['blackest-night', 'Blackest Night', 'dc', '', 'greenlantern,justiceleague', 'Geoff Johns,Ivan Reis', '', 'k'],
     ['aquaman-johns', 'Aquaman (Geoff Johns)', 'dc', 'new52', 'aquaman', 'Geoff Johns,Ivan Reis', 'Aquaman', 'e'],
     ['mm-king', 'Mister Miracle', 'dc', '', 'mistermiracle', 'Tom King,Mitch Gerads', 'Mister Miracle', '1'],
-    ['jl-tower-babel', 'JLA: Der Turm zu Babel', 'dc', '', 'justiceleague,batman', 'Mark Waid', 'Tower of Babel', '1'],
+    ['jl-tower-babel', 'JLA: Der Turm zu Babel', 'dc', '', 'justiceleague,batman', 'Mark Waid,Howard Porter', 'Tower of Babel', 'k,1'],
     ['jl-origin', 'Justice League: Der Ursprung', 'dc', 'new52', 'justiceleague', 'Geoff Johns,Jim Lee', 'Justice League Origin,Ursprung', 'e'],
     ['kingdom-come', 'Kingdom Come', 'dc', 'elseworlds', 'superman,batman,wonderwoman', 'Mark Waid,Alex Ross', '', 'k,1'],
     ['crisis', 'Crisis on Infinite Earths', 'dc', '', 'justiceleague,flash', 'Marv Wolfman,George Pérez', 'Krise der Parallelerden', 'k'],
@@ -111,7 +111,7 @@ window.KAT = (function () {
     ['thor-aaron', 'Thor: Gott des Donners', 'marvel', '', 'thor', 'Jason Aaron,Esad Ribić', 'God of Thunder,Gott des Donners,Der Gottesschlächter', 'e,k'],
     ['thor-simonson', 'Thor (Walt Simonson)', 'marvel', '', 'thor,loki', 'Walt Simonson', 'Simonson', 'k'],
     ['planet-hulk', 'Planet Hulk', 'marvel', '', 'hulk', 'Greg Pak', '', 'k'],
-    ['immortal-hulk', 'Immortal Hulk', 'marvel', '', 'hulk', 'Al Ewing,Joe Bennett', '', 'e'],
+    ['immortal-hulk', 'Immortal Hulk', 'marvel', '', 'hulk', 'Al Ewing,Joe Bennett', '', 'e,k'],
     ['bp-coates', 'Black Panther (Ta-Nehisi Coates)', 'marvel', '', 'blackpanther', 'Ta-Nehisi Coates', 'Black Panther', 'e'],
     ['bp-priest', 'Black Panther (Christopher Priest)', 'marvel', '', 'blackpanther', 'Christopher Priest', '', 'k'],
     ['ds-oath', 'Doctor Strange: The Oath', 'marvel', '', 'doctorstrange', 'Brian K. Vaughan,Marcos Martin', 'The Oath,Der Eid', 'e,1'],
@@ -157,7 +157,6 @@ window.KAT = (function () {
     ['xmen-morrison', 'New X-Men (Grant Morrison)', 'marvel', '', 'xmen', 'Grant Morrison,Frank Quitely', 'New X-Men', 'k'],
     ['xmen-aoa', 'X-Men: Age of Apocalypse', 'marvel', '', 'xmen', 'Scott Lobdell,Mark Waid', 'Age of Apocalypse', 'k'],
     ['hulk-wwh', 'World War Hulk', 'marvel', '', 'hulk', 'Greg Pak,John Romita Jr.', '', 'k,1'],
-    ['hulk-immortal', 'Immortal Hulk', 'marvel', '', 'hulk', 'Al Ewing,Joe Bennett', 'Der unsterbliche Hulk', 'k,e'],
     ['avengers-kree', 'Avengers: Der Kree-Skrull-Krieg', 'marvel', '', 'avengers', 'Roy Thomas,Neal Adams', 'Kree-Skrull War', 'k,1'],
     ['avengers-siege', 'Avengers: Under Siege', 'marvel', '', 'avengers', 'Roger Stern,John Buscema', 'Under Siege', 'k,1'],
     ['avengers-dis', 'Avengers Disassembled', 'marvel', '', 'avengers,wanda', 'Brian Michael Bendis,David Finch', 'Disassembled', 'k,1'],
@@ -165,10 +164,8 @@ window.KAT = (function () {
     ['dd-mwf', 'Daredevil: Der Mann ohne Furcht', 'marvel', '', 'daredevil', 'Frank Miller,John Romita Jr.', 'The Man Without Fear,Mann ohne Furcht', 'k,e,1'],
     ['dd-miller', 'Daredevil (Frank Miller)', 'marvel', '', 'daredevil', 'Frank Miller,Klaus Janson', 'Daredevil by Frank Miller', 'k'],
     ['ff-galactus', 'Fantastic Four: Die Galactus-Trilogie', 'marvel', '', 'fantasticfour', 'Stan Lee,Jack Kirby', 'Galactus Trilogy', 'k,1'],
-    ['sm-seasons', 'Superman for All Seasons', 'dc', '', 'superman', 'Jeph Loeb,Tim Sale', 'Superman für alle Jahreszeiten', 'k,e,1'],
     ['ww-perez', 'Wonder Woman: Götter und Sterbliche', 'dc', '', 'wonderwoman', 'George Pérez', 'Gods and Mortals', 'k,e'],
     ['gl-sinestro', 'Green Lantern: Der Sinestro-Krieg', 'dc', '', 'greenlantern', 'Geoff Johns,Ivan Reis', 'Sinestro Corps War', 'k'],
-    ['jla-babel', 'JLA: Der Turm von Babel', 'dc', '', 'justiceleague,batman', 'Mark Waid,Howard Porter', 'Tower of Babel', 'k,1'],
     ['jla-morrison', 'JLA (Grant Morrison)', 'dc', '', 'justiceleague', 'Grant Morrison,Howard Porter', 'JLA', 'k'],
     ['bm-hush2', 'Batman: Ein Todesfall in der Familie', 'dc', '', 'batman,robin', 'Jim Starlin,Jim Aparo', 'A Death in the Family', 'k,1'],
     ['flash-rebirth', 'The Flash: Rebirth', 'dc', '', 'flash', 'Geoff Johns,Ethan Van Sciver', 'Flash Rebirth', 'k,1'],
@@ -235,7 +232,7 @@ window.KAT = (function () {
     // Weitere Franchises (Film und Comic gehören zusammen)
     ['alien-marvel', 'Alien (Marvel)', 'marvel', '', 'alien', 'Phillip Kennedy Johnson,Salvador Larroca', 'Alien', 'e'],
     ['predator-marvel', 'Predator (Marvel)', 'marvel', '', 'predator', 'Ed Brisson,Kev Walker', 'Predator', 'e'],
-    ['avp-marvel', 'Alien vs. Predator: Thicker Than Blood', 'marvel', '', 'alien,predator', 'Jeremy Barlow,Doug Wheatley', 'Alien vs. Predator,AvP', '1'],
+    ['avp-marvel', 'Alien vs. Predator: Thicker Than Blood', 'dh', '', 'alien,predator', 'Jeremy Barlow,Doug Wheatley', 'Alien vs. Predator,AvP', '1'],
     ['godzilla-roe', 'Godzilla: Rulers of Earth', 'idw', '', 'godzilla', 'Chris Mowry,Matt Frank', 'Godzilla', 'e'],
     ['ghostbusters-idw', 'Ghostbusters (IDW)', 'idw', '', 'ghostbusters', 'Erik Burnham,Dan Schoening', 'Ghostbusters', 'e'],
     ['motu-rev', 'Masters of the Universe: Revelation', 'dh', '', 'motu', 'Kevin Smith,Rob David', 'Masters of the Universe,He-Man', '1'],
@@ -609,12 +606,29 @@ window.KAT = (function () {
   ];
   const REL = RL.map(a => ({ s: a[0], n: a[1], d: a[2], l: a[3], v: a[4], t: a[5], m: (a[6] || '').includes('m') ? 1 : 0 }));
   /* ISBN deutscher Bände (Reihe#Band → ISBN), für sichere Cover ohne Suche (Bild über portal.dnb.de). Wird mit den Terminen ergänzt. */
+  // Leseordnungen für große Ereignisse und Universen: [id, Name, Verlag, Beschreibung, [[Titel, Reihen-id oder '', Band]]]
+  const LO = [
+    ['absolute', 'DC Absolute Universe', 'dc', 'Das neue Universum ab 2024, jede Reihe für sich lesbar. So erschienen die ersten Bände.', [['DC All In Special', '', 0], ['Absolute Batman', 'abs-batman', 1], ['Absolute Wonder Woman', 'abs-ww', 1], ['Absolute Superman', 'abs-superman', 1], ['Absolute Flash', 'abs-flash', 1], ['Absolute Martian Manhunter', 'abs-mm', 1], ['Absolute Green Lantern', 'abs-gl', 1], ['Absolute Batman', 'abs-batman', 2], ['Absolute Wonder Woman', 'abs-ww', 2], ['Absolute Superman', 'abs-superman', 2], ['Absolute Evil', 'abs-ev', 1], ['Absolute Green Arrow', 'abs-ga', 1]]],
+    ['ultimate', 'Marvel Ultimate Universe (2024)', 'marvel', 'Hickmans neues Ultimate-Universum. Ultimate Invasion zuerst, danach die Reihen nebeneinander.', [['Ultimate Invasion', 'ult-invasion', 1], ['Ultimate Universe (One-Shot)', '', 0], ['Ultimate Spider-Man', 'ult-spider', 1], ['Ultimate Black Panther', 'ult-bp', 1], ['Ultimate X-Men', 'ult-xmen', 1], ['The Ultimates', 'ult-ultimates', 1], ['Ultimate Wolverine', 'ult-wolverine', 1]]],
+    ['civilwar', 'Civil War', 'marvel', 'Helden gegen Helden: das Registrierungsgesetz und seine Folgen.', [['Civil War', 'civil-war', 1], ['Civil War: Front Line', '', 0], ['The Amazing Spider-Man: Civil War', '', 0], ['Iron Man/Captain America: Casualties of War', '', 0], ['Captain America: Der Tod von Captain America', 'cap-death', 1]]],
+    ['infinity', 'Die Infinity-Saga', 'marvel', 'Thanos und die Infinity-Steine, die Vorlage für Infinity War und Endgame.', [['Thanos Quest', '', 0], ['Der Infinity-Handschuh', 'infinity-gauntlet', 1], ['Infinity War', '', 0], ['Infinity Crusade', '', 0]]],
+    ['hickman', 'Hickmans Avengers bis Secret Wars', 'marvel', 'Eine große Geschichte über mehrere Reihen, die in Secret Wars endet.', [['Avengers (Hickman)', 'avengers-hickman', 1], ['New Avengers (Hickman)', '', 0], ['Infinity', 'infinity-hickman', 1], ['Avengers: Time Runs Out', '', 0], ['Secret Wars', 'secret-wars', 1]]],
+    ['krakoa', 'X-Men: Die Krakoa-Ära', 'marvel', 'Die Mutanten gründen einen eigenen Staat. Grob in dieser Reihenfolge.', [['House of X / Powers of X', 'xmen-hox', 1], ['Dawn of X', '', 0], ['X of Swords', '', 0], ['Reign of X', '', 0], ['Inferno', '', 0], ['Destiny of X', '', 0], ['Sins of Sinister', '', 0], ['Fall of X', '', 0], ['Fall of the House of X / Rise of the Powers of X', '', 0]]],
+    ['xclassic', 'X-Men: Die großen Klassiker', 'marvel', 'Die wichtigsten X-Men-Geschichten der 80er und 90er in Reihenfolge.', [['X-Men: Die Dark-Phoenix-Saga', 'xmen-phoenix', 1], ['X-Men: Zukunft ist Vergangenheit', 'xmen-dofp', 1], ['X-Men: God Loves, Man Kills', 'xmen-gl', 1], ['Wolverine (Claremont/Miller)', 'wolverine-miller', 1], ['Wolverine: Waffe X', 'wolverine-wx', 1], ['X-Men: Age of Apocalypse', 'xmen-aoa', 1], ['New X-Men (Grant Morrison)', 'xmen-morrison', 1], ['Astonishing X-Men (Joss Whedon)', 'xmen-astonishing', 1]]],
+    ['snyder', 'Batman von Scott Snyder', 'dc', 'Snyder und Capullo, New 52: einer der beliebtesten Batman-Läufe.', [['Batman: Der Rat der Eulen', 'bm-court-owls', 1], ['Batman: Die Stadt der Eulen', '', 0], ['Batman: Der Tod der Familie', 'bm-death-family', 1], ['Batman: Zero Year', 'bm-zero-year', 1], ['Batman: Endgame', 'bm-endgame', 1], ['Batman: Superheavy', '', 0], ['Dark Nights: Metal', 'bm-metal', 1]]],
+    ['lantern', 'Green Lantern von Geoff Johns', 'dc', 'Vom Neuanfang bis zur Blackest Night.', [['Green Lantern: Rebirth', '', 0], ['Green Lantern (Geoff Johns)', 'gl-johns', 1], ['Green Lantern: Der Sinestro-Krieg', 'gl-sinestro', 1], ['Green Lantern: Secret Origin', '', 0], ['Rage of the Red Lanterns', '', 0], ['Agent Orange', '', 0], ['Blackest Night', 'blackest-night', 1], ['Brightest Day', '', 0]]],
+    ['crisis', 'DCs große Krisen', 'dc', 'Die Ereignisse, die das DC-Universum immer wieder neu geordnet haben.', [['Crisis on Infinite Earths', 'crisis', 1], ['Infinite Crisis', '', 0], ['52', '', 0], ['Final Crisis', '', 0], ['Flashpoint', 'flashpoint', 1]]],
+    ['swmarvel', 'Star Wars bei Marvel (ab 2015)', 'starwars', 'Zwischen Episode IV und V. Die Hauptreihen im Wechsel.', [['Star Wars (Jason Aaron)', 'sw-marvel-aaron', 1], ['Darth Vader (Kieron Gillen)', 'sw-vader-gillen', 1], ['Vader Down', '', 0], ['Star Wars (Jason Aaron)', 'sw-marvel-aaron', 2], ['Darth Vader (Kieron Gillen)', 'sw-vader-gillen', 2], ['Doctor Aphra', 'sw-aphra', 1], ['Die schreiende Zitadelle', '', 0]]],
+    ['energon', 'Energon Universe', 'sky', 'Transformers und G.I. Joe in einem gemeinsamen Universum.', [['Transformers', 'transformers-dw', 1], ['Void Rivals', 'void-rivals', 1], ['Duke', 'gij-duke', 1], ['Cobra Commander', 'gij-cobra', 1], ['Transformers', 'transformers-dw', 2], ['Destro', 'gij-destro', 1], ['Scarlett', 'gij-scarlett', 1], ['G.I. Joe', 'gij-sky', 1], ['M.A.S.K.', 'mask-sky', 1]]]
+  ].map(a => ({ id: a[0], n: a[1], pub: a[2], d: a[3], it: a[4].map(x => ({ t: x[0], s: x[1], n: x[2] })) }));
   // Von Hand geprüfte Cover: Cover-Schlüssel (Reihe, Reihe#Band, Reihe#Band@de) → ISBN (9783… = deutsch über die Nationalbibliothek, sonst Penguin Random House/Open Library) oder Bildadresse
   const CV = {
-    'cap-zdarsky': '9781302964030'
+    'cap-zdarsky': '9781302964030', 'bm-king': '9781401267773', 'ff-north': '9781302932633', 'gij-duke': '9781534398160',
+    'tmnt-aaron': '9798887243061', 'bw-waid': '9780785199755', 'ult-ultimates': '9781302957513', 'jl-origin': '9781401237882',
+    'jl-tower-babel': '9781563897276', 'sw-aphra': '9781302906771', 'avp-marvel': '9781506716145', 'ff-galactus': '9781302964832'
   };
   const DEI = {
     'abs-batman#1': '9783741645297', 'abs-batman#2': '9783741645303', 'abs-superman#1': '9783741645310', 'abs-superman#2': '9783741645327', 'abs-ww#1': '9783741645334'
   };
-  return { PUB, LINE, SER, CH, FILM, WORLD, STAND, R, RSTAND, GAME, REL, DEI, CV };
+  return { PUB, LINE, SER, CH, FILM, WORLD, STAND, R, RSTAND, GAME, REL, DEI, CV, LO };
 })();

@@ -114,6 +114,7 @@ async function serve(ctx, opts = {}) {
   });
   // Echte bilder.json aus dem Repo nicht in Tests verwenden (bix.js setzt eine eigene)
   await ctx.route('**/bilder.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ b: opts.bix || {} }) }));
+  await ctx.route('**/neu.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(BOOKS.__neu || { at: '2026-12-14', it: [] }) }));
 
   // nach mock.test registriert, damit diese Route Vorrang hat
   // Eigene Server-Abfrage (Edge Function isbn): kommt an DNB und lobid heran, auch wenn der Browser gesperrt ist

@@ -22,6 +22,13 @@ const BJ = { at: '2026-12-14', b: { 'f:mcu-iron-man': 'https://upload.wikimedia.
   await p.evaluate(() => { U.st = [{ k: 'fl', id: 'mcu-iron-man' }]; render(); }); await p.waitForTimeout(300);
   t(await p.evaluate(() => (document.querySelector('.hero>.cov img') || {}).src === 'https://upload.wikimedia.org/im.jpg'), 'Filmseite zeigt das Plakat sofort');
   t(await p.evaluate(() => !SCQ.includes('f:mcu-iron-man')), 'keine Suche auf dem Gerät für Bilder aus der Liste');
+  // Cover falsch? blendet das Bild aus
+  t(await p.evaluate(() => !!document.querySelector('.hero .cvbad')), 'Knopf Cover falsch? da');
+  p.once('dialog', d => d.accept());
+  await p.click('.hero .cvbad'); await p.waitForTimeout(200);
+  t(await p.evaluate(() => !document.querySelector('.hero>.cov img') && serImg('f:mcu-iron-man') === '' && !document.querySelector('.hero .cvbad')), 'Cover ausgeblendet, gezeichnet');
+  await p.click('.toast button'); await p.waitForTimeout(200);
+  t(await p.evaluate(() => !!document.querySelector('.hero>.cov img')), 'Rückgängig zeigt es wieder');
   // zweiter Start: aus dem Speicher, auch ohne Netz
   t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-bix'))['f:mcu-iron-man'] === 'https://upload.wikimedia.org/im.jpg'), 'Liste auf dem Gerät gemerkt');
   t(!errs.length, 'keine JS-Fehler: ' + errs.join(' | '));

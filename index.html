@@ -92,6 +92,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 .hero .hbg{position:absolute;left:-16px;right:-16px;top:-90px;height:400px;z-index:-1;overflow:hidden;opacity:.3;filter:blur(44px) saturate(1.5);pointer-events:none}
 .hero .hbg .cov{width:100%!important;height:100%!important;border-radius:0;box-shadow:none}
 .hero .hbg .cov .ct,.hero .hbg .cov .cn{display:none}
+.hero .cvbad{background:none;border:0;padding:2px 6px;font:500 12px/1.4 Inter,sans-serif;color:#6b6b70;text-decoration:underline;margin-top:-2px}
 .hero .hbg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,0) 50%,#fff)}
 .hero>.cov{margin-bottom:10px}
 .hero h1{font-size:26px}
@@ -101,6 +102,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 .hact .btn{flex:1}
 .hact .ibtn{width:48px;height:48px;flex:none;border-radius:24px;border:none;background:var(--gry);display:flex;align-items:center;justify-content:center;padding:0}
 .hact .ibtn.on{background:var(--ink)}
+.lock{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1.5px solid #d4d4d8;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#6b6b70;margin-right:10px;padding:0}.lock.on{background:var(--ink);border-color:var(--ink);color:#fff}.lock:disabled{opacity:1}
 .hs{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none;align-items:flex-start}
 .hs::-webkit-scrollbar{display:none}
 .mc{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-weight:700;font-family:Inter,sans-serif;flex:none}
@@ -252,11 +254,13 @@ function cov(o, w = 104, h = 156, cls = '') {
   const fs = Math.max(6, Math.min(Math.round(w / 9), Math.floor(w * 0.84 / (lw * 0.76)))), ns = Math.round(w / 3.6);
   const bg = COVC[hashN(norm(o.t)) % COVC.length];
   if (o.sid && edDe() && SERM[o.sid]) o.sid = o.sid + '#1@de';
-  if (!o.img && o.sid) o.img = serImg(o.sid);
+  const ck = !o.img && o.sid ? o.sid : '';
+  if (ck) o.img = serImg(ck);
   const img = o.img ? `<img src="${esc(o.img)}"${o.img2 ? ` data-b="${esc(o.img2)}"` : ''} alt="" loading="lazy" referrerpolicy="no-referrer" onload="covFit(this)" onerror="if(this.dataset.b){this.src=this.dataset.b;this.dataset.b=''}else this.remove()">` : '';
-  return `<div class="cov ${cls}"${o.sid && !o.img ? ` data-sc="${esc(o.sid)}"` : ''} style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
+  return `<div class="cov ${cls}"${o.sid && !o.img ? ` data-sc="${esc(o.sid)}"` : ''}${ck && o.img ? ` data-ck="${esc(ck)}"` : ''} style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
 }
-function hero(cv, kick, title, sub, act) { return `<div class="hero"><div class="hbg">${cv}</div>${cv}${kick ? `<span class="kick">${kick}</span>` : ''}<h1>${esc(title)}</h1>${sub ? `<div class="hsub">${sub}</div>` : ''}${act ? `<div class="hact">${act}</div>` : ''}</div>`; }
+// "Cover falsch?": nur bei automatisch gefundenen Bildern (data-ck), blendet das Bild auf diesem Gerät und im Konto aus (S.set.cvx)
+function hero(cv, kick, title, sub, act) { const ck = (cv.match(/data-ck="([^"]+)"/) || [])[1]; return `<div class="hero"><div class="hbg">${cv}</div>${cv}${ck ? `<button class="cvbad" data-a="cvbad" data-v="${ck}">Cover falsch?</button>` : ''}${kick ? `<span class="kick">${kick}</span>` : ''}<h1>${esc(title)}</h1>${sub ? `<div class="hsub">${sub}</div>` : ''}${act ? `<div class="hact">${act}</div>` : ''}</div>`; }
 const heartB = (a, v, on) => `<button class="ibtn${on ? ' on' : ''}"${on ? '' : ` data-a="${a}" data-v="${esc(v)}"`} aria-label="${on ? 'Auf der Wunschliste' : 'Auf die Wunschliste'}">${ico('heart', 20, on ? '#fff' : '#111')}</button>`;
 function ghost(n, w = 44, h = 66) { return `<div class="cov ghost" style="width:${w}px;height:${h}px" aria-hidden="true"><div class="cn" style="font-size:${Math.round(w / 2.6)}px">${esc(n)}</div></div>`; }
 const filmCov = (f, w = 52, h = 76) => cov({ t: f.n, pub: f.u === 'mcu' || f.u === 'marvel' ? 'marvel' : /^dc/.test(f.u) ? 'dc' : 'andere', sid: f.own ? '' : 'f:' + f.id }, w, h);
@@ -308,9 +312,11 @@ function covFit(im) {
   if (ir > br * 1.25) { el.classList.add('wide'); el.style.setProperty('--bi', 'url("' + im.src.replace(/"/g, '%22') + '")'); }
 }
 function serImg(id) {
-  const bx = bixGet(id); if (bx) return bx;
+  const no = (S.set.cvx || {})[id];
+  const bx = bixGet(id); if (bx && bx !== no) return bx;
   const C = scLoad(), v = C[id];
-  if (v && v.u) return v.u;
+  if (v && v.u) return v.u === no ? '' : v.u;
+  if (no && v) return '';
   if (!v || (!v.u && Date.now() - (v.t || 0) > 2 * 864e5)) { if (!SCQ.includes(id)) SCQ.push(id); setTimeout(scRun, 50); }
   return '';
 }
@@ -390,7 +396,7 @@ async function scRun() {
     const id = SCQ.shift(); SCRUN.n++;
     scFor(id).then(u => {
       scPut(id, u);
-      if (u) document.querySelectorAll('[data-sc="' + id + '"]').forEach(el => { if (el.querySelector('img')) return; const im = document.createElement('img'); im.src = u; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); im.onload = () => covFit(im); el.appendChild(im); el.removeAttribute('data-sc'); });
+      if (u && u !== (S.set.cvx || {})[id]) document.querySelectorAll('[data-sc="' + id + '"]').forEach(el => { if (el.querySelector('img')) return; const im = document.createElement('img'); im.src = u; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); im.onload = () => covFit(im); el.appendChild(im); el.removeAttribute('data-sc'); });
     }, () => { }).finally(() => { SCRUN.n--; scRun(); });
   }
 }
@@ -928,6 +934,61 @@ VIEWS.fl = v => {
 };
 
 /* ---------- Entdecken ---------- */
+/* ---------- Neuerscheinungen: neu.json (Nationalbibliothek, GitHub-Aufgabe) plus Termine aus K.REL ---------- */
+let NEU = null; try { NEU = JSON.parse(localStorage.getItem('longbox-neu')); } catch (e) { }
+async function neuLoad() {
+  try { const r = await fetch('neu.json', { cache: 'no-cache' }); if (!r.ok) return; const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(NEU); NEU = j; try { localStorage.setItem('longbox-neu', JSON.stringify(j)); } catch (e) { } if (ch && U.ev === 'neu') { U.keep = 1; render(); } } catch (e) { }
+}
+const NEUF = [['', 'Alle'], ['marvel', 'Marvel'], ['dc', 'DC'], ['starwars', 'Star Wars'], ['ghost', 'Ghost Machine'], ['sky', 'Transformers & G.I. Joe'], ['idw', 'TMNT'], ['x', 'Weitere']];
+function neuItems() {
+  const L = [], seen = new Set(), td = today(), min = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10);
+  for (const x of (NEU && NEU.it) || []) { if (seen.has(x.isbn)) continue; seen.add(x.isbn); const s = x.s && SERM[x.s]; L.push({ t: (x.t || '').replace(/\s*(?:Bd\.?|Band)\s*\d+\s*$/i, '').replace(/\s+\d+\s*$/, x.n ? '' : '$&'), n: x.n || '', d: x.d, isbn: x.isbn, v: x.v, p: s ? s.pub : x.p, s: x.s || '', l: 'de' }); }
+  for (const r of K.REL || []) { if ((r.l === 'us') === edDe()) continue; const s = SERM[r.s]; if (!s || r.d < min) continue; if (L.some(x => x.s === r.s && +x.n === +r.n && x.l === r.l)) continue; L.push({ t: s.n.replace(/\s*\(.*\)/, ''), n: r.n, d: r.d, m: r.m, v: r.v, p: s.pub, s: r.s, l: r.l, note: r.t }); }
+  return L.filter(x => x.d >= min.slice(0, x.d.length)).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+}
+function neuHTML() {
+  setTimeout(neuLoad, 30);
+  const f = U.nf || '', own = new Set(Object.values(S.c).map(c => c.isbn).filter(Boolean)), G = groups();
+  const L = neuItems().filter(x => !f || (f === 'x' ? !['marvel', 'dc', 'starwars', 'ghost', 'sky', 'idw'].includes(x.p) : x.p === f));
+  const ym = today().slice(0, 7), by = {};
+  for (const x of L) { const k = x.d.slice(0, 7); (by[k] = by[k] || []).push(x); }
+  const has = x => (x.isbn && own.has(x.isbn)) || (x.s && G[x.s] && G[x.s].items.some(c => +c.n === +x.n && (x.l === 'us') === (c.lang === 'en')));
+  const wished = x => S.w.some(w => w.s === x.s && x.s && +w.n === +x.n && !w.got);
+  return `<div class="chips" style="margin-top:14px">${NEUF.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-a="nf" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="sub" style="margin-top:10px">${edDe() ? 'Deutsche Ausgaben' : 'US-Ausgaben'} der letzten Wochen und der nächsten Monate${NEU && NEU.at ? ` · Stand ${fmtD(NEU.at)}` : ''}. Termine können sich verschieben.</div>
+  ${!L.length ? `<p class="sm mut" style="margin-top:16px">${NEU ? 'Gerade nichts gefunden.' : 'Die Liste wird geladen. Sie kommt einmal pro Woche neu vom Server.'}</p>` : Object.entries(by).map(([k, a]) => `<div class="sec"><h2>${k === ym ? 'Diesen Monat' : k < ym ? 'Gerade erschienen' : MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4)}</h2><div class="card sh" style="padding:4px 14px">${a.map((x, i) => {
+    const s = x.s && SERM[x.s], idx = L.indexOf(x);
+    const cv = cov({ t: x.t, n: x.n, pub: x.p, img: x.isbn ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + x.isbn : '', sid: !x.isbn && s ? (x.l === 'de' ? x.s + '#' + (x.n || 1) + '@de' : x.n > 1 ? x.s + '#' + x.n : x.s) : '' }, 40, 60);
+    const body = `${cv}<div class="grow"><div class="b" style="line-height:1.25">${esc(x.t)}${x.n ? ' · Band ' + x.n : ''}</div><div class="xs mut">${esc([x.v, x.d.length > 7 && !x.m ? fmtD(x.d) : fmtM(x.d.slice(0, 7))].filter(Boolean).join(' · '))}</div>${x.note ? `<div class="xs mut">${esc(x.note)}</div>` : ''}</div>`;
+    return `<div class="fl">${s ? `<button class="row grow" data-a="kat" data-v="${s.id}" style="background:none;border:none;padding:0;text-align:left">${body}</button>` : `<div class="row grow">${body}</div>`}
+    ${has(x) ? '<span class="pill y">Hast du</span>' : wished(x) ? '<span class="pill">Gemerkt</span>' : `<button class="btn w" data-a="nw" data-v="${idx}" style="height:40px;padding:0 12px;font-size:12px">Merken</button>`}</div>`; }).join('')}</div></div>`).join('')}`;
+}
+/* ---------- Leseordnungen (K.LO): abhaken, gespeichert in S.set.lo {ereignis: [Nummern]} ---------- */
+const loOf = id => (K.LO || []).find(l => l.id === id);
+function loRead(it) { return it.s && Object.values(S.c).some(c => c.s === it.s && (it.n <= 1 ? (c.n || 1) <= 1 : c.n === it.n) && c.st === 'd'); }
+function loDone(l, i) { return ((S.set.lo || {})[l.id] || []).includes(i) || loRead(l.it[i]); }
+const loCnt = l => l.it.filter((x, i) => loDone(l, i)).length;
+function loCard(l) {
+  const d = loCnt(l), sid = (l.it.find(x => x.s) || {}).s;
+  return `<button class="li" data-a="loe" data-v="${l.id}">${cov({ t: l.n, pub: l.pub, sid: sid || '' }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(l.n)}</div><div class="xs mut">${l.it.length} Teile · ${d ? d + ' gelesen' : esc(pubName(l.pub))}</div><div class="bar" style="margin-top:6px"><i style="width:${Math.round(d / l.it.length * 100)}%"></i></div></div></button>`;
+}
+VIEWS.lo = () => `<h1 style="margin-top:4px">Leseordnungen</h1><div class="xs mut">Große Ereignisse und Universen in der richtigen Reihenfolge zum Abhaken</div>
+  <div class="card sh" style="padding:4px 14px;margin-top:16px">${(K.LO || []).map(loCard).join('')}</div>`;
+VIEWS.loe = v => {
+  const l = loOf(v.id); if (!l) return '';
+  const own = ownSer(), d = loCnt(l);
+  return `<div class="kick" style="margin-top:6px">${esc(pubName(l.pub))} · Leseordnung</div><h1 style="margin-top:2px">${esc(l.n)}</h1><p class="sm mut" style="margin:6px 0 10px">${esc(l.d)}</p>
+  <div class="row" style="justify-content:space-between"><span class="xs b">${d} von ${l.it.length} gelesen</span></div><div class="bar" style="margin:6px 0 12px"><i style="width:${Math.round(d / l.it.length * 100)}%"></i></div>
+  <div class="card sh" style="padding:4px 14px">${l.it.map((x, i) => { const s = x.s && SERM[x.s], on = loDone(l, i), auto = loRead(x);
+    return `<div class="fl"><button class="lock ${on ? 'on' : ''}" data-a="lock" data-v="${l.id}|${i}" aria-label="${on ? 'Gelesen' : 'Als gelesen abhaken'}" ${auto ? 'disabled' : ''}>${on ? ico('check', 16) : '<span>' + (i + 1) + '</span>'}</button>
+      ${s ? `<button class="row grow" data-a="kat" data-v="${s.id}" style="background:none;border:none;padding:0;text-align:left">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), n: x.n > 1 ? x.n : '', pub: s.pub, sid: x.n > 1 ? s.id + '#' + x.n + (edDe() ? '@de' : '') : s.id }, 36, 54)}<div class="grow"><div class="b" style="line-height:1.25">${esc(x.t)}${x.n > 1 ? ' · Band ' + x.n : ''}</div><div class="xs mut">${own.has(s.id) ? 'Hast du' : esc(s.au.slice(0, 2).join(', '))}</div></div></button>`
+      : `<div class="grow" style="padding:6px 0"><div class="b" style="line-height:1.25">${esc(x.t)}</div><div class="xs mut">Noch nicht im Katalog</div></div>`}</div>`; }).join('')}</div>
+  <div class="sub" style="margin-top:10px">Comics, die du in der Sammlung als gelesen markiert hast, werden automatisch abgehakt.</div>`;
+};
+function loRow() {
+  const L = (K.LO || []).slice().sort((a, b) => (loCnt(b) > 0 && loCnt(b) < b.it.length ? 1 : 0) - (loCnt(a) > 0 && loCnt(a) < a.it.length ? 1 : 0)).slice(0, 3);
+  return L.length ? `<div class="sec"><div class="row" style="justify-content:space-between;align-items:flex-end"><h2>Leseordnungen</h2><button class="lk" data-a="lo">Alle ${(K.LO || []).length}</button></div><div class="sub">Große Ereignisse in der richtigen Reihenfolge</div><div class="card sh" style="padding:4px 14px">${L.map(loCard).join('')}</div></div>` : '';
+}
 /* ---------- Klassiker: Must-Read-Comics je Figur bzw. Franchise (Merkmal k im Katalog) ---------- */
 function klaGroups() {
   const L = K.SER.filter(s => s.f.includes('k')), G = {}, order = Object.keys(K.CH);
@@ -962,11 +1023,14 @@ VIEWS.ent = () => {
   const wsoon = S.w.filter(w => !w.got && w.date && w.date >= today()).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 3);
   const chs = Object.entries(K.CH);
   const empty = !ss.length && !fs.length, relL = relList();
-  return `<h1 style="margin-top:4px">Entdecken</h1>
+  const seg = `<div class="seg" style="margin:12px 0 4px"><button class="${U.ev !== 'neu' ? 'on' : ''}" data-a="ev" data-v="">Für dich</button><button class="${U.ev === 'neu' ? 'on' : ''}" data-a="ev" data-v="neu">Neuerscheinungen</button></div>`;
+  if (U.ev === 'neu') return `<h1 style="margin-top:4px">Entdecken</h1>${seg}${neuHTML()}`;
+  return `<h1 style="margin-top:4px">Entdecken</h1>${seg}
   ${empty ? `<div class="soft" style="margin-top:14px"><b>So lernt Longbox dich kennen</b><p class="sm" style="margin:4px 0 0">Trag deine Comics ein, bewerte sie mit Sternen und markiere Filme als gesehen. Je mehr du bewertest, desto besser passen die Vorschläge.</p></div>` : ''}
   ${(S.set.fol || []).length ? (setTimeout(relRun, 50), relL.length ? `<div class="sec"><h2>Kommt bald</h2><div class="sub">Angekündigte Bände aus Reihen, die du verfolgst</div><div class="hs">${relL.slice(0, 14).map(relTile).join('')}</div></div>` : `<div class="sec"><h2>Kommt bald</h2><div class="sub">Für deine verfolgten Reihen ist gerade nichts angekündigt.</div></div>`) : Object.keys(groups()).length ? `<div class="soft" style="margin-top:16px"><b>Neue Bände nicht verpassen</b><p class="sm" style="margin:4px 0 0">Öffne eine Reihe und tippe auf „Neue Bände verfolgen“. Dann siehst du hier, was bald erscheint und wann es auf Deutsch kommt.</p></div>` : ''}
   ${nx.length ? `<div class="sec"><h2>Nächste Bände</h2><div class="sub">Was in deinen Reihen als Nächstes kommt oder fehlt</div><div class="hs">${nx.map(x => `<button class="tile" data-a="ser" data-v="${esc(x.g.k)}">${cov({ t: x.g.n.replace(/\s*\(.*\)/, ''), n: x.n, pub: x.g.pub }, 104, 156, x.gap ? '' : '')}<div class="tn">${esc(x.g.n)} ${x.n}</div><div class="tr" style="${x.gap ? 'color:var(--red);font-weight:700' : ''}">${x.gap ? 'Lücke in deiner Reihe' : x.wished ? (x.wished.date ? 'Erscheint ' + fmtD(x.wished.date) : 'Auf der Wunschliste') : 'Als Nächstes'}</div></button>`).join('')}</div></div>` : ''}
   ${klaRow()}
+  ${loRow()}
   ${recRow(r, 'Könnte dir gefallen', ss.length ? 'Aus deiner Sammlung, deinen Sternen und deinen Filmen' : 'Aus den Filmen, die du gesehen hast')}
   ${fav && fr.length ? recRow(fr, 'Weil du ' + FILMM[fav[0]].n + ' magst', 'Diese Comics passen dazu') : ''}
   ${empty ? gRow(K.GAME.filter(g => g.mc >= 87).sort((a, b) => b.mc - a.mc).map(g => ({ g, why: g.y + ' · ' + g.pf.split(',')[0] })), 'Spiele mit Superhelden', 'Die besten nach Metacritic') : gRow(gRecs(ss, fs), 'Spiele für dich', 'Aus deinen Filmen und Comics, mit Metacritic-Wertung')}
@@ -1583,6 +1647,14 @@ const H = {
   kat(v) { go({ k: 'kat', id: v }); },
   ch(v) { go({ k: 'ch', id: v }); },
   kla() { go({ k: 'kla' }); },
+  lo() { go({ k: 'lo' }); },
+  ev(v) { U.ev = v; render(); scrollTo(0, 0); },
+  nf(v) { U.nf = v; U.keep = 1; render(); },
+  nw(v) { const x = neuItems().filter(x => !U.nf || (U.nf === 'x' ? !['marvel', 'dc', 'starwars', 'ghost', 'sky', 'idw'].includes(x.p) : x.p === U.nf))[+v]; if (!x) return;
+    S.w.push({ id: uid(), s: x.s || '', sn: x.s ? '' : x.t, pub: x.p, n: x.n || '', date: x.d.length > 7 && !x.m ? x.d : '', note: [x.v, x.d.length <= 7 || x.m ? 'erscheint ' + fmtM(x.d.slice(0, 7)) : '', x.isbn ? 'ISBN ' + x.isbn : ''].filter(Boolean).join(', '), at: Date.now() });
+    save(); toast('Auf der Wunschliste.'); U.keep = 1; render(); },
+  loe(v) { go({ k: 'loe', id: v }); },
+  lock(v) { const [e, i] = v.split('|'), n = +i; S.set.lo = S.set.lo || {}; const a = S.set.lo[e] || []; S.set.lo[e] = a.includes(n) ? a.filter(x => x !== n) : a.concat(n); save(); U.keep = 1; render(); },
   klf(v) { U.klf = v; U.keep = 1; render(); },
   fl(v) { go({ k: 'fl', id: v }); },
   gm(v) { go({ k: 'gm', id: v }); },
@@ -1681,6 +1753,13 @@ const H = {
     const id = U.f.id, o = S.c[id]; if (!o) return;
     delete S.c[id]; save(); U.undo = () => { S.c[id] = o; save(); };
     U.st = []; U.tab = 'samm'; toast('Gelöscht.', 1); render();
+  },
+  cvbad(v) {
+    const u = serImg(v); if (!u) { toast('Hier ist noch kein Cover.'); return; }
+    if (!confirm('Dieses Cover ausblenden? Es wird dann gezeichnet, bis ein anderes Cover gefunden ist.')) return;
+    S.set.cvx = S.set.cvx || {}; S.set.cvx[v] = u; save();
+    U.undo = () => { delete S.set.cvx[v]; save(); };
+    toast('Cover ausgeblendet.', 1); render();
   },
   undo() { if (U.undo) { U.undo(); U.undo = null; } U.toast = null; render(); },
   scre() { scanStop(); scanStart(); const b = $('#scre'); if (b) b.hidden = true; scSt('Kamera wird gestartet …'); },
