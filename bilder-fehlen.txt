@@ -1,8 +1,8 @@
 Filme fertig nach 13 s
 Spiele fertig nach 13 s
-Comics fertig nach 772 s
+Comics fertig nach 490 s
 
-Ohne Bild (Stand 2026-12-15):
+Ohne Bild (Stand 2026-12-17):
 abs-ev (US) Absolute Evil
 abs-flash (deutsch Band 1) Absolute Flash
 abs-ga (deutsch Band 1) Absolute Green Arrow
@@ -36,7 +36,6 @@ cap-winter-soldier (deutsch Band 1) Captain America: Der Winter-Soldat
 clayface-sl (US) Batman: Clayface
 clayface-sl (deutsch Band 1) Batman: Clayface
 cm-deconnick (deutsch Band 1) Captain Marvel (Kelly Sue DeConnick)
-crisis (deutsch Band 1) Crisis on Infinite Earths
 dceased (deutsch Band 1) DCeased
 dd-bendis (deutsch Band 1) Daredevil (Bendis/Maleev)
 dd-miller (deutsch Band 1) Daredevil (Frank Miller)
@@ -44,23 +43,11 @@ dd-zdarsky (deutsch Band 1) Daredevil (Chip Zdarsky)
 deadpool-posehn (deutsch Band 1) Deadpool (Posehn/Duggan)
 ds-oath (deutsch Band 1) Doctor Strange: The Oath
 echo (US) Echo
-f:am-genv Gen V
-f:crow-1994 The Crow – Die Krähe
-f:crow-2024 The Crow (2024)
 f:dcu-man-tomorrow Man of Tomorrow
 f:dcu-supergirl Supergirl
-f:jd-dredd Dredd
-f:km-1 Kingsman: The Secret Service
-f:km-2 Kingsman: The Golden Circle
-f:km-3 The King's Man – The Beginning
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
-f:motu-2026 Masters of the Universe
-f:pred-3 Predators
-f:sp-anime Scott Pilgrim hebt ab
-f:sp-film Scott Pilgrim gegen den Rest der Welt
-f:spawn-f Spawn
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
 ff-hickman (deutsch Band 1) Fantastic Four (Jonathan Hickman)
 ff-north (deutsch Band 1) Fantastic Four (Ryan North)
@@ -85,6 +72,9 @@ joker-azzarello (deutsch Band 1) Joker (Brian Azzarello)
 judge-dredd (deutsch Band 1) Judge Dredd: The Complete Case Files
 kingdom-come (deutsch Band 1) Kingdom Come
 kingsman (deutsch Band 1) Kingsman: The Secret Service
+mid-ff (deutsch Band 1) Midnight Fantastic Four
+mid-spider (deutsch Band 1) Midnight Spider-Man
+mid-xmen (deutsch Band 1) Midnight X-Men
 mk-ellis (deutsch Band 1) Moon Knight (Warren Ellis)
 mm-king (deutsch Band 1) Mister Miracle
 ms-marvel (deutsch Band 1) Ms. Marvel (G. Willow Wilson)
