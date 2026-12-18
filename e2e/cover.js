@@ -25,7 +25,7 @@ const COVERS = [
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
   await serve(ctx);
   const p = await ctx.newPage();
-  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|40[04]/i.test(m.text())) errs.push(m.text()); });
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|40[04]|gl_context|TensorFlow|inference_feedback|OpenGL|Image too small|cannot be recognized/i.test(m.text())) errs.push(m.text()); });
   const tap = async s => { await p.locator(s).first().click(); await p.waitForTimeout(150); };
   const txt = () => p.evaluate(() => document.body.innerText);
   await p.goto(URL); await p.waitForTimeout(500);

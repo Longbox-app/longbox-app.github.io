@@ -2,7 +2,7 @@
 // Buchdatenbanken (Google Books, Open Library) werden immer nachgebaut: BOOKS[isbn] = {title, subtitle, authors, publisher, pageCount, thumbnail}.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const TYPES = { traineddata: 'application/octet-stream', html: 'text/html', js: 'text/javascript', json: 'application/json', png: 'image/png', svg: 'image/svg+xml', wasm: 'application/wasm', woff2: 'font/woff2' };
+const TYPES = { traineddata: 'application/octet-stream', mjs: 'text/javascript', task: 'application/octet-stream', jpg: 'image/jpeg', html: 'text/html', js: 'text/javascript', json: 'application/json', png: 'image/png', svg: 'image/svg+xml', wasm: 'application/wasm', woff2: 'font/woff2' };
 const DB = { users: {}, rows: [], t: 0, fail: 0, offline: 0 };
 const BOOKS = {};
 const CARDS = { mtg: [], ygo: [], ygoSets: [], pkm: [], pkmSets: {}, log: [] };

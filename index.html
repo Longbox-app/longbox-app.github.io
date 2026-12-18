@@ -1292,7 +1292,7 @@ VIEWS.form = () => {
   return `<h1 style="margin:6px 0 12px">${isNew ? 'Neuer Comic' : 'Bearbeiten'}</h1>
   ${U.fmsg ? `<div class="msg ${U.ferr ? 'err' : ''}" style="margin-bottom:12px">${esc(U.fmsg)}</div>` : ''}
   <div class="row" style="align-items:flex-end;margin-bottom:14px">${cov({ t: s ? s.n.replace(/\s*\(.*\)/, '') : f.sn || f.t || 'Comic', n: f.n, pub: f.pub || (s && s.pub), img: f.img }, 90, 135, 'big')}
-   <div class="col" style="gap:8px;margin-left:8px"><label class="btn w" style="height:44px;font-size:13px">${ico('cam', 18)} Cover fotografieren<input type="file" id="cimg" accept="image/*" capture="environment" hidden></label>${f.img ? '<button class="lk" data-a="cimgx">Cover entfernen</button>' : ''}</div></div>
+   <div class="col" style="gap:8px;margin-left:8px"><label class="btn w" style="height:44px;font-size:13px">${ico('cam', 18)} Cover fotografieren<input type="file" id="cimg" accept="image/*" capture="environment" hidden></label>${f.img ? '<button class="lk" data-a="cimgx">Cover entfernen</button>' : ''}${f.imgFull ? '<button class="lk" data-a="cimgfull">Ganzes Foto nehmen</button>' : ''}</div></div>
   <div class="col">
   <label class="f">Reihe<input class="in" data-f="sn" id="fsn" value="${esc(s ? s.n : f.sn || '')}" placeholder="z. B. Absolute Batman" autocomplete="off"></label>
   <div class="xs" id="fsm" style="margin-top:-6px">${s ? `Erkannt: <b>${esc(s.n)}</b> (${esc(pubName(s.pub))}) <button class="lk" data-a="fsx" style="min-height:0;padding:0 0 0 6px">nicht richtig?</button>` : ''}</div>
@@ -1345,7 +1345,7 @@ function coverGuess(text) {
     if (sc >= 6) out.push({ s, sc, au: au + pw });
   }
   out.sort((a, b) => b.sc - a.sc || (a.s.f.includes('e') ? -1 : 1));
-  const m = String(text).match(/(?:#|\bno\.?|\bnr\.?|\bband|\bbd\.?|\bvol\.?)\s*(\d{1,3})\b/i);
+  const m = String(text).match(/(?:#|\bno\.?|\bnr\.?|\bband|\bbd\.?|\bvol\.?)\s*(\d{1,3})\b/i) || String(text).match(/(?:^|\s)(\d{1,3})\s*[\/|\\]?\s*(?:jan|feb|m[äa]r|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|dec)[a-z]*\.?\s*['’]?\d{2}\b/im); // Panini-Ecke "1 / FEB 26"
   // Steht ein Autor auf dem Cover, der nicht zur besten Reihe gehört (z. B. eine Ausgabe, die nicht im Katalog ist): nur vorschlagen
   const AU = new Set(K.SER.flatMap(x => x.au.map(a => norm(a).split(' ').pop()).filter(l => l.length >= 5)));
   const other = [...AU].some(l => has(l)) && out[0] && !out[0].au;
@@ -1364,11 +1364,22 @@ async function coverPhoto(file) {
   if (!U.f) U.f = newF({ fmt: 'pb' });
   readF();
   try { U.f.img = await shrink(file); } catch (e) { toast('Das Foto ließ sich nicht laden.'); return; }
-  U.fmsg = 'Ich lese das Cover … (beim ersten Mal lädt die Texterkennung, das dauert etwas)'; U.ferr = 0;
+  U.fmsg = 'Ich schneide das Cover aus und lese es … (beim ersten Mal lädt die Erkennung, das dauert etwas)'; U.ferr = 0;
   if (!U.st.length) U.st.push({ k: 'form' }); else if (cur().k !== 'form') U.st[U.st.length - 1] = { k: 'form' };
   U.keep = 1; render();
-  let g = { list: [], n: 0 };
-  try { g = coverGuess(await coverRead(await kFileCanvas(file))); } catch (e) { console.warn(e); }
+  let g = { list: [], n: 0 }, full = null;
+  try { full = await kFileCanvas(file); } catch (e) { }
+  const cut = full ? await coverImgSet(file, full) : null;
+  try {
+    let tx = await coverRead(cut || full);
+    if (cut) { // kleine Kacheln im oberen Viertel: kleine Schrift (Reihenname, Autoren in der Ecke) liest die Texterkennung zwischen Bildern sonst nicht
+      const w = await kOcrW();
+      for (const [a, b] of [[0, 0.12], [0.1, 0.24]]) for (const [x0, x1] of [[0, 0.25], [0.2, 0.5], [0.45, 0.75], [0.7, 1]]) tx += '\n' + ((await w.recognize(kCrop(cut, a, b, x0, x1, 2))).data.text || '');
+    }
+    g = coverGuess(tx);
+    if (window.__cvdbg) window.__cvtx = tx;
+    if (cut && full && (!g.list.length || !g.n)) { const w = await kOcrW(); tx += '\n' + ((await w.recognize(kCrop(full, 0, 0.4))).data.text || ''); if (!g.list.length) tx += '\n' + await coverRead(full); g = coverGuess(tx); } // ganzes Foto als Ergänzung
+  } catch (e) { console.warn(e); }
   const f = U.f; if (!f) return;
   if (g.n && !f.n) f.n = g.n;
   if (g.list.length && !g.sure) { U.cvAlt = null; U.fmsg = 'Auf dem Cover habe ich keine Reihe sicher erkannt. Tipp unten auf einen Vorschlag oder den Namen der Reihe ein.'; if (!f.sn) f.sn = g.list[0].n.replace(/\s*\(.*\)/, ''); U.keep = 1; render(); return; }
@@ -1376,6 +1387,158 @@ async function coverPhoto(file) {
   U.cvAlt = g.list.slice(1).map(s => s.id);
   U.fmsg = g.list.length ? 'Vom Cover erkannt: ' + SERM[f.s].n + (f.n ? ', Band ' + f.n : '') + '. Bitte prüfen' + (f.n ? '' : ' und die Bandnummer eintragen') + ', dann "In die Sammlung".' : 'Auf dem Cover habe ich keine bekannte Reihe gefunden. Tipp den Namen der Reihe ein, Vorschläge erscheinen beim Tippen.';
   U.keep = 1; render();
+}
+
+
+/* ---------- Cover aus dem Foto ausschneiden (wie in armoire: Modell auf dem Gerät, nichts verlässt das Handy) ----------
+   MediaPipe Interactive Segmenter (Apache 2.0, ca. 45 MB, erst beim ersten Cover-Foto geladen, Cache longbox-mp-1).
+   Fünf Tipp-Punkte um die Bildmitte → Wahrscheinlichkeit je Pixel → Schwelle zwischen Cover und Untergrund →
+   vier gerade Seiten (robust, Ausläufer außen zählen nicht) → an die Kanten im Foto anlegen → entzerren. */
+let CVMP = null;
+function cvMp() {
+  if (!CVMP) CVMP = (async () => {
+    const V = await import('./vendor/mediapipe/vision_bundle.mjs');
+    const fs = await V.FilesetResolver.forVisionTasks(new URL('vendor/mediapipe/wasm', location.href).href);
+    return V.InteractiveSegmenter.createFromOptions(fs, { baseOptions: { modelAssetPath: new URL('vendor/mediapipe/interactive_segmentation.task', location.href).href, delegate: 'CPU' } });
+  })().catch(e => { CVMP = null; throw e; });
+  return CVMP;
+}
+function cvFit(m, d, w, h, mh) {
+  const N = w * h;
+  // dünne Ausläufer weg (Öffnen), größtes Stück, Löcher füllen
+  const r = Math.max(2, Math.round(Math.min(w, h) * 0.012));
+  const mor = (a, er) => { const t = new Uint8Array(N), o = new Uint8Array(N);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = er; for (let k = -r; k <= r; k++) { const xx = x + k, q = xx < 0 || xx >= w ? 0 : a[y * w + xx]; if (er ? !q : q) { v = 1 - er; break; } } t[y * w + x] = v; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = er; for (let k = -r; k <= r; k++) { const yy = y + k, q = yy < 0 || yy >= h ? 0 : t[yy * w + x]; if (er ? !q : q) { v = 1 - er; break; } } o[y * w + x] = v; }
+    return o; };
+  let a = mor(mor(m, 1), 0);
+  const lab = new Int32Array(N).fill(-1); let bi = -1, bs = 0;
+  for (let i = 0; i < N; i++) if (a[i] && lab[i] < 0) { const st = [i]; lab[i] = i; let s = 0; while (st.length) { const p = st.pop(); s++; const x = p % w; for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) if (q >= 0 && q < N && a[q] && lab[q] < 0) { lab[q] = i; st.push(q); } } if (s > bs) { bs = s; bi = i; } }
+  if (bs < N * 0.1) return null;
+  for (let i = 0; i < N; i++) a[i] = lab[i] === bi ? 1 : 0;
+  // Rand je Seite: erste Stelle mit langem Lauf (Ausläufer überspringen)
+  let y0 = h, y1 = 0, x0 = w, x1 = 0; for (let i = 0; i < N; i++) if (a[i]) { const x = i % w, y = (i - x) / w; if (y < y0) y0 = y; if (y > y1) y1 = y; if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  const run = Math.max(6, Math.round(Math.min(w, h) * 0.04));
+  // von innen nach außen: erste Stelle, an der die Maske im Fenster unter die Hälfte fällt (Ausläufer außen zählen nicht)
+  const cxm = Math.round((x0 + x1) / 2), cym = Math.round((y0 + y1) / 2), win = Math.max(4, Math.round(Math.min(w, h) * 0.02));
+  const scan = (from, to, step, at) => { let c = 0, q = []; for (let k = from; k !== to; k += step) { const v = at(k); q.push(v); c += v; if (q.length > win) c -= q.shift(); if (q.length === win && c < win / 2) return k - step * Math.floor(win / 2); } return to - step; };
+  // zweite Schätzung von außen nach innen auf der strengen Maske (sehr sichere Pixel): Schrift am Rand, die das Modell nur halb sicher erfasst, bleibt drin
+  const ex = Math.round(Math.min(w, h) * 0.12), rn = Math.max(3, Math.round(Math.min(w, h) * 0.015)), X0 = Math.max(0, x0 - ex), X1 = Math.min(w - 1, x1 + ex), Y0 = Math.max(0, y0 - ex), Y1 = Math.min(h - 1, y1 + ex);
+  const outIn = (from, to, step, at) => { let c = 0; for (let k = from; k !== to + step; k += step) { if (at(k)) { if (++c >= rn) return k - step * (rn - 1); } else c = 0; } return -1; };
+  const both = (i, o, out) => o < 0 ? i : out(i, o);
+  const edgeL = y => both(scan(cxm, -1, -1, x => a[y * w + x]), mh ? outIn(X0, cxm, 1, x => mh[y * w + x]) : -1, Math.min), edgeR = y => both(scan(cxm, w, 1, x => a[y * w + x]), mh ? outIn(X1, cxm, -1, x => mh[y * w + x]) : -1, Math.max);
+  const edgeT = x => both(scan(cym, -1, -1, y => a[y * w + x]), mh ? outIn(Y0, cym, 1, y => mh[y * w + x]) : -1, Math.min), edgeB = x => both(scan(cym, h, 1, y => a[y * w + x]), mh ? outIn(Y1, cym, -1, y => mh[y * w + x]) : -1, Math.max);
+  // robuste Gerade v = p + q*u durch Punkte (u, v): wiederholt, Ausreißer raus
+  const fit = P => { // RANSAC: Gerade mit den meisten Punkten (Abstand bis 2 px), dann Ausgleich über diese Punkte
+    if (P.length < 5) return null; const st = Math.max(1, Math.floor(P.length / 40)); let best = null, bn = 0;
+    for (let i = 0; i < P.length; i += st) for (let j = i + 1; j < P.length; j += st) { const [u1, v1] = P[i], [u2, v2] = P[j]; if (u2 === u1) continue; const q = (v2 - v1) / (u2 - u1), p = v1 - q * u1; if (Math.abs(q) > 0.4) continue; let n = 0; for (const [u, v] of P) if (Math.abs(v - p - q * u) <= 2) n++; if (n > bn) { bn = n; best = [p, q]; } }
+    if (!best || bn < Math.max(5, P.length * 0.25)) return null;
+    const S = P.filter(([u, v]) => Math.abs(v - best[0] - best[1] * u) <= 2.5); let su = 0, sv = 0, suu = 0, suv = 0; for (const [u, v] of S) { su += u; sv += v; suu += u * u; suv += u * v; } const n = S.length, q = (n * suv - su * sv) / (n * suu - su * su || 1); return [(sv - q * su) / n, q]; };
+  const PL = [], PR = [], PT = [], PB = [], hy = y1 - y0, hx = x1 - x0;
+  for (let y = Math.round(y0 + hy * 0.12); y <= y1 - hy * 0.12; y += 2) { const l = edgeL(y), rr = edgeR(y); if (l >= 0) PL.push([y, l]); if (rr >= 0) PR.push([y, rr]); }
+  for (let x = Math.round(x0 + hx * 0.12); x <= x1 - hx * 0.12; x += 2) { const t = edgeT(x), b = edgeB(x); if (t >= 0) PT.push([x, t]); if (b >= 0) PB.push([x, b]); }
+  let fL = fit(PL), fR = fit(PR), fT = fit(PT), fB = fit(PB);
+  // keine klare Gerade (z. B. Titel, den das Modell nur halb erfasst): parallel zur Gegenseite durch die äußeren Punkte
+  const outer = (P, g, lo) => { if (!g || P.length < 5) return null; const v = P.map(([u, w2]) => w2 - g[1] * u).sort((x, y) => x - y); return [v[Math.floor(v.length * (lo ? 0.1 : 0.9))], g[1]]; };
+  if (!fT) fT = outer(PT, fB, 1); if (!fB) fB = outer(PB, fT, 0); if (!fL) fL = outer(PL, fR, 1); if (!fR) fR = outer(PR, fL, 0);
+  if (window.__cvdbg) window.__cvdbg.push({ n: [PL.length, PR.length, PT.length, PB.length], ok: [!!fL, !!fR, !!fT, !!fB] }); if (!fL || !fR || !fT || !fB) return null;
+  // Linien als Punktpaare
+  let lines = [[[0, fT[0]], [w, fT[0] + fT[1] * w]], [[fR[0], 0], [fR[0] + fR[1] * h, h]], [[0, fB[0]], [w, fB[0] + fB[1] * w]], [[fL[0], 0], [fL[0] + fL[1] * h, h]]];
+  // an die Kanten im Foto anlegen (kleine Verschiebung beider Enden)
+  const gm = (x, y, nx, ny) => { x = Math.round(x); y = Math.round(y); if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) return 0; let best = 0; for (let c = 0; c < 3; c++) { const i = y * w + x, gx = (d[(i + 1) * 4 + c] - d[(i - 1) * 4 + c]), gy = (d[(i + w) * 4 + c] - d[(i - w) * 4 + c]); best = Math.max(best, Math.abs(gx * nx + gy * ny)); } return best; };
+  const inter = (p1, p2, p3, p4) => { const a1 = p2[1] - p1[1], b1 = p1[0] - p2[0], c1 = a1 * p1[0] + b1 * p1[1], a2 = p4[1] - p3[1], b2 = p3[0] - p4[0], c2 = a2 * p3[0] + b2 * p3[1], D = a1 * b2 - a2 * b1; return Math.abs(D) < 1e-9 ? null : [(c1 * b2 - c2 * b1) / D, (a1 * c2 - a2 * c1) / D]; };
+  const corners = L => [0, 1, 2, 3].map(s => inter(L[(s + 3) % 4][0], L[(s + 3) % 4][1], L[s][0], L[s][1]));
+  const sc = (A, B) => { const dx = B[0] - A[0], dy = B[1] - A[1], Ln = Math.hypot(dx, dy), nx = -dy / Ln, ny = dx / Ln; let s = 0, n = 0; for (let t = 0.06; t <= 0.94; t += 1 / Ln) { s += gm(A[0] + dx * t, A[1] + dy * t, nx, ny); n++; } return n ? s / n : 0; };
+  const rs = Math.max(3, Math.round(Math.min(w, h) * 0.012));
+  for (let pass = 0; pass < 2; pass++) for (let s = 0; s < 4; s++) {
+    const [A, B] = lines[s], dx = B[0] - A[0], dy = B[1] - A[1], Ln = Math.hypot(dx, dy), nx = -dy / Ln, ny = dx / Ln;
+    let best = -1, bl = lines[s];
+    for (let u = -rs; u <= rs; u++) for (let v = -rs; v <= rs; v++) {
+      const L2 = [[A[0] + nx * u, A[1] + ny * u], [B[0] + nx * v, B[1] + ny * v]], T = lines.slice(); T[s] = L2; const C = corners(T); if (C.some(p => !p)) continue;
+      const val = sc(C[s], C[(s + 1) % 4]) - 0.15 * (Math.abs(u) + Math.abs(v)); if (val > best) { best = val; bl = L2; }
+    }
+    lines[s] = bl;
+  }
+  const Q = corners(lines); if (Q.some(p => !p)) return null;
+  // Plausibel? Fläche, Seitenverhältnis, Lage, Übereinstimmung mit der Maske
+  const ww = (Math.hypot(Q[1][0] - Q[0][0], Q[1][1] - Q[0][1]) + Math.hypot(Q[2][0] - Q[3][0], Q[2][1] - Q[3][1])) / 2, hh = (Math.hypot(Q[3][0] - Q[0][0], Q[3][1] - Q[0][1]) + Math.hypot(Q[2][0] - Q[1][0], Q[2][1] - Q[1][1])) / 2;
+  const ar = hh / ww, area = ww * hh / N;
+  if (ar < 1.15 || ar > 1.95 || area < 0.1 || Q.some(p => p[0] < -w * 0.03 || p[1] < -h * 0.03 || p[0] > w * 1.03 || p[1] > h * 1.03)) return null;
+  return { q: Q, ar, area, agree: bs / N / area };
+}
+// Viereck q (Ecken oben links, oben rechts, unten rechts, unten links) aus src als Rechteck W x H
+function cvWarp(src, q, W, H) {
+  // Homographie Ziel → Quelle (8 Unbekannte, Gauß)
+  const T = [[0, 0], [W, 0], [W, H], [0, H]], A = [], b = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = T[i], [u, v] = q[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+  for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]]; for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; } }
+  const hm = b.map((v, i) => v / A[i][i]);
+  const sw = src.width, sh = src.height, sd = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
+  const o = document.createElement('canvas'); o.width = W; o.height = H; const ox = o.getContext('2d'), id = ox.createImageData(W, H), od = id.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const z = hm[6] * x + hm[7] * y + 1, u = Math.min(sw - 1.001, Math.max(0, (hm[0] * x + hm[1] * y + hm[2]) / z)), v = Math.min(sh - 1.001, Math.max(0, (hm[3] * x + hm[4] * y + hm[5]) / z));
+    const x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0, i0 = (y0 * sw + x0) * 4, i1 = i0 + sw * 4, j = (y * W + x) * 4;
+    for (let c = 0; c < 3; c++) od[j + c] = (sd[i0 + c] * (1 - fx) + sd[i0 + 4 + c] * fx) * (1 - fy) + (sd[i1 + c] * (1 - fx) + sd[i1 + 4 + c] * fx) * fy;
+    od[j + 3] = 255;
+  }
+  ox.putImageData(id, 0, 0); return o;
+}
+// Maske nach Farbe: alles, was keiner der Randfarben ähnelt (nur bei ruhigem Untergrund verlässlich)
+function cvColMask(d, w, h) {
+  const N = w * h, bw = Math.max(3, Math.round(Math.min(w, h) * 0.03)), S = [];
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (x < bw || y < bw || x >= w - bw || y >= h - bw) S.push((y * w + x) * 4);
+  const C = []; for (let k = 0; k < 6; k++) { const i = S[Math.floor((k + 0.5) * S.length / 6)]; C.push([d[i], d[i + 1], d[i + 2]]); }
+  const near = i => { let b = 1e9, bk = 0; for (let k = 0; k < C.length; k++) { const c = C[k], v = (d[i] - c[0]) ** 2 + (d[i + 1] - c[1]) ** 2 + (d[i + 2] - c[2]) ** 2; if (v < b) { b = v; bk = k; } } return [Math.sqrt(b), bk]; };
+  for (let it = 0; it < 6; it++) { const A = C.map(() => [0, 0, 0, 0]); for (const i of S) { const a = A[near(i)[1]]; a[0] += d[i]; a[1] += d[i + 1]; a[2] += d[i + 2]; a[3]++; } A.forEach((a, k) => { if (a[3]) C[k] = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; }); }
+  const sd = S.map(i => near(i)[0]).sort((a, b) => a - b), q9 = sd[Math.floor(sd.length * 0.9)];
+  if (q9 > 30) return null; // Untergrund mit Muster oder vielen Farben: Farbe hilft nicht
+  const T = Math.max(30, q9 * 2.5), m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = near(i * 4)[0] > T ? 1 : 0;
+  return m;
+}
+// Ganzes Foto (Canvas) → ausgeschnittenes Cover (Canvas) oder null
+async function coverCut(src) {
+  const IS = await cvMp(), k = Math.min(1, 1024 / Math.max(src.width, src.height)), W = Math.round(src.width * k), H = Math.round(src.height * k);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(src, 0, 0, W, H);
+  IS.setImage(cx.getImageData(0, 0, W, H));
+  const P = [[0.5, 0.5], [0.36, 0.3], [0.64, 0.3], [0.36, 0.72], [0.64, 0.72]];
+  // Fünf Punkte um die Mitte; erwischt das Modell damit auch den Untergrund (Rand fast so sicher wie die Mitte), nur die Mitte
+  const seg = P => { const r = IS.segment(P.map(([x, y]) => ({ isCompleted: true, brushMode: 1, point: [{ x, y }] }))), o = { mw: r.width, mh: r.height, A: new Float32Array(r.getAsFloat32Array()) }; try { r.close && r.close(); } catch (e) { } return o; };
+  const edgeMed = o => { const v = []; for (let x = 0; x < o.mw; x += 4) v.push(o.A[x], o.A[(o.mh - 1) * o.mw + x]); for (let y = 0; y < o.mh; y += 4) v.push(o.A[y * o.mw], o.A[y * o.mw + o.mw - 1]); v.sort((a, b) => a - b); return v[v.length >> 1]; };
+  let R = seg(P); if (edgeMed(R) > 0.7) R = seg([[0.5, 0.5]]);
+  const { mw, mh, A } = R;
+  // klein rechnen (ca. 480 px): Bild und Wahrscheinlichkeit
+  const s = Math.min(1, 480 / Math.max(W, H)), w = Math.round(W * s), h = Math.round(H * s);
+  const sc = document.createElement('canvas'); sc.width = w; sc.height = h; const sx = sc.getContext('2d', { willReadFrequently: true }); sx.drawImage(c, 0, 0, w, h); const d = sx.getImageData(0, 0, w, h).data;
+  const pr = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) pr[y * w + x] = A[Math.min(mh - 1, Math.floor((y + 0.5) * mh / h)) * mw + Math.min(mw - 1, Math.floor((x + 0.5) * mw / w))];
+  // Schwelle: Mitte zwischen Bildmitte (Cover) und Bildrand (Untergrund)
+  const mid = [], bor = [], bw = Math.max(2, Math.round(Math.min(w, h) * 0.03));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = pr[y * w + x]; if (Math.abs(x - w / 2) < w * 0.12 && Math.abs(y - h / 2) < h * 0.12) mid.push(v); else if (x < bw || y < bw || x >= w - bw || y >= h - bw) bor.push(v); }
+  const med = a => { a.sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; }, m1 = med(mid), m0 = med(bor);
+  if (window.__cvdbg) window.__cvdbg.push({ m1, m0 });
+  let f = null;
+  if (m1 >= 0.5 && m1 - m0 >= 0.2) {
+    const T = Math.min(0.9, Math.max(0.5, (m1 + m0) / 2)), T2 = Math.max(T, m0 + (m1 - m0) * 0.55), m = new Uint8Array(w * h), m2 = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) { m[i] = pr[i] > T ? 1 : 0; m2[i] = pr[i] > T2 ? 1 : 0; }
+    f = cvFit(m, d, w, h, m2); if (f && (f.agree < 0.85 || f.area > 0.97)) f = null;
+  }
+  if (!f) { const m = cvColMask(d, w, h); if (m) { f = cvFit(m, d, w, h); if (f && (f.agree < 0.85 || f.area > 0.97)) f = null; } } // ruhiger Untergrund (Tisch, Boden): nach Farbe
+  if (window.__cvdbg) window.__cvdbg.push(f && { q: f.q, agree: f.agree, area: f.area, ar: f.ar });
+  if (!f) return null;
+  const q = f.q.map(([x, y]) => [Math.min(src.width, Math.max(0, x / s / k)), Math.min(src.height, Math.max(0, y / s / k))]);
+  const ow = Math.min(900, Math.round((Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2));
+  if (ow < 120) return null;
+  return cvWarp(src, q, ow, Math.round(ow * f.ar));
+}
+function cvData(c) { const h = Math.min(480, c.height), w = Math.round(c.width * h / c.height), o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h); return o.toDataURL('image/jpeg', 0.8); }
+// Foto als Cover übernehmen: erst ganz, dann ausgeschnitten (ohne Warten); gibt das ausgeschnittene Canvas zurück (für die Texterkennung)
+async function coverImgSet(file, full) {
+  const f = U.f, id = f && f.id; if (!f) return null;
+  let c = null; const img0 = f.img;
+  try { c = await coverCut(full || await kFileCanvas(file)); } catch (e) { console.warn('Ausschneiden', e); }
+  if (!c) return null;
+  const u = cvData(c);
+  if (U.f && U.f.id === id) { readF(); if (U.f.img === img0) { U.f.imgFull = img0; U.f.img = u; U.keep = 1; if (cur() && cur().k === 'form') render(); } }
+  else if (S.c[id] && S.c[id].img === img0) { S.c[id].img = u; save(); U.keep = 1; render(); } // schon gespeichert
+  return c;
 }
 
 
@@ -1671,6 +1834,7 @@ VIEWS.legal = () => {
   <p><b>Wer ist verantwortlich?</b><br>${L.name ? esc(L.name) + '<br>' + esc(L.strasse || '') + '<br>' + esc(L.ort || '') + '<br>' + esc(L.mail || '') : 'Angaben folgen.'}</p>
   <p><b>Was wird gespeichert?</b><br>Deine Sammlung, Bewertungen, Filme und Wünsche liegen auf deinem Gerät. Mit Konto werden sie verschlüsselt übertragen und in einer Datenbank (Supabase, Server in Frankfurt) gespeichert, damit sie auf allen deinen Geräten gleich sind. Das Konto ist dasselbe wie bei armoire und Lumi. Nur du kannst deine Einträge sehen.</p>
   <p><b>Buchdaten</b><br>Wenn du eine ISBN scannst, fragt Longbox die Deutsche Nationalbibliothek, lobid (Hochschulbibliothekszentrum NRW), Google Books und Open Library nach Titel und Cover. Dabei werden nur die ISBN und deine IP-Adresse übertragen. Cover-Bilder werden von dort bzw. vom Verzeichnis lieferbarer Bücher (über die DNB) geladen.</p>
+  <p><b>Cover fotografieren</b><br>Fotografierst du ein Cover, schneidet Longbox es auf deinem Gerät aus (Bildmodell MediaPipe von Google, Apache 2.0, wird einmal von dieser Seite geladen) und liest den Text auf dem Gerät (Tesseract). Das Foto wird dabei nirgends hochgeladen. Gespeichert wird nur das ausgeschnittene Cover bei deinem Comic (mit Konto auch in deinem Konto).</p>
   <p><b>Sammelkarten</b><br>Beim Scannen einer Karte liest Longbox den Text auf deinem Gerät (Texterkennung Tesseract, das Foto wird nicht hochgeladen und nicht gespeichert). Mit dem gelesenen Namen bzw. der Kartennummer fragt Longbox Scryfall (Magic), YGOPRODeck (Yu-Gi-Oh!) und TCGdex (Pokémon). Dabei werden nur Name oder Nummer und deine IP-Adresse übertragen. Kartenbilder werden von dort geladen, Yu-Gi-Oh!-Bilder klein bei deiner Karte gespeichert. Marktwerte stammen von Cardmarket über diese Dienste und sind ohne Gewähr.</p>
   <p><b>Kamera</b><br>Das Kamerabild zum Scannen wird nur auf deinem Gerät ausgewertet und nicht gespeichert. Ein Cover-Foto wird verkleinert bei deinem Comic gespeichert.</p>
   <p><b>Cover</b><br>Für Reihen aus dem Katalog sucht Longbox ein Coverbild bei Open Library (Internet Archive), für Filme und Serien ein Plakat bei der englischen Wikipedia, sonst über die iTunes-Suche von Apple, und merkt es sich auf deinem Gerät. Bilder deutscher Ausgaben kommen über die Deutsche Nationalbibliothek und lobid. Spielbilder kommen von Steam. Bei der Suche nach deutschen Comics geht dein Suchbegriff an die Nationalbibliothek. Dabei wird nur der Reihen- bzw. Filmname, der Suchbegriff oder die ISBN übertragen, dazu deine IP-Adresse.</p>
@@ -1783,7 +1947,8 @@ const H = {
   },
   fpick(v) { readF(); const m = SERM[v]; U.f.s = v; U.f.sn = ''; U.f.pub = m.pub; if (!U.f.au) U.f.au = m.au.join(', '); U.keep = 1; render(); const n = document.querySelector('[data-f="n"]'); if (n && !U.f.n && !m.f.includes('1')) n.focus(); },
   fsx() { U.f.s = ''; readF(); U.f.s = ''; U.keep = 1; render(); },
-  cimgx() { readF(); U.f.img = ''; U.keep = 1; render(); },
+  cimgx() { readF(); U.f.img = ''; delete U.f.imgFull; U.keep = 1; render(); },
+  cimgfull() { readF(); U.f.img = U.f.imgFull; delete U.f.imgFull; U.keep = 1; render(); },
   fsave() {
     readF(); const f = U.f;
     if (!f.s && !f.sn && !f.t) { U.fmsg = 'Bitte trag mindestens die Reihe ein.'; U.ferr = 1; render(); scrollTo(0, 0); return; }
@@ -1792,7 +1957,7 @@ const H = {
     const isNew = !S.c[f.id];
     if (isNew) f.added = Date.now();
     if (f.st === 'd' && !f.readAt) f.readAt = today();
-    const wid = f.wid; delete f.wid;
+    const wid = f.wid; delete f.wid; delete f.imgFull;
     S.c[f.id] = f; if (wid) { const w = S.w.find(x => x.id === wid); if (w) w.got = 1; } else if (isNew) doneWish(f);
     save(); U.f = null;
     U.st = [{ k: 'cm', id: f.id }]; render(); scrollTo(0, 0);
@@ -1912,7 +2077,7 @@ document.addEventListener('change', async e => {
   if (t.id === 'scf') { const f = t.files && t.files[0]; if (f) scanFile(f); t.value = ''; return; }
   if (t.id === 'scc') { const f = t.files && t.files[0]; t.value = ''; if (f) { scanStop(); U.f = null; U.cvAlt = null; coverPhoto(f); } return; }
   if (t.id === 'cimg' && U.f && !U.f.s && !S.c[U.f.id]) { const f = t.files && t.files[0]; t.value = ''; if (f) coverPhoto(f); return; }
-  if (t.id === 'cimg') { const f = t.files && t.files[0]; if (!f) return; readF(); try { U.f.img = await shrink(f); } catch (err) { toast('Das Foto ließ sich nicht laden.'); } t.value = ''; U.keep = 1; render(); }
+  if (t.id === 'cimg') { const f = t.files && t.files[0]; if (!f) return; readF(); delete U.f.imgFull; try { U.f.img = await shrink(f); } catch (err) { toast('Das Foto ließ sich nicht laden.'); } t.value = ''; U.keep = 1; render(); if (U.f.img) coverImgSet(f); }
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
