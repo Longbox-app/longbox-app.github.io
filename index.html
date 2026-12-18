@@ -262,6 +262,7 @@ function cov(o, w = 104, h = 156, cls = '') {
   if (o.sid && edDe() && SERM[o.sid]) o.sid = o.sid + '#1@de';
   const ck = !o.img && o.sid ? o.sid : '';
   if (ck) o.img = serImg(ck);
+  if (o.img && !o.img2 && BIXR[o.img]) o.img2 = BIXR[o.img];
   const img = o.img ? `<img src="${esc(o.img)}"${o.img2 ? ` data-b="${esc(o.img2)}"` : ''} alt="" loading="lazy" referrerpolicy="no-referrer" onload="covFit(this)" onerror="if(this.dataset.b){this.src=this.dataset.b;this.dataset.b=''}else this.remove()">` : '';
   return `<div class="cov ${cls}"${o.sid && !o.img ? ` data-sc="${esc(o.sid)}"` : ''}${ck && o.img ? ` data-ck="${esc(ck)}"` : ''} style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
 }
@@ -295,7 +296,9 @@ function scLoad() {
 }
 function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() }; try { localStorage.setItem('longbox-covers2', JSON.stringify(C)); } catch (e) { } }
 // bilder.json: vom GitHub-Server geprüfte Bilder (tools/bilder.mjs), gehen vor jeder Suche auf dem Gerät
-let BIX = {}; try { BIX = JSON.parse(localStorage.getItem('longbox-bix')) || {}; } catch (e) { }
+// BIX: Schlüssel → Bild. Hat der Server das Bild gespiegelt (bilder.json m, Ordner cv/), wird die eigene Kopie genommen,
+// das Original bleibt als Ersatz (BIXR), falls die Kopie nicht lädt.
+let BIX = {}, BIXR = {}; try { BIX = JSON.parse(localStorage.getItem('longbox-bix')) || {}; BIXR = JSON.parse(localStorage.getItem('longbox-bixr')) || {}; } catch (e) { }
 function bixGet(id) {
   if (BIX[id]) return BIX[id];
   let m = id.match(/^([^#@]+)#1$/); if (m && BIX[m[1]]) return BIX[m[1]];
@@ -306,8 +309,10 @@ function bixGet(id) {
 async function bixLoad() {
   try {
     const r = await fetch('bilder.json', { cache: 'no-cache' }); if (!r.ok) return;
-    const b = (await r.json()).b || {}, ch = JSON.stringify(b) !== JSON.stringify(BIX); BIX = b;
-    try { localStorage.setItem('longbox-bix', JSON.stringify(b)); } catch (e) { }
+    const j = await r.json(), b = Object.assign({}, j.b || {}), m = j.m || {}, R = {};
+    for (const k in m) if (typeof b[k] === 'string') { R[m[k]] = b[k]; b[k] = m[k]; }
+    const ch = JSON.stringify(b) !== JSON.stringify(BIX); BIX = b; BIXR = R;
+    try { localStorage.setItem('longbox-bix', JSON.stringify(b)); localStorage.setItem('longbox-bixr', JSON.stringify(R)); } catch (e) { }
     if (ch) { U.keep = 1; render(); }
   } catch (e) { }
 }
@@ -1091,7 +1096,7 @@ function gRecs(seedSer, seedFilms, lim = 10) {
 }
 // Spielbilder: Steam-Titelbild (header.jpg, 460x215) über die Steam-App-Nummer, ohne Abfrage. Ohne Steam-Fassung bleibt es gezeichnet.
 const GST = { 'g-arkham-asylum': 35140, 'g-arkham-city': 200260, 'g-arkham-knight': 208650, 'g-gotham-knights': 1496790, 'g-injustice-2': 627270, 'g-ssktjl': 315210, 'g-lego-dc': 829110, 'g-spidey-2018': 1817070, 'g-spidey-miles': 1817190, 'g-spidey-2': 2651280, 'g-gotg': 1088850, 'g-midnight-suns': 368260, 'g-mvc-inf': 493840, 'g-lego-avengers': 647830, 'g-avengers': 997070, 'g-rivals': 2767030, 'g-jedi-fo': 1172380, 'g-jedi-survivor': 1774580, 'g-squadrons': 1222730, 'g-outlaws': 2842040, 'g-lego-sw': 920210, 'g-kotor': 32370, 'g-bf2': 1237950, 'g-invincible': 2060870, 'g-twd': 1449690, 'g-wolf': 250320, 'g-tmnt': 1361510, 'g-sifu': 2138710, 'g-sunset': 847370, 'g-prototype': 10150, 'g-hifi': 1817230 };
-const gImg = g => BIX['g:' + g.id] ? { img: BIX['g:' + g.id] } : GST[g.id] ? { img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/' + GST[g.id] + '/header.jpg', img2: 'https://cdn.akamai.steamstatic.com/steam/apps/' + GST[g.id] + '/header.jpg' } : {};
+const gImg = g => BIX['g:' + g.id] ? { img: BIX['g:' + g.id], img2: BIXR[BIX['g:' + g.id]] || '' } : GST[g.id] ? { img: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/' + GST[g.id] + '/header.jpg', img2: 'https://cdn.akamai.steamstatic.com/steam/apps/' + GST[g.id] + '/header.jpg' } : {};
 const gCov = (g, w, h) => cov(Object.assign({ t: g.n.replace(/^Marvel's |^Star Wars:? /, ''), pub: g.u === 'sw' ? 'starwars' : g.u }, gImg(g)), w, h);
 const gTile = (g, why) => `<button class="tile gt" data-a="gm" data-v="${g.id}"><div style="position:relative">${gCov(g, 150, 92)}<div style="position:absolute;right:6px;bottom:6px">${mcBox(g.mc, 30)}</div></div><div class="tn">${esc(g.n)}</div><div class="tr">${gmOf(g.id).st === 'want' ? 'Will ich spielen' : esc(why)}</div></button>`;
 function gRow(list, title, sub) {
