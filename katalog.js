@@ -532,7 +532,7 @@ window.KAT = (function () {
     'mcu-iw': [85, 68], 'mcu-cm': [79, 64], 'mcu-endgame': [94, 78], 'mcu-ffh': [90, 69], 'mcu-shang': [91, 71],
     'mcu-eternals': [47, 52], 'mcu-nwh': [93, 71], 'mcu-ds-2': [73, 60], 'mcu-thor-4': [63, 57], 'mcu-bp-2': [84, 67],
     'mcu-quantumania': [46, 48], 'mcu-gotg-3': [82, 64], 'mcu-marvels': [62, 50], 'mcu-dp-wolverine': [78, 56],
-    'mcu-cap-4': [48, 42], 'mcu-thunderbolts': [88, 68], 'mcu-ff': [86, 65], 'mcu-spider-bnd': [90, 66],
+    'mcu-cap-4': [48, 42], 'mcu-thunderbolts': [88, 68], 'mcu-ff': [86, 65], 'mcu-spider-bnd': [90, 66], 'mcu-doomsday': [42, 39], 'motu-2026': [67, 52],
     'mcu-wandavision': [91, 77], 'mcu-fws': [84, 0], 'mcu-loki': [92, 74], 'mcu-hawkeye': [92, 66], 'mcu-moon-knight': [86, 69],
     'mcu-ms-marvel': [98, 78], 'mcu-she-hulk': [80, 67], 'mcu-secret-invasion': [52, 63], 'mcu-agatha': [84, 0],
     'mcu-dd-ba': [87, 68], 'mcu-ironheart': [85, 0], 'mcu-wonder-man': [91, 0], 'mcu-xmen97': [99, 0],
@@ -551,7 +551,7 @@ window.KAT = (function () {
     'am-the-boys': [85, 0], 'am-twd': [87, 0], 'hb-hellboy': [81, 72], 'sin-city-f': [78, 74], 'kick-ass-f': [76, 66],
     'tf-one': [89, 65], 'tf-2007': [57, 61], 'tf-bb': [91, 66], 'tf-rotb': [52, 42], 'gij-roc': [35, 32], 'gij-ret': [29, 41], 'gij-snake': [35, 43], 'tmnt-mm': [95, 74]
   };
-  const RSTAND = '2026-12-13';
+  const RSTAND = '2026-12-18';
 
   /* Spiele: id, Titel, Jahr, Metacritic, Plattformen, Figuren, passende Filme (ids), Welt/Verlag, kurze Beschreibung */
   const GM = [
