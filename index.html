@@ -2117,7 +2117,8 @@ VIEWS.kart = () => {
   const L0 = Object.values(S.k);
   if (!L0.length) return `<div class="empty"><div class="row" style="justify-content:center;gap:8px;margin:10px 0 22px">${['mtg', 'ygo', 'pkm'].map((g, i) => `<div class="kc" style="width:76px;height:106px;background:${KG[g][1]};transform:rotate(${(i - 1) * 7}deg)"><span style="font-size:11px">${KG[g][0]}</span></div>`).join('')}</div>
     <h2>Deine Karten</h2><p class="sm mut" style="margin:6px 0 18px">Magic, Yu-Gi-Oh! und Pokémon: Fotografiere eine Karte, Longbox liest Name und Nummer und sucht die genaue Version mit Set, Jahr und Marktwert.</p>
-    <div class="col"><button class="btn sh full" data-a="kscan">${ico('cam')} Erste Karte scannen</button><button class="btn w full" data-a="ksearch">Namen eintippen</button></div></div>`;
+    <div class="col"><button class="btn sh full" data-a="kscan">${ico('cam')} Erste Karte scannen</button><button class="btn w full" data-a="ksearch">Namen eintippen</button></div></div>
+    <button class="card row mdent" data-a="mdeck" style="margin-top:18px"><span class="pips">${['W', 'U', 'B', 'R', 'G'].map(c => `<i style="background:${MCOL[c][1]}"></i>`).join('')}</span><span class="grow" style="text-align:left"><span class="b sm">Magic: Decks finden</span><br><span class="xs mut">Beliebte, gute Decks nach Preis</span></span>${ico('chev', 16)}</button>`;
   const q = norm(U.kq || ''), g = U.kg2 || '';
   let L = L0.filter(k => (!g || k.g === g) && (!q || norm([k.n, k.en, k.set, k.nr, k.ver, k.typ].join(' ')).includes(q)));
   const n = L0.reduce((a, k) => a + kQty(k), 0), val = L0.reduce((a, k) => a + kVal(k), 0);
@@ -2139,7 +2140,7 @@ VIEWS.kart = () => {
   }
   return `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px"><div><h1>Karten</h1><div class="xs mut">${n} ${n === 1 ? 'Karte' : 'Karten'}${val ? ' · Wert ca. ' + eur(val) : ''}</div></div><button class="ib" data-a="ksearch" aria-label="Karte per Namen hinzufügen">${ico('plus')}</button></div>
   <button class="btn sh full" data-a="kscan" style="margin-top:14px">${ico('cam')} Karte scannen</button>
-  ${L0.some(k => k.g === 'mtg') ? `<button class="card row mdent" data-a="mdeck"><span class="pips">${['W', 'U', 'B', 'R', 'G'].map(c => `<i style="background:${MCOL[c][1]}"></i>`).join('')}</span><span class="grow" style="text-align:left"><span class="b sm">Magic: Decks bauen</span><br><span class="xs mut">Vorschläge, Kombos und was dir fehlt</span></span>${ico('chev', 16)}</button>` : ''}
+  ${L0.length ? `<button class="card row mdent" data-a="mdeck"><span class="pips">${['W', 'U', 'B', 'R', 'G'].map(c => `<i style="background:${MCOL[c][1]}"></i>`).join('')}</span><span class="grow" style="text-align:left"><span class="b sm">Magic: Decks ${L0.some(k => k.g === 'mtg') ? 'bauen' : 'finden'}</span><br><span class="xs mut">${L0.some(k => k.g === 'mtg') ? 'Aus deinen Karten oder beliebte Decks nach Preis' : 'Beliebte, gute Decks nach Preis'}</span></span>${ico('chev', 16)}</button>` : ''}
   <div style="position:relative;margin:12px 0 10px"><input class="in" id="kq" type="search" placeholder="Suchen: Name, Set, Nummer" value="${esc(U.kq || '')}" autocomplete="off" style="padding-left:40px"><span style="position:absolute;left:12px;top:13px">${ico('search', 18)}</span></div>
   <div class="chips"><button class="chip ${!g ? 'on' : ''}" data-a="kg2" data-v="">Alle</button>${Object.keys(KG).filter(cnt).map(x => `<button class="chip ${g === x ? 'on' : ''}" data-a="kg2" data-v="${x}">${KG[x][0]} ${cnt(x)}</button>`).join('')}</div>
   <div class="seg" style="margin:10px 0 0"><button class="${sort === 'set' ? 'on' : ''}" data-a="ks" data-v="set">Nach Set</button><button class="${sort === 'val' ? 'on' : ''}" data-a="ks" data-v="val">Wert</button><button class="${sort === 'new' ? 'on' : ''}" data-a="ks" data-v="new">Neu</button></div>
@@ -2518,12 +2519,14 @@ Object.assign(H, KH);
    Kartendaten von Scryfall (Farben, Typ, Beliebtheit edhrec_rank, Preis Cardmarket), Kommandeur-Empfehlungen von EDHREC,
    Kombos von Commander Spellbook. Alles kostenlos, im Browser. Einstellungen in S.set.mtg {col, fmt, bud}. */
 const MCOL = { W: ['Weiß', '#efe6c8', '#5b5442'], U: ['Blau', '#2f6fb5', '#fff'], B: ['Schwarz', '#2b2b30', '#fff'], R: ['Rot', '#d0463b', '#fff'], G: ['Grün', '#3c8a4d', '#fff'] };
+const MBUD2 = [[30, 'bis 30 €'], [60, 'bis 60 €'], [100, 'bis 100 €'], [200, 'bis 200 €'], [500, 'bis 500 €'], [-1, 'Egal']];
 const MBUD = [[0, 'Nur meine Karten'], [20, '20 €'], [50, '50 €'], [100, '100 €'], [250, '250 €'], [-1, 'Egal']];
 const BASIC = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' }, BASDE = { W: 'Ebene', U: 'Insel', B: 'Sumpf', R: 'Gebirge', G: 'Wald' };
 let MD = null;
 function mdLoad() { if (!MD) { try { MD = JSON.parse(localStorage.getItem('longbox-mtgd') || '{}'); } catch (e) { MD = {}; } } return MD; }
 function mdSave() { try { localStorage.setItem('longbox-mtgd', JSON.stringify(MD)); } catch (e) { } }
-const mset = () => (S.set.mtg = Object.assign({ col: [], fmt: 'cmd', bud: 50 }, S.set.mtg || {}));
+const mset = () => (S.set.mtg = Object.assign({ col: [], fmt: 'cmd', bud: 50, src: 'me', pb: 100 }, S.set.mtg || {}));
+const mdAll = () => mset().src === 'all' || !Object.values(S.k).some(k => k.g === 'mtg');
 function mdMap(c) {
   const f = c.card_faces && c.card_faces[0], im = c.image_uris || (f && f.image_uris) || {}, t = c.type_line || (f && f.type_line) || '';
   return { n: c.name, ci: (c.color_identity || []).join(''), c: (c.colors || (f && f.colors) || []).join(''), t, cmc: c.cmc || 0, r: c.edhrec_rank || 99999, leg: !c.legalities || c.legalities.commander === 'legal', cmd: /Legendary/.test(t) && /Creature/.test(t), land: /\bLand\b/.test(t), bas: /Basic Land/.test(t), e: kNum(c.prices && (c.prices.eur || c.prices.eur_foil)), img: im.small || im.normal || '', at: Date.now() };
@@ -2553,8 +2556,9 @@ function mtgOwn() { const by = {}; for (const k of Object.values(S.k)) { if (k.g
 const ciOk = (ci, C) => [...(ci || '')].every(x => C.includes(x));
 const mName = n => { const o = mtgOwn()[mdKey(n)]; return o && o.de ? o.de : n; };
 const edhSlug = n => mdKey(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’,.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-async function edhrec(n) {
-  const j = await getJ('https://json.edhrec.com/pages/commanders/' + edhSlug(n) + '.json', 9000).catch(() => null);
+async function edhrec(n, cheap) {
+  // cheap: EDHRECs Budget-Seite des Kommandeurs (günstige Karten), sonst die normale
+  const j = (cheap ? await getJ('https://json.edhrec.com/pages/commanders/' + edhSlug(n) + '/budget.json', 9000).catch(() => null) : null) || await getJ('https://json.edhrec.com/pages/commanders/' + edhSlug(n) + '.json', 9000).catch(() => null);
   const ls = j && j.container && j.container.json_dict && j.container.json_dict.cardlists; if (!ls) return null;
   const seen = new Set(), L = [];
   for (const l of ls) for (const v of l.cardviews || []) { const k = mdKey(v.name); if (seen.has(k)) continue; seen.add(k); L.push({ n: v.name, s: (v.inclusion && v.potential_decks ? v.inclusion / v.potential_decks : 0) + Math.max(0, v.synergy || 0) }); }
@@ -2571,7 +2575,7 @@ async function spellbook(names) {
 }
 // Ein Deck bauen: eigene Karten zuerst (nach Empfehlung bzw. Beliebtheit), Rest kaufen im Budget, Länder zum Schluss
 function mdBuild(o) {
-  const own = mtgOwn(), C = o.ci, isCmd = o.fmt === 'cmd', NON = isCmd ? 63 : 36, LAND = isCmd ? 36 : 24, bud = o.bud < 0 ? Infinity : o.bud;
+  const own = o.noOwn ? {} : mtgOwn(), C = o.ci, isCmd = o.fmt === 'cmd', NON = isCmd ? 63 : 36, LAND = isCmd ? 36 : 24, bud = o.bud < 0 ? Infinity : o.bud;
   const pref = new Map((o.rec || []).map((x, i) => [mdKey(x.n), i]));
   const rank = m => pref.has(mdKey(m.n)) ? pref.get(mdKey(m.n)) - 100000 : m.r;
   const fits = m => m && m.leg !== false && (isCmd ? ciOk(m.ci, C) : ciOk(m.c, C) && m.cmc <= 6 && !(m.cmd && false)) && (!o.cmd || mdKey(m.n) !== mdKey(o.cmd.n));
@@ -2583,7 +2587,7 @@ function mdBuild(o) {
   for (const m of ownN) { if (n >= NON) break; const q = isCmd ? 1 : Math.min(4, own[mdKey(m.n)].q, NON - n); add(m, q); n += q; }
   let cost = 0;
   const cand = (o.cand || []).filter(m => m && !m.land && !m.bas && fits(m) && !has.has(mdKey(m.n))).sort((a, b) => rank(a) - rank(b));
-  for (const m of cand) { if (n >= NON) break; if (has.has(mdKey(m.n))) continue; const p = m.e || 0; if (!p && bud !== Infinity) continue; if (cost + p > bud) continue; const q = isCmd ? 1 : Math.min(2, NON - n); if (cost + p * q > bud) continue; add(m, q, 1); cost += p * q; n += q; }
+  for (const m of cand) { if (n >= NON) break; if (has.has(mdKey(m.n))) continue; const p = m.e || 0; if (!p && bud !== Infinity) continue; if (cost + p > bud) continue; if (o.noOwn && bud !== Infinity && p > (bud - cost) / Math.max(1, NON - n) * 4) continue; const q = isCmd ? 1 : Math.min(2, NON - n); if (cost + p * q > bud) continue; add(m, q, 1); cost += p * q; n += q; }
   let l = 0; const lands = [];
   for (const m of ownL) { if (l >= LAND - (C.length || 1) * 2) break; lands.push({ m, q: 1 }); l++; has.add(mdKey(m.n)); }
   const CA = [...C], bas = LAND - l, per = CA.length ? CA.map((x, i) => Math.floor(bas / C.length) + (i < bas % C.length ? 1 : 0)) : [bas];
@@ -2592,7 +2596,7 @@ function mdBuild(o) {
 const archOf = d => { const L = d.deck.concat(d.buy).map(x => x.m), cr = L.filter(m => /Creature/.test(m.t)).length / (L.length || 1), avg = L.reduce((a, m) => a + m.cmc, 0) / (L.length || 1); return avg <= 2.6 && cr >= .45 ? 'Aggro' : avg >= 3.6 ? 'Rampe' : cr < .3 ? 'Kontrolle' : 'Midrange'; };
 const colName = ci => ci ? [...ci].map(c => MCOL[c][0]).join('-') : 'Farblos';
 async function mdRun() {
-  const o = mset(), key = JSON.stringify([o.col, o.fmt, o.bud, Object.keys(S.k).length]);
+  const o = mset(), all = mdAll(), key = JSON.stringify([o.col, o.fmt, all ? 'all' : o.bud, all ? o.pb : 0, all ? U.mdseed || 0 : 0, Object.keys(S.k).length]);
   if (U.md && U.md.key === key && (U.md.busy || U.md.decks)) return;
   const me = U.md = { key, busy: 1, msg: 'Deine Karten werden geprüft …' }; const up = () => { if (U.md === me && cur() && cur().k === 'mdeck') { U.keep = 1; render(); } };
   up();
@@ -2602,6 +2606,7 @@ async function mdRun() {
     if (miss.length) await mdFetch(miss.map(x => x.ref && /^[0-9a-f-]{36}$/.test(x.ref) ? { id: x.ref } : { name: x.en }));
     const C = o.col.length ? o.col.slice().sort((a, b) => 'WUBRG'.indexOf(a) - 'WUBRG'.indexOf(b)) : null;
     const decks = [];
+    if (all) { await mdAllRun(me, o, C, decks, up); if (U.md !== me) return; me.decks = decks; me.combo = null; me.busy = 0; up(); return; }
     if (o.fmt === 'cmd') {
       // Kommandeure: eigene legendäre Kreaturen in den Farben, sonst die beliebtesten aus Scryfall
       let cmds = Object.values(own).map(x => mdGet(x.en)).filter(m => m && m.cmd && m.leg && (!C || ciOk(m.ci, C.join('')) && (C.length < 2 || m.ci.length >= 2)));
@@ -2643,26 +2648,64 @@ async function mdRun() {
   } catch (e) { console.warn(e); me.err = navigator.onLine ? 'Die Kartendaten ließen sich gerade nicht laden. Versuch es gleich noch einmal.' : 'Keine Verbindung. Decks bauen braucht Internet.'; }
   me.busy = 0; up();
 }
+/* Beliebte Decks (Marvin: gute Decks nach Preis suchen, unabhängig von den eigenen Karten).
+   Commander: beliebte Kommandeure (Scryfall nach EDHREC-Rang) zufällig gewichtet ziehen, Deck aus EDHREC (bei Budget die Budget-Seite),
+   Preis = ganzes Deck ohne Standardländer. 60 Karten: beliebte Modern-Karten in zufälligen Farben. "Andere Decks" mischt neu (U.mdseed). */
+const MCI = ['W', 'U', 'B', 'R', 'G', 'WU', 'UB', 'BR', 'RG', 'WG', 'WB', 'UR', 'BG', 'WR', 'UG', 'WUB', 'UBR', 'BRG', 'WRG', 'WUG', 'WBG', 'WUR', 'UBG', 'WBR', 'URG'];
+async function mdAllRun(me, o, C, decks, up) {
+  const B = o.pb, seed = String(U.mdseed || 0), own = mtgOwn();
+  const pick = (L, n) => L.map((x, i) => ({ x, r: (1 / (i + 6)) * (0.25 + rnd01(seed + '|' + (x.n || x))) })).sort((a, b) => b.r - a.r).slice(0, n).map(z => z.x);
+  if (o.fmt === 'cmd') {
+    me.msg = 'Beliebte Kommandeure werden gesucht …'; up();
+    const q = 'is:commander f:commander' + (C ? ' id=' + C.join('') : '') + (B >= 0 ? ' eur<=' + Math.max(2, Math.round(B * 0.2)) : '');
+    const pool = (await sfSearch(q)).slice(0, 80);
+    for (const cm of pick(pool, 5)) {
+      if (U.md !== me) return;
+      me.msg = 'Deck für ' + cm.n + ' wird gebaut …'; up();
+      const rec = await edhrec(cm.n, B >= 0 && B <= 150);
+      if (rec) { const need = rec.slice(0, 200).filter(x => !mdGet(x.n)); if (need.length) await mdFetch(need.map(x => ({ name: x.n }))); }
+      let cand = rec ? rec.slice(0, 200).map(x => mdGet(x.n)).filter(Boolean) : await sfSearch('f:commander -t:basic id<=' + (cm.ci || 'C'), 2);
+      const bud = B < 0 ? -1 : Math.max(0, B - (cm.e || 0));
+      let d = mdBuild({ fmt: 'cmd', ci: cm.ci, cmd: cm, rec, cand, bud, src: rec ? 'EDHREC' : 'Scryfall', noOwn: 1 });
+      if (d.need) { cand = cand.concat(await sfSearch('f:commander -t:land id<=' + (cm.ci || 'C') + (B >= 0 ? ' eur<=0.5' : ''))); d = mdBuild({ fmt: 'cmd', ci: cm.ci, cmd: cm, rec, cand, bud, src: d.src, noOwn: 1 }); }
+      if (d.need > 8) continue; // passt nicht ins Budget
+      d.cost = Math.round((d.cost + (cm.e || 0)) * 100) / 100; d.cmdBuy = 1; d.all = 1;
+      decks.push(d);
+    }
+  } else {
+    const sets = C ? [C.join('')] : pick(MCI, 4);
+    for (const ci of sets) {
+      if (U.md !== me) return;
+      me.msg = 'Deck ' + colName(ci) + ' wird gebaut …'; up();
+      const cand = (await sfSearch('f:modern -t:land cmc<=5 id<=' + ci + (B >= 0 ? ' eur<=' + Math.max(0.5, Math.round(B / 30 * 10) / 10) : ''), 2)).filter(m => m.c);
+      const d = mdBuild({ fmt: '60', ci, cand, bud: B, src: 'Scryfall', noOwn: 1 }); d.all = 1;
+      if (d.need <= 6) decks.push(d);
+    }
+  }
+  for (const d of decks) d.have = d.buy.filter(x => own[mdKey(x.m.n)]).length + (d.cmd && own[mdKey(d.cmd.n)] ? 1 : 0);
+  decks.sort((a, b) => a.cost - b.cost);
+}
 const pips = ci => `<span class="pips">${[...(ci || 'C')].map(c => `<i style="background:${(MCOL[c] || ['', '#b9b9be'])[1]}"></i>`).join('')}</span>`;
 VIEWS.mdeck = () => {
-  const o = mset(), md = U.md || {}, own = mtgOwn(), nOwn = Object.values(own).reduce((a, x) => a + x.q, 0);
+  const o = mset(), md = U.md || {}, own = mtgOwn(), nOwn = Object.values(own).reduce((a, x) => a + x.q, 0), all = mdAll();
   setTimeout(mdRun, 30);
   const deckCard = (d, i) => `<button class="mdk" data-a="mdo" data-v="${i}">${d.cmd ? `<div class="kc" style="width:64px;height:89px;flex:none;background:#2b2b30">${d.cmd.img ? `<img src="${esc(d.cmd.img)}" alt="" loading="lazy">` : ''}</div>` : `<div class="mdc" style="background:${(MCOL[d.ci[0]] || MCOL.R)[1]}">${pips(d.ci)}</div>`}
     <div class="grow" style="min-width:0"><div class="row" style="gap:6px">${pips(d.ci)}<span class="xs mut">${d.fmt === 'cmd' ? 'Commander' : '60 Karten'} · ${archOf(d)}</span></div>
     <div class="b" style="line-height:1.25;margin-top:3px">${esc(d.cmd ? mName(d.cmd.n) : colName(d.ci) + ' ' + archOf(d))}</div>
-    <div class="mbar"><i style="width:${Math.round(d.ownCount / d.total * 100)}%"></i></div>
-    <div class="xs mut">Du hast ${d.ownCount} von ${d.total}${d.buy.length || d.cmdBuy ? ' · kaufen: ' + (d.buy.reduce((a, x) => a + x.q, 0) + (d.cmdBuy ? 1 : 0)) + ' für ca. ' + eur(d.cost) : ''}${d.need ? ' · ' + d.need + ' fehlen noch' : ''}</div></div></button>`;
+    ${d.all ? `<div class="xs mut" style="margin-top:4px"><b style="color:var(--ink)">ca. ${eur(d.cost)}</b> für das ganze Deck${d.have ? ' · ' + d.have + ' Karten hast du schon' : ''}${d.need ? ' · ' + d.need + ' Plätze frei' : ''}</div>` : `<div class="mbar"><i style="width:${Math.round(d.ownCount / d.total * 100)}%"></i></div>
+    <div class="xs mut">Du hast ${d.ownCount} von ${d.total}${d.buy.length || d.cmdBuy ? ' · kaufen: ' + (d.buy.reduce((a, x) => a + x.q, 0) + (d.cmdBuy ? 1 : 0)) + ' für ca. ' + eur(d.cost) : ''}${d.need ? ' · ' + d.need + ' fehlen noch' : ''}</div>`}</div></button>`;
   const cb = md.combo;
   const comboRow = v => `<a class="li" href="https://commanderspellbook.com/combo/${encodeURIComponent(v.id)}/" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit"><div class="b sm" style="line-height:1.3">${v.uses.map(n => `<span${v.miss.includes(n) ? ' style="color:var(--red)"' : ''}>${esc(mName(n))}</span>`).join(' + ')}</div><div class="xs mut">${esc(kombo(v.prod.slice(0, 3).join(', ')))}${v.miss.length ? ' · fehlt: ' + esc(v.miss[0]) + (mdGet(v.miss[0]) && mdGet(v.miss[0]).e ? ' (ca. ' + eur(mdGet(v.miss[0]).e) + ')' : '') : ''}</div></a>`;
-  return `<h1 style="margin:6px 0 4px">Decks bauen</h1><div class="sub">Aus deinen ${nOwn} Magic-Karten. Longbox schaut, was andere Spieler mit diesen Karten bauen, und sagt dir, was noch fehlt.</div>
+  const srcSeg = nOwn ? `<div class="seg" style="margin-top:12px"><button class="${!all ? 'on' : ''}" data-a="mds" data-v="me">Aus meinen Karten</button><button class="${all ? 'on' : ''}" data-a="mds" data-v="all">Beliebte Decks</button></div>` : '';
+  return `<h1 style="margin:6px 0 4px">${all ? 'Magic-Decks' : 'Decks bauen'}</h1><div class="sub">${all ? 'Beliebte, gute Decks nach Preis, egal welche Karten du hast. Longbox nimmt Kommandeure und Karten, die viele Spieler nutzen.' : `Aus deinen ${nOwn} Magic-Karten. Longbox schaut, was andere Spieler mit diesen Karten bauen, und sagt dir, was noch fehlt.`}</div>${srcSeg}
   <div class="sec" style="margin-top:14px"><div class="xs b mut" style="margin-bottom:6px">Farben</div><div class="chips">${Object.entries(MCOL).map(([c, v]) => `<button class="chip mcol ${o.col.includes(c) ? 'on' : ''}" data-a="mdc" data-v="${c}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('')}</div>
-  <div class="xs mut" style="margin-top:4px">${o.col.length ? 'Deck in ' + colName(o.col.join('')) : 'Keine Farbe gewählt: Longbox nimmt die Farben, die zu deinen Karten passen.'}</div></div>
+  <div class="xs mut" style="margin-top:4px">${o.col.length ? 'Deck in ' + colName(o.col.join('')) : (all ? 'Keine Farbe gewählt: Decks in allen Farben.' : 'Keine Farbe gewählt: Longbox nimmt die Farben, die zu deinen Karten passen.')}</div></div>
   <div class="seg" style="margin-top:12px"><button class="${o.fmt === 'cmd' ? 'on' : ''}" data-a="mdf" data-v="cmd">Commander (100)</button><button class="${o.fmt === '60' ? 'on' : ''}" data-a="mdf" data-v="60">Casual (60)</button></div>
-  <div class="sec" style="margin-top:12px"><div class="xs b mut" style="margin-bottom:6px">Budget für fehlende Karten</div><div class="chips">${MBUD.map(([v, n]) => `<button class="chip ${o.bud === v ? 'on' : ''}" data-a="mdb" data-v="${v}">${n}</button>`).join('')}</div></div>
+  ${all ? `<div class="sec" style="margin-top:12px"><div class="xs b mut" style="margin-bottom:6px">Preis für das ganze Deck</div><div class="chips">${MBUD2.map(([v, n]) => `<button class="chip ${o.pb === v ? 'on' : ''}" data-a="mdp" data-v="${v}">${n}</button>`).join('')}</div></div>` : `<div class="sec" style="margin-top:12px"><div class="xs b mut" style="margin-bottom:6px">Budget für fehlende Karten</div><div class="chips">${MBUD.map(([v, n]) => `<button class="chip ${o.bud === v ? 'on' : ''}" data-a="mdb" data-v="${v}">${n}</button>`).join('')}</div></div>`}
   ${md.err ? `<div class="msg" style="margin-top:14px">${esc(md.err)} <button class="lk" data-a="mdre">Neu laden</button></div>` : ''}
   ${md.busy && !md.decks ? `<p class="sm mut" style="margin-top:18px" role="status">${esc(md.msg || 'Einen Moment …')}</p>` : ''}
-  ${md.decks ? `<div class="sec"><h2>Vorschläge</h2><div class="col" style="gap:10px">${md.decks.length ? md.decks.map(deckCard).join('') : '<p class="sm mut">Mit diesen Farben gerade kein Vorschlag. Wähl andere Farben oder ein höheres Budget.</p>'}</div></div>` : ''}
-  ${md.decks ? `<div class="sec"><h2>Kombos</h2><div class="sub">Karten, die zusammen besonders stark sind (Commander Spellbook).</div>${!cb ? `<p class="sm mut" role="status">${esc(md.msg || '')}</p>` : cb.err ? '<p class="sm mut">Die Kombo-Datenbank ist gerade nicht erreichbar.</p>' : `${cb.inc.length ? `<div class="xs b" style="margin:10px 0 4px">Hast du schon komplett</div><div class="card" style="padding:4px 14px">${cb.inc.slice(0, 10).map(comboRow).join('')}</div>` : ''}${cb.almost.length ? `<div class="xs b" style="margin:14px 0 4px">Dir fehlt nur eine Karte</div><div class="card" style="padding:4px 14px">${cb.almost.slice(0, 12).map(comboRow).join('')}</div>` : ''}${!cb.inc.length && !cb.almost.length ? '<p class="sm mut">In deinen Karten steckt noch keine bekannte Kombo. Mit jeder neuen Karte schaut Longbox wieder nach.</p>' : ''}`}</div>` : ''}
+  ${md.decks ? `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">${all ? 'Decks' : 'Vorschläge'}</h2>${all && !md.busy ? '<button class="lk" data-a="mdmix">Andere Decks</button>' : ''}</div><div class="col" style="gap:10px">${md.decks.length ? md.decks.map(deckCard).join('') : '<p class="sm mut">Mit diesen Farben gerade kein Vorschlag. Wähl andere Farben oder ein höheres Budget.</p>'}</div>${md.busy ? `<p class="sm mut" role="status" style="margin-top:10px">${esc(md.msg || '')}</p>` : ''}</div>` : ''}
+  ${md.decks && !all ? `<div class="sec"><h2>Kombos</h2><div class="sub">Karten, die zusammen besonders stark sind (Commander Spellbook).</div>${!cb ? `<p class="sm mut" role="status">${esc(md.msg || '')}</p>` : cb.err ? '<p class="sm mut">Die Kombo-Datenbank ist gerade nicht erreichbar.</p>' : `${cb.inc.length ? `<div class="xs b" style="margin:10px 0 4px">Hast du schon komplett</div><div class="card" style="padding:4px 14px">${cb.inc.slice(0, 10).map(comboRow).join('')}</div>` : ''}${cb.almost.length ? `<div class="xs b" style="margin:14px 0 4px">Dir fehlt nur eine Karte</div><div class="card" style="padding:4px 14px">${cb.almost.slice(0, 12).map(comboRow).join('')}</div>` : ''}${!cb.inc.length && !cb.almost.length ? '<p class="sm mut">In deinen Karten steckt noch keine bekannte Kombo. Mit jeder neuen Karte schaut Longbox wieder nach.</p>' : ''}`}</div>` : ''}
   <p class="xs mut" style="margin-top:18px">Daten: Scryfall (Karten und Cardmarket-Preise), EDHREC (was andere Spieler mit einem Kommandeur spielen), Commander Spellbook (Kombos). Preise ungefähr, Standardländer zählen als vorhanden.</p>`;
 };
 const mdList = d => { const L = []; if (d.cmd) L.push('1 ' + d.cmd.n); for (const x of d.deck.concat(d.buy, d.lands)) L.push(x.q + ' ' + x.m.n); for (const [c, q] of d.basics) L.push(q + ' ' + (BASIC[c] || 'Wastes')); return L.join('\n'); };
@@ -2672,11 +2715,11 @@ VIEWS.mdk = v => {
   const grp = (L, b) => { const by = {}; for (const x of L) { const t = /Creature/.test(x.m.t) ? 'Kreaturen' : /Instant|Sorcery/.test(x.m.t) ? 'Spontanzauber und Hexereien' : /Artifact/.test(x.m.t) ? 'Artefakte' : /Enchantment/.test(x.m.t) ? 'Verzauberungen' : /Planeswalker/.test(x.m.t) ? 'Planeswalker' : 'Weitere'; (by[t] = by[t] || []).push(x); } return Object.entries(by).map(([t, a]) => `<div class="xs b mut" style="margin:10px 0 2px">${t} (${a.reduce((s, x) => s + x.q, 0)})</div>${a.map(x => row(x, b)).join('')}`).join(''); };
   const nb = d.buy.reduce((a, x) => a + x.q, 0) + (d.cmdBuy ? 1 : 0);
   return `<div class="row" style="gap:6px;margin-top:6px">${pips(d.ci)}<span class="xs mut">${d.fmt === 'cmd' ? 'Commander' : '60 Karten'} · ${archOf(d)}</span></div><h1 style="margin:4px 0 4px">${esc(d.cmd ? mName(d.cmd.n) : colName(d.ci) + ' ' + archOf(d))}</h1>
-  <div class="sub">Du hast ${d.ownCount} von ${d.total} Karten${nb ? `, ${nb} zum Kaufen für ca. ${eur(d.cost)}` : ''}.${d.need ? ` Es fehlen noch ${d.need} Karten, die ins Budget nicht passen.` : ''} Vorschläge nach ${d.src}.</div>
+  <div class="sub">${d.all ? `Ganzes Deck für ca. ${eur(d.cost)} (Standardländer nicht mitgerechnet).${d.have ? ` ${d.have} Karten davon hast du schon.` : ''}${d.need ? ` ${d.need} Plätze sind noch frei, dafür reichte das Budget nicht.` : ''} Vorschläge nach ${d.src}.` : `Du hast ${d.ownCount} von ${d.total} Karten${nb ? `, ${nb} zum Kaufen für ca. ${eur(d.cost)}` : ''}.${d.need ? ` Es fehlen noch ${d.need} Karten, die ins Budget nicht passen.` : ''} Vorschläge nach ${d.src}.`}</div>
   ${d.cmd ? `<div class="card row" style="gap:12px;margin-top:12px">${d.cmd.img ? `<div class="kc" style="width:60px;height:84px;flex:none"><img src="${esc(d.cmd.img)}" alt=""></div>` : ''}<div class="grow"><div class="xs mut">Kommandeur</div><div class="b">${esc(mName(d.cmd.n))}</div><div class="xs mut">${d.cmdBuy ? 'Kaufen, ca. ' + eur(d.cmd.e) : 'Hast du'}</div></div></div>` : ''}
-  ${nb ? `<div class="sec"><h2>Kaufen (${nb})</h2><div class="card" style="padding:4px 14px">${grp(d.buy, 1)}</div>
+  ${nb ? `<div class="sec"><h2>${d.all ? 'Karten' : 'Kaufen'} (${nb})</h2><div class="card" style="padding:4px 14px">${grp(d.buy, 1)}</div>
   <div class="col" style="margin-top:10px"><button class="btn sh full" data-a="mdcopy" data-v="${v.id}|buy">Einkaufsliste kopieren</button><a class="btn w full" href="https://www.cardmarket.com/de/Magic/Wants/ShoppingWizard" target="_blank" rel="noopener">Bei Cardmarket einfügen</a></div><p class="xs mut">Kopieren, dann bei Cardmarket unter Wants eine neue Liste anlegen und die Liste einfügen.</p></div>` : ''}
-  <div class="sec"><h2>Hast du (${d.deck.reduce((a, x) => a + x.q, 0)})</h2><div class="card" style="padding:4px 14px">${grp(d.deck)}</div></div>
+  ${d.deck.length ? `<div class="sec"><h2>Hast du (${d.deck.reduce((a, x) => a + x.q, 0)})</h2><div class="card" style="padding:4px 14px">${grp(d.deck)}</div></div>` : ''}
   <div class="sec"><h2>Länder (${d.lands.length + d.basics.reduce((a, b) => a + b[1], 0)})</h2><div class="card" style="padding:4px 14px">${d.lands.map(x => row(x)).join('')}${d.basics.map(([c, q]) => `<div class="row kv"><span class="sm grow" style="text-align:left">${q}× ${BASDE[c] || 'Ödnis'}</span><span class="xs mut">Standardland</span></div>`).join('')}</div></div>
   <div class="col" style="margin-top:14px"><button class="btn w full" data-a="mdcopy" data-v="${v.id}|all">Ganze Deckliste kopieren</button></div>${U.mdtxt ? `<textarea class="in" rows="8" readonly style="margin-top:10px">${esc(U.mdtxt)}</textarea>` : ''}<p class="xs mut">Die Liste passt zum Einfügen in Moxfield, Archidekt oder MTG Arena.</p>`;
 };
@@ -2685,6 +2728,9 @@ Object.assign(H, {
   mdc(v) { const o = mset(), i = o.col.indexOf(v); if (i >= 0) o.col.splice(i, 1); else o.col.push(v); save(); U.keep = 1; render(); },
   mdf(v) { mset().fmt = v; save(); U.keep = 1; render(); },
   mdb(v) { mset().bud = +v; save(); U.keep = 1; render(); },
+  mds(v) { mset().src = v; save(); U.keep = 1; render(); },
+  mdp(v) { mset().pb = +v; save(); U.keep = 1; render(); },
+  mdmix() { U.mdseed = Date.now(); U.md = null; U.keep = 1; render(); },
   mdo(v) { U.mdtxt = ''; go({ k: 'mdk', id: +v }); },
   mdre() { U.md = null; render(); },
   async mdcopy(v) {
