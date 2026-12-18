@@ -345,6 +345,9 @@ function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() 
 // das Original bleibt als Ersatz (BIXR), falls die Kopie nicht lädt.
 let BIX = {}, BIXR = {}; try { BIX = JSON.parse(localStorage.getItem('longbox-bix')) || {}; BIXR = JSON.parse(localStorage.getItem('longbox-bixr')) || {}; } catch (e) { }
 function bixGet(id) {
+  // Von Hand geprüftes Cover (katalog.js CV) geht vor, auch bevor der Server-Lauf es übernommen hat
+  const cv = K.CV && K.CV[id];
+  if (cv) { const u = /^https?:/.test(cv) ? cv : /^9783/.test(cv) ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + cv : 'https://images.penguinrandomhouse.com/cover/' + cv; if (BIX[id] && (BIX[id] === u || BIXR[BIX[id]] === u)) return BIX[id]; return u; }
   if (BIX[id]) return BIX[id];
   let m = id.match(/^([^#@]+)#1$/); if (m && BIX[m[1]]) return BIX[m[1]];
   // Deutscher Band 1 ohne deutsches Cover: lieber das US-Cover zeigen als ein gezeichnetes (Marvin: Cover sind das Wichtigste)

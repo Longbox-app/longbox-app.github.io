@@ -113,6 +113,7 @@ Repo `Longbox-app/longbox-app.github.io` (GitHub-Organisation Longbox-app, gehö
 
 ## Wunschliste-Cover, Zdarsky, Spiegel-Lauf repariert (18.12.2026)
 - Wunschliste zeigt jetzt Cover (`wCovO(w)`): eigenes Bild, sonst ISBN (9783…) aus der Notiz über DNB, sonst Cover der Serie/des Bandes (deutsch bzw. US je nach Ausgabe). Auch im Wunsch-Formular (120x180).
+- `bixGet` nimmt von Hand geprüfte Cover aus `K.CV` sofort (vor bilder.json; gespiegelte Kopie nur, wenn sie zur selben Adresse gehört).
 - Captain America (Zdarsky): Server hatte das deutsche Cover einer älteren Captain-America-Serie (9783741611339) genommen. Jetzt fest `CV['cap-zdarsky#1@de']` und `DEI['cap-zdarsky#1']` = 9783741646560 (Panini, Captain America 2. Serie Bd. 1).
 - Workflow "Bilder holen": erster Lauf mit Spiegeln scheiterte (exit 1, kein `cv/`). Jetzt `mkdir -p cv`, sharp-Installation und spiegel.mjs fehlertolerant, Ausgabe in `spiegel.txt` (wird mit committet, bis 15 Fehler), Timeout 60 Min. sw longbox-v30.
 
