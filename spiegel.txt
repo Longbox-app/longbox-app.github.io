@@ -3,19 +3,5 @@ added 6 packages in 3s
 
 3 packages are looking for funding
   run `npm fund` for details
-f:hb-crooked: HTTP 429 https://upload.wikimedia.org/wikipedia/en/7/72/Hellboy_The_Crooked_Man_poster.jp
-f:hb-crooked: HTTP 429 https://upload.wikimedia.org/wikipedia/en/7/72/Hellboy_The_Crooked_Man_poster.jp
-f:hb-hellboy: HTTP 429 https://upload.wikimedia.org/wikipedia/en/6/6b/Hellboy_poster.jpg?utm_source=en.
-f:jd-1995: HTTP 429 https://upload.wikimedia.org/wikipedia/en/2/2c/Judge_Dredd_promo_poster.jpg?utm_
-f:jd-dredd: HTTP 429 https://upload.wikimedia.org/wikipedia/en/1/16/Dredd2012Poster.jpg?utm_source=en
-f:kick-ass-f: HTTP 429 https://upload.wikimedia.org/wikipedia/en/3/30/Kick-Ass_film_poster.jpg?utm_sour
-f:km-1: HTTP 429 https://upload.wikimedia.org/wikipedia/en/8/8b/Kingsman_The_Secret_Service_poste
-f:jd-1995: HTTP 429 https://upload.wikimedia.org/wikipedia/en/2/2c/Judge_Dredd_promo_poster.jpg?utm_
-f:jd-dredd: HTTP 429 https://upload.wikimedia.org/wikipedia/en/1/16/Dredd2012Poster.jpg?utm_source=en
-f:kick-ass-f: HTTP 429 https://upload.wikimedia.org/wikipedia/en/3/30/Kick-Ass_film_poster.jpg?utm_sour
-f:km-1: HTTP 429 https://upload.wikimedia.org/wikipedia/en/8/8b/Kingsman_The_Secret_Service_poste
-f:km-3: HTTP 429 https://upload.wikimedia.org/wikipedia/en/6/67/The_King%27s_Man.jpg?utm_source=e
-f:mcu-antman: HTTP 429 https://upload.wikimedia.org/wikipedia/en/1/12/Ant-Man_%28film%29_poster.jpg?utm
-f:mcu-agatha: HTTP 429 https://upload.wikimedia.org/wikipedia/en/7/70/Agatha_All_Along_logo.jpg?utm_sou
-f:mcu-antman-2: HTTP 429 https://upload.wikimedia.org/wikipedia/en/2/2c/Ant-Man_and_the_Wasp_poster.jpg?u
-Gespiegelt: 39 neu, 618 vorhanden, 108 nicht ladbar, 1 gelöscht
+
+Gespiegelt: 113 neu, 652 vorhanden, 0 nicht ladbar, 0 gelöscht
