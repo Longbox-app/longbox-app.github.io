@@ -60,7 +60,7 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   t(await p.evaluate(() => Object.values(S.c).some(c => c.s === 'abs-ww' && c.n === 1)), 'Band aus "- Band 1"');
   // Doppelt scannen
   await scanIsbn('9783741642003');
-  t((await txt()).includes('ABSOLUTE WONDER WOMAN'), 'doppelter Scan öffnet vorhandenen Comic');
+  t((await txt()).toUpperCase().includes('ABSOLUTE WONDER WOMAN'), 'doppelter Scan öffnet vorhandenen Comic');
 
   // Entdecken
   await tap('[data-a="tab"][data-v="ent"]');
@@ -102,7 +102,7 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   t((await txt()).includes('The Batman'), 'DC-Liste');
   // Eigener Film
   await tap('[data-a="fadd"]'); await p.fill('#fn_n', 'Mein Lieblingsfilm'); await tap('[data-a="fsavef"]');
-  t((await txt()).includes('MEIN LIEBLINGSFILM'), 'eigener Film');
+  t((await txt()).toUpperCase().includes('MEIN LIEBLINGSFILM'), 'eigener Film');
   await tap('[data-a="fst"][data-v="seen"]');
   await tap('[data-a="tab"][data-v="film"]'); await tap('[data-a="fw"][data-v="andere"]');
   t((await txt()).includes('Mein Lieblingsfilm'), 'eigener Film unter Andere');
@@ -152,7 +152,7 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   await scanIsbn('9783741600000');
   t((await txt()).includes('in keiner Buchdatenbank gefunden'), 'unbekannte ISBN');
   await p.fill('#fsn', 'Mein Indie-Comic'); await p.fill('[data-f="n"]', '2'); await tap('[data-a="fsave"]');
-  t((await txt()).includes('MEIN INDIE-COMIC'), 'eigene Reihe gespeichert');
+  t((await txt()).toUpperCase().includes('MEIN INDIE-COMIC'), 'eigene Reihe gespeichert');
   await scanIsbn('76194134182900111');
   t((await txt()).includes('US-Heft von DC'), 'US-Barcode');
   await tap('[data-a="back"]');

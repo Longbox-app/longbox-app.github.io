@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0f131b">
+<script>(function () { var t = localStorage.getItem('longbox-th') || 'd'; document.documentElement.dataset.th = t; document.write('<meta name="apple-mobile-web-app-status-bar-style" content="' + (t === 'd' ? 'black-translucent' : 'default') + '">'); })();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Longbox">
 <title>Longbox</title>
 <link rel="manifest" href="manifest.json">
@@ -30,8 +30,8 @@ a{color:var(--mut)}
 .ht,.hr{background:none}
 #app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);display:grid;grid-template-columns:96px 1fr 96px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
-.logo{justify-self:center;display:flex;flex-direction:column;font:400 15px/.86 Anton,sans-serif;letter-spacing:.5px;color:var(--ink)}
-.logo i{display:inline-block;width:4px;height:4px;background:var(--red);margin-left:2px}
+.logo{justify-self:center;display:flex;align-items:baseline;font:800 20px/1 Inter,sans-serif;letter-spacing:-.6px;color:var(--ink)}
+.logo i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-left:2px}
 .hrt{display:flex;gap:8px;justify-content:flex-end}
 .ib{width:44px;height:44px;border-radius:22px;border:none;background:var(--gry);display:flex;align-items:center;justify-content:center;padding:0}
 .ib.y{background:var(--gry);box-shadow:none}
@@ -189,6 +189,49 @@ nav.bot button.on{color:var(--ink);font-weight:600}
 .err{color:#b3261e;font-size:13px}
 .ok{font-size:13px;color:var(--grn)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Design "Nacht" (18.12.2026, Marvins Vorbild: League of Comic Geeks): dunkel, ruhig, große echte Cover, ein grünes Akzent.
+   Standard. Hell ("Galerie") bleibt im Menü wählbar (S.set.th, localStorage longbox-th). */
+:root{--acc:#111;--onacc:#fff}
+.st1{fill:var(--ink);stroke:var(--ink)}.st0{fill:var(--line);stroke:var(--line)}
+.ibtn{color:var(--ink)}.hact .ibtn.on{color:var(--bg)}
+html[data-th=d]{color-scheme:dark;--ink:#eef1f6;--bg:#0f131b;--sand:#171c27;--gry:#1e2431;--mut:#8b93a6;--line:#2a3142;--acc:#35d49b;--onacc:#05140d;--red:#ff6b5e;--sh:0 2px 12px rgba(0,0,0,.5)}
+html[data-th=d] body{background:var(--bg)}
+html[data-th=d] header.top{background:rgba(15,19,27,.86)}
+html[data-th=d] nav.bot{background:rgba(15,19,27,.92)}
+html[data-th=d] nav.bot button{color:#6f778a}
+html[data-th=d] nav.bot button.on{color:var(--acc)}
+html[data-th=d] .btn,html[data-th=d] .btn.k,html[data-th=d] .chip.on,html[data-th=d] .pill.y,html[data-th=d] .toast{background:var(--acc);color:var(--onacc)}
+html[data-th=d] .toast button{color:var(--onacc)}
+html[data-th=d] .btn.w{background:var(--gry);color:var(--ink)}
+html[data-th=d] .btn.w.on{background:#16362a;color:var(--acc)}
+html[data-th=d] .seg button.on{background:#2c3445;color:#fff;box-shadow:none}
+html[data-th=d] .in{color:var(--ink)}
+html[data-th=d] .in:focus{background:var(--gry);border-color:var(--acc)}
+html[data-th=d] select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23eef1f6' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+html[data-th=d] .sbar{background:linear-gradient(rgba(15,19,27,0),var(--bg) 30%)}
+html[data-th=d] .hero .hbg{opacity:.5}
+html[data-th=d] .hero .hbg::after{background:linear-gradient(rgba(15,19,27,0) 40%,var(--bg))}
+html[data-th=d] .hact .ibtn.on{background:var(--acc);color:var(--onacc)}
+html[data-th=d] .pill.l{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+html[data-th=d] .lock,html[data-th=d] .ckb{background:transparent;border-color:#3a4256}
+html[data-th=d] .lock.on,html[data-th=d] .ckb.on{background:var(--acc);border-color:var(--acc)}
+html[data-th=d] .bar,html[data-th=d] .mbar{background:#262d3c}
+html[data-th=d] .mbar i,html[data-th=d] .prog i:not(.g){background:var(--acc)}
+html[data-th=d] .prog i.g{background:#2a3142}
+html[data-th=d] .msg.err{background:#3a1715;color:#ffb3ab}
+html[data-th=d] .cov{box-shadow:0 2px 10px rgba(0,0,0,.45)}
+html[data-th=d] .cov.ghost{background:transparent!important;border-color:#3a4256}
+html[data-th=d] .mdk{background:var(--sand)}
+html[data-th=d] a{color:inherit}
+html[data-th=d] .lk{color:var(--mut)}
+/* Gezeichnete Cover: ruhiger, keine Comic-Großbuchstaben */
+.cov .ct{text-transform:none;font-weight:700;letter-spacing:-.2px;line-height:1.1}
+.cov::before{background:linear-gradient(170deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%,rgba(0,0,0,.45))}
+/* Bände als Raster wie bei League of Comic Geeks: drei Spalten, Cover füllen die Breite */
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
+.cgrid .tile{width:auto}
+.cgrid .cov{width:100%!important;height:auto!important;aspect-ratio:2/3}
 </style>
 </head>
 <body>
@@ -217,7 +260,7 @@ const SERM = Object.fromEntries(K.SER.map(s => [s.id, s]));
 const FILMM = Object.fromEntries(K.FILM.map(f => [f.id, f]));
 const pubName = p => (K.PUB[p] || K.PUB.andere)[0];
 const pubCol = p => (K.PUB[p] || K.PUB.andere)[1];
-const COVC = ['#c0392b', '#2c5fbd', '#2f7d55', '#2b2d33', '#c4552e', '#6b46c1', '#0e6e85', '#a8641a'];
+const COVC = ['#7a3b36', '#34507e', '#2f5d48', '#33363e', '#7a4a33', '#4f4470', '#245a66', '#6e5530'];
 
 /* IndexedDB */
 let DBP = null;
@@ -249,7 +292,7 @@ const IC = {
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>', cards: '<rect x="8" y="4" width="11" height="16" rx="2"/><path d="M5 7.5l-1 .3 3.2 12 4.3-1.2"/>'
 };
 const ico = (n, s = 20, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${n === 'more' ? c : 'none'}" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
-const STAR = (on, s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9z" fill="${on ? '#111' : '#e4e4e8'}" stroke="${on ? '#111' : '#e4e4e8'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const STAR = (on, s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9z" class="${on ? 'st1' : 'st0'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 const starsRO = (n, s = 14) => n ? `<span class="stars" role="img" aria-label="${n} von 5 Sternen">${[1, 2, 3, 4, 5].map(i => STAR(i <= n, s)).join('')}</span>` : '';
 
 /* ========== Cover (Foto oder gezeichnet) ========== */
@@ -268,7 +311,7 @@ function cov(o, w = 104, h = 156, cls = '') {
 }
 // "Cover falsch?": nur bei automatisch gefundenen Bildern (data-ck), blendet das Bild auf diesem Gerät und im Konto aus (S.set.cvx)
 function hero(cv, kick, title, sub, act) { const ck = (cv.match(/data-ck="([^"]+)"/) || [])[1]; return `<div class="hero"><div class="hbg">${cv}</div>${cv}${ck ? `<button class="cvbad" data-a="cvbad" data-v="${ck}">Cover falsch?</button>` : ''}${kick ? `<span class="kick">${kick}</span>` : ''}<h1>${esc(title)}</h1>${sub ? `<div class="hsub">${sub}</div>` : ''}${act ? `<div class="hact">${act}</div>` : ''}</div>`; }
-const heartB = (a, v, on) => `<button class="ibtn${on ? ' on' : ''}"${on ? '' : ` data-a="${a}" data-v="${esc(v)}"`} aria-label="${on ? 'Auf der Wunschliste' : 'Auf die Wunschliste'}">${ico('heart', 20, on ? '#fff' : '#111')}</button>`;
+const heartB = (a, v, on) => `<button class="ibtn${on ? ' on' : ''}"${on ? '' : ` data-a="${a}" data-v="${esc(v)}"`} aria-label="${on ? 'Auf der Wunschliste' : 'Auf die Wunschliste'}">${ico('heart', 20)}</button>`;
 function ghost(n, w = 44, h = 66) { return `<div class="cov ghost" style="width:${w}px;height:${h}px" aria-hidden="true"><div class="cn" style="font-size:${Math.round(w / 2.6)}px">${esc(n)}</div></div>`; }
 const filmCov = (f, w = 52, h = 76) => cov({ t: f.n, pub: f.u === 'mcu' || f.u === 'marvel' ? 'marvel' : /^dc/.test(f.u) ? 'dc' : 'andere', sid: f.own ? '' : 'f:' + f.id }, w, h);
 
@@ -332,6 +375,8 @@ function serImg(id) {
   return '';
 }
 const filmImg = id => serImg('f:' + id);
+const thOf = () => S.set.th || localStorage.getItem('longbox-th') || 'd';
+function thApply() { const t = thOf(); document.documentElement.dataset.th = t; try { localStorage.setItem('longbox-th', t); } catch (e) { } const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'd' ? '#0f131b' : '#ffffff'; }
 const edDe = () => (S.set.ed || 'de') !== 'en'; // Einstellung: Marvin sammelt deutsche (Standard) oder englische Ausgaben
 function scFor(id) { if (id.startsWith('f:')) { const f = FILMM[id.slice(2)]; return f ? fpFind(f) : Promise.resolve(''); } const de = id.endsWith('@de'), [sid, n0] = id.replace(/@de$/, '').split('#'), s = SERM[sid], n = +n0 || 1; if (!s) return Promise.resolve('');
   // Deutsche Ausgabe: Bände sind oft anders zusammengefasst als in den USA, daher Cover über die Nationalbibliothek (Panini-Band n).
@@ -704,10 +749,11 @@ function render() {
   }
 }
 function render0() {
+  if (document.documentElement.dataset.th !== thOf()) thApply();
   const v = cur();
   const sy = scrollY;
-  const head = v ? `<header class="top"><button class="ib" data-a="back" aria-label="Zurück">${ico('back')}</button><div class="logo" aria-label="Longbox"><span>LONG</span><span>BOX<i></i></span></div><div class="hrt"><button class="ib" data-a="such" aria-label="Suchen">${ico('search')}</button><button class="ib y" data-a="scan" aria-label="Comic scannen">${ico('scan')}</button></div></header>`
-    : `<header class="top"><button class="ib" data-a="menu" aria-label="Menü">${ico('more')}</button><div class="logo" aria-label="Longbox"><span>LONG</span><span>BOX<i></i></span></div><div class="hrt"><button class="ib" data-a="such" aria-label="Suchen">${ico('search')}</button><button class="ib y" data-a="scan" aria-label="Comic scannen">${ico('scan')}</button></div></header>`;
+  const head = v ? `<header class="top"><button class="ib" data-a="back" aria-label="Zurück">${ico('back')}</button><div class="logo" aria-label="Longbox">longbox<i></i></div><div class="hrt"><button class="ib" data-a="such" aria-label="Suchen">${ico('search')}</button><button class="ib y" data-a="scan" aria-label="Comic scannen">${ico('scan')}</button></div></header>`
+    : `<header class="top"><button class="ib" data-a="menu" aria-label="Menü">${ico('more')}</button><div class="logo" aria-label="Longbox">longbox<i></i></div><div class="hrt"><button class="ib" data-a="such" aria-label="Suchen">${ico('search')}</button><button class="ib y" data-a="scan" aria-label="Comic scannen">${ico('scan')}</button></div></header>`;
   const body = v ? VIEWS[v.k](v) : VIEWS[U.tab]();
   const nav = `<nav class="bot"><div>${TABS.map(([k, n, i]) => `<button class="${!v && U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${n}">${ico(i, 20)}<span>${n}</span></button>`).join('')}</div></nav>`;
   const t = U.toast ? `<div class="toast" role="status"><span>${esc(U.toast.t)}</span>${U.toast.u ? '<button data-a="undo">Rückgängig</button>' : ''}</div>` : '';
@@ -781,7 +827,7 @@ VIEWS.ser = v => {
   <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><span class="b">${g.items.length} ${g.items.length === 1 ? 'Ausgabe' : 'Ausgaben'} · ${g.read} gelesen</span>${g.miss.length ? `<span class="xs b" style="color:var(--red)">Band ${g.miss.join(', ')} fehlt</span>` : ''}</div>
   ${g.max > 1 ? `<div class="prog">${Array.from({ length: g.max }, (_, i) => `<i class="${g.miss.includes(i + 1) ? 'g' : ''}"></i>`).join('')}</div>` : ''}
   ${nx ? `<div class="xs mut" style="margin-top:8px">${nx.gap ? 'Lücke: Band ' + nx.n : 'Als Nächstes: Band ' + nx.n}${nx.wished ? (nx.wished.date ? ' · auf der Wunschliste, erscheint ' + fmtD(nx.wished.date) : ' · auf der Wunschliste') : ''}</div>` : ''}</div>
-  <div class="sec"><h2>Deine Bände</h2><div class="hs">${g.items.map(c => `<button class="tile" data-a="cm" data-v="${c.id}">${cCov(c, 104, 156)}<div class="tn">${c.n ? 'Band ' + c.n : esc(c.t || serName(c))}</div><div class="tr">${STL[c.st]}${c.var ? ' · ' + esc(c.var) : ''}</div></button>`).join('')}${nx ? `<button class="tile" data-a="quick" data-v="${esc(g.k)}|${nx.n}" aria-label="Band ${nx.n} habe ich">${ghost('+', 104, 156)}<div class="tn">Band ${nx.n}</div><div class="tr">Fehlt</div></button>` : ''}</div></div>
+  <div class="sec"><h2>Deine Bände</h2><div class="cgrid">${g.items.map(c => `<button class="tile" data-a="cm" data-v="${c.id}">${cCov(c, 104, 156)}<div class="tn">${c.n ? 'Band ' + c.n : esc(c.t || serName(c))}</div><div class="tr">${STL[c.st]}${c.var ? ' · ' + esc(c.var) : ''}</div></button>`).join('')}${nx ? `<button class="tile" data-a="quick" data-v="${esc(g.k)}|${nx.n}" aria-label="Band ${nx.n} habe ich">${ghost('+', 104, 156)}<div class="tn">Band ${nx.n}</div><div class="tr">Fehlt</div></button>` : ''}</div></div>
   ${folOn(g.k) ? relRows(g.k) : ''}
   ${recRow(r, 'Könnte dir auch gefallen', '')}
   ${filmRow(fl, 'Auf dem Bildschirm')}
@@ -1003,7 +1049,7 @@ VIEWS.loe = v => {
 };
 function loRow() {
   const L = (K.LO || []).slice().sort((a, b) => (loCnt(b) > 0 && loCnt(b) < b.it.length ? 1 : 0) - (loCnt(a) > 0 && loCnt(a) < a.it.length ? 1 : 0)).slice(0, 3);
-  return L.length ? `<div class="sec"><div class="row" style="justify-content:space-between;align-items:flex-end"><h2>Leseordnungen</h2><button class="lk" data-a="lo">Alle ${(K.LO || []).length}</button></div><div class="sub">Große Ereignisse in der richtigen Reihenfolge</div><div class="card sh" style="padding:4px 14px">${L.map(loCard).join('')}</div></div>` : '';
+  return L.length ? `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">Leseordnungen</h2><button class="lk" data-a="lo">Alle ${(K.LO || []).length}</button></div><div class="sub">Große Ereignisse in der richtigen Reihenfolge</div><div class="card sh" style="padding:4px 14px">${L.map(loCard).join('')}</div></div>` : '';
 }
 /* ---------- Klassiker: Must-Read-Comics je Figur bzw. Franchise (Merkmal k im Katalog) ---------- */
 function klaGroups() {
@@ -1022,12 +1068,12 @@ VIEWS.kla = () => {
   const have = all.filter(s => own.has(s.id)).length;
   return `<h1 style="margin-top:4px">Die Klassiker</h1><div class="xs mut">Comics, die man gelesen haben muss · ${have} von ${all.length} hast du</div>
   <div class="chips" style="margin-top:14px">${KLAF.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-a="klf" data-v="${k}">${n}</button>`).join('')}</div>
-  ${G.map(g => { const h = g.a.filter(s => own.has(s.id)).length; return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:flex-end"><h2>${esc(g.n)}</h2><span class="xs b">${h}/${g.a.length}</span></div><div class="hs">${g.a.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au.slice(0, 2).join(', '))}</div></button>`).join('')}</div></div>`; }).join('')}`;
+  ${G.map(g => { const h = g.a.filter(s => own.has(s.id)).length; return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">${esc(g.n)}</h2><span class="xs b">${h}/${g.a.length}</span></div><div class="hs">${g.a.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${own.has(s.id) ? 'Hast du' : esc(s.au.slice(0, 2).join(', '))}</div></button>`).join('')}</div></div>`; }).join('')}`;
 };
 function klaRow() {
   const own = ownSer(), L = klaGroups().map(g => g.a.find(s => !own.has(s.id))).filter(Boolean).slice(0, 12);
   if (!L.length) return '';
-  return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:flex-end"><h2>Die Klassiker</h2><button class="lk" data-a="kla">Alle ansehen</button></div><div class="sub">Comics, die man gelesen haben muss, je Figur</div><div class="hs">${L.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${esc((K.CH[s.ch.find(x => K.CH[x])] || [pubName(s.pub)])[0])}</div></button>`).join('')}</div></div>`;
+  return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">Die Klassiker</h2><button class="lk" data-a="kla">Alle ansehen</button></div><div class="sub">Comics, die man gelesen haben muss, je Figur</div><div class="hs">${L.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${esc((K.CH[s.ch.find(x => K.CH[x])] || [pubName(s.pub)])[0])}</div></button>`).join('')}</div></div>`;
 }
 VIEWS.ent = () => {
   const [ss, fs] = mySeeds();
@@ -1601,6 +1647,7 @@ async function shrink(file) {
 VIEWS.menu = () => `<h1 style="margin:6px 0 14px">Menü</h1>
   <div class="col">${acctCard()}
   <div class="card col" style="gap:4px"><h2 style="font-size:18px">Einstellungen</h2>
+   <div style="padding:6px 0 10px"><b>Aussehen</b><div class="seg" style="margin-top:8px"><button class="${thOf() === 'd' ? 'on' : ''}" data-a="sth" data-v="d">Dunkel</button><button class="${thOf() === 'l' ? 'on' : ''}" data-a="sth" data-v="l">Hell</button></div></div>
    <div style="padding:6px 0 10px"><b>Welche Ausgaben sammelst du?</b><div class="xs mut" style="margin:2px 0 8px">Danach richten sich Cover, Bandnummern und „Kommt bald“. Deutsche Bände fassen oft mehrere US-Hefte zusammen.</div><div class="seg"><button class="${edDe() ? 'on' : ''}" data-a="sed" data-v="de">Deutsche Ausgaben</button><button class="${edDe() ? '' : 'on'}" data-a="sed" data-v="en">Englische (US)</button></div></div>
    <label class="sw"><span><b>Regal-Ansicht</b><br><span class="xs mut">In der Sammlung zwischen Liste und Regal wechseln</span></span><input type="checkbox" data-a2="shelf" ${S.set.shelf ? 'checked' : ''}></label></div>
   <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.k).length} Karten, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
@@ -1656,6 +1703,7 @@ const H = {
     toast('In deiner Sammlung: ' + cTitle(c) + '. Andere Ausgabe oder Band? Tipp auf Bearbeiten.', 1); render(); scrollTo(0, 0);
   },
   pub(v) { U.pub = v; render(); },
+  sth(v) { S.set.th = v; save(); thApply(); U.keep = 1; render(); },
   sed(v) { S.set.ed = v; save(); toast(v === 'en' ? 'Englische Ausgaben: Cover und Termine aus den USA.' : 'Deutsche Ausgaben: Cover und Termine der deutschen Bände.'); U.keep = 1; render(); },
   sview(v) { S.set.view = v; save(); render(); },
   ser(v) { go({ k: 'ser', id: v }); },

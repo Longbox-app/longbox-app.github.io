@@ -53,7 +53,7 @@ BOOKS['9783741636554'] = { dnb: { title: 'Captain America. 1, Der Anschlag / J. 
   t(c && c.s === 'abs-superman' && c.n === 1, 'Absolute Superman Band 1 aus DNB-Titel ' + JSON.stringify(c));
   t(c && c.verlag === 'Panini Verlags GmbH' && /Jason Aaron/.test(c.au), 'Verlag und Autor aus DNB');
   t(c && /portal\.dnb\.de\/opac\/mvb\/cover\?isbn=9783741645310/.test(c.img), 'Cover über DNB/VLB');
-  t((await txt()).includes('ABSOLUTE SUPERMAN'), 'Comic-Seite offen: ' + (await txt()).slice(0, 200) + JSON.stringify(await p.evaluate(() => U.st)));
+  t((await txt()).toUpperCase().includes('ABSOLUTE SUPERMAN'), 'Comic-Seite offen: ' + (await txt()).slice(0, 200) + JSON.stringify(await p.evaluate(() => U.st)));
   t(/Eingetragen/.test(await p.locator('.toast').innerText()), 'Hinweis Eingetragen');
   await p.evaluate(() => { window.__ean = null; });
   // Rückgängig
