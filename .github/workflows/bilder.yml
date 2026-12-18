@@ -4,7 +4,7 @@ name: Bilder holen
 on:
   push:
     branches: [claude/festive-galileo-u8yxt4]
-    paths: [katalog.js, index.html, tools/bilder.mjs, tools/neu.mjs, tools/spiegel.mjs, .github/workflows/bilder.yml]
+    paths: [katalog.js, index.html, tools/bilder.mjs, tools/neu.mjs, tools/de.mjs, tools/spiegel.mjs, .github/workflows/bilder.yml]
   schedule:
     - cron: '17 4 * * 1,4'
   workflow_dispatch:
@@ -24,6 +24,8 @@ jobs:
           node-version: 22
       - run: node tools/neu.mjs
         continue-on-error: true
+      - run: node tools/de.mjs
+        continue-on-error: true
       - run: node tools/bilder.mjs
       - name: Cover spiegeln
         run: |
@@ -35,7 +37,7 @@ jobs:
         run: |
           git config user.name "longbox-bilder"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A bilder.json bilder-fehlen.txt neu.json spiegel.txt cv
+          git add -A bilder.json bilder-fehlen.txt neu.json de.json spiegel.txt cv
           if git diff --cached --quiet; then echo "Nichts Neues"; exit 0; fi
           git commit -m "Bilder aktualisiert"
           # Läuft gleichzeitig ein anderer Lauf oder kam ein Commit dazu: neu aufsetzen, bei Konflikt gilt dieser Lauf (neuere Bilder)
