@@ -1,7 +1,7 @@
 
-added 6 packages in 2s
+added 6 packages in 3s
 
 3 packages are looking for funding
   run `npm fund` for details
 
-Gespiegelt: 22 neu, 988 vorhanden, 0 nicht ladbar, 0 gelöscht
+Gespiegelt: 2 neu, 1014 vorhanden, 0 nicht ladbar, 2 gelöscht
