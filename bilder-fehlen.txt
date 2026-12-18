@@ -1,6 +1,6 @@
 Filme fertig nach 13 s
 Spiele fertig nach 13 s
-Comics fertig nach 892 s
+Comics fertig nach 710 s
 
 Ohne Bild (Stand 2026-12-18):
 abs-ev (US) Absolute Evil
@@ -11,7 +11,6 @@ abs-mm (deutsch Band 1) Absolute Martian Manhunter
 alien-marvel (deutsch Band 1) Alien (Marvel)
 annihilation (deutsch Band 1) Annihilation
 antman-spencer (deutsch Band 1) Ant-Man (Nick Spencer)
-avengers-dis (deutsch Band 1) Avengers Disassembled
 avengers-hickman (deutsch Band 1) Avengers (Jonathan Hickman)
 avengers-siege (deutsch Band 1) Avengers: Under Siege
 avp-marvel (deutsch Band 1) Alien vs. Predator: Thicker Than Blood
