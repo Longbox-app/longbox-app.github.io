@@ -148,13 +148,26 @@ nav.bot div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:rep
 nav.bot button{height:60px;border:none;background:none;font-size:10px;font-weight:500;color:#9a9aa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
 nav.bot button svg{stroke-width:1.8}
 nav.bot button.on{color:var(--ink);font-weight:600}
-.shelf{background:var(--sand);border-radius:18px;padding:14px 12px 0;margin-bottom:14px}
-.shelf .sp{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;padding-bottom:0;scrollbar-width:none;min-height:180px}
-.shelf .sp::-webkit-scrollbar{display:none}
-.shelf .board{height:8px;background:#d6d6da;border-radius:2px;margin:0 -12px}
-.spine{flex:none;width:30px;border:none;border-radius:3px 3px 0 0;display:flex;align-items:center;justify-content:flex-start;padding:8px 0;writing-mode:vertical-rl;transform:rotate(180deg);font-family:Inter,sans-serif;font-weight:700;color:#fff;font-size:11px;letter-spacing:.3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:inset -3px 0 0 rgba(0,0,0,.15)}
-.spine b{font-weight:800;color:rgba(255,255,255,.75);margin-bottom:8px;flex:none}
-.spine span{overflow:hidden;text-overflow:ellipsis}
+.shelf{margin:6px 0 26px}
+.shelf .sh2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px}
+.rack{display:flex;align-items:flex-end;overflow-x:auto;padding:16px 16px 0;margin:0 -16px;scrollbar-width:none}
+.rack::-webkit-scrollbar{display:none}
+.stk{display:flex;flex-direction:column;flex:none;padding:0 8px}
+.stk:first-child{padding-left:0}
+.stk .bks{display:flex;align-items:flex-end;min-height:152px}
+.stk .pl{height:20px;margin:0 -8px;background:linear-gradient(#d9d4cb 0,#bdb6aa 12px,rgba(0,0,0,.12) 12px,transparent 20px)}
+.stk:first-child .pl{margin-left:-16px}
+html[data-th=d] .stk .pl{background:linear-gradient(#323b4f 0,#323b4f 1px,#252c3b 2px,#161b26 12px,rgba(0,0,0,.45) 12px,transparent 20px)}
+.stk .sl{display:block;box-sizing:border-box;height:36px;min-height:0;margin:0;font-size:12px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stk .sl span{display:block;font-weight:500;color:var(--mut)}
+.stk.fill{flex:1 0 16px;justify-content:flex-end;padding-right:0;align-self:stretch}
+.stk.fill .pl{margin-right:0}
+.bk{flex:none;position:relative;border:0;padding:0;background:none;border-radius:4px;box-shadow:0 8px 16px -4px rgba(0,0,0,.55);transition:transform .15s}
+.bk:active{transform:translateY(-6px)}
+.bk .cov{border-radius:4px}
+.bk .bn{position:absolute;top:5px;left:5px;z-index:3;background:rgba(15,19,27,.84);color:#fff;font:800 10px/1 Inter,sans-serif;padding:3px 5px;border-radius:5px}
+.bk.rd::after{content:'';position:absolute;right:6px;bottom:6px;z-index:3;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px rgba(15,19,27,.8)}
+
 .scan{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:4/3}
 .scan video{width:100%;height:100%;object-fit:cover;display:block}
 .scan i{position:absolute;left:10%;right:10%;top:25%;bottom:25%;border:2.5px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
@@ -307,8 +320,11 @@ function cov(o, w = 104, h = 156, cls = '') {
   if (o.sid && edDe() && SERM[o.sid]) o.sid = o.sid + '#1@de';
   const ck = !o.img && o.sid ? o.sid : '';
   if (ck) o.img = serImg(ck);
-  if (o.img && !o.img2 && BIXR[o.img]) o.img2 = BIXR[o.img];
-  const img = o.img ? `<img src="${esc(o.img)}"${o.img2 ? ` data-b="${esc(o.img2)}"` : ''} alt="" loading="lazy" referrerpolicy="no-referrer" onload="covFit(this)" onerror="if(this.dataset.b){this.src=this.dataset.b;this.dataset.b=''}else this.remove()">` : '';
+  // Ersatzkette: eigene Kopie (cv/) zuerst, dann Original, dann weitere Ersatzbilder (o.img2, mit | getrennt)
+  if (o.img && BIXM[o.img]) { o.img2 = [o.img].concat(o.img2 ? [o.img2] : []).join('|'); o.img = BIXM[o.img]; }
+  else if (o.img && BIXR[o.img]) o.img2 = [BIXR[o.img]].concat(o.img2 ? [o.img2] : []).join('|');
+  if (o.img2) o.img2 = [...new Set(o.img2.split('|').filter(u => u && u !== o.img))].join('|');
+  const img = o.img ? `<img src="${esc(o.img)}"${o.img2 ? ` data-b="${esc(o.img2)}"` : ''} alt="" loading="lazy" referrerpolicy="no-referrer" onload="covFit(this)" onerror="covErr(this)">` : '';
   return `<div class="cov ${cls}"${o.sid && !o.img ? ` data-sc="${esc(o.sid)}"` : ''}${ck && o.img ? ` data-ck="${esc(ck)}"` : ''} style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
 }
 // "Cover falsch?": nur bei automatisch gefundenen Bildern (data-ck), blendet das Bild auf diesem Gerät und im Konto aus (S.set.cvx)
@@ -343,7 +359,9 @@ function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() 
 // bilder.json: vom GitHub-Server geprüfte Bilder (tools/bilder.mjs), gehen vor jeder Suche auf dem Gerät
 // BIX: Schlüssel → Bild. Hat der Server das Bild gespiegelt (bilder.json m, Ordner cv/), wird die eigene Kopie genommen,
 // das Original bleibt als Ersatz (BIXR), falls die Kopie nicht lädt.
-let BIX = {}, BIXR = {}; try { BIX = JSON.parse(localStorage.getItem('longbox-bix')) || {}; BIXR = JSON.parse(localStorage.getItem('longbox-bixr')) || {}; } catch (e) { }
+let BIX = {}, BIXR = {}, BIXM = {}; try { BIX = JSON.parse(localStorage.getItem('longbox-bix')) || {}; BIXR = JSON.parse(localStorage.getItem('longbox-bixr')) || {}; } catch (e) { }
+// BIXM: Original-Adresse → eigene Kopie (auch für Bilder, die an eigenen Comics gespeichert sind)
+const bixm = () => { BIXM = {}; for (const k in BIXR) BIXM[BIXR[k]] = k; }; bixm();
 function bixGet(id) {
   // Von Hand geprüftes Cover (katalog.js CV) geht vor, auch bevor der Server-Lauf es übernommen hat
   const cv = K.CV && K.CV[id];
@@ -359,12 +377,13 @@ async function bixLoad() {
     const r = await fetch('bilder.json', { cache: 'no-cache' }); if (!r.ok) return;
     const j = await r.json(), b = Object.assign({}, j.b || {}), m = j.m || {}, R = {};
     for (const k in m) if (typeof b[k] === 'string') { R[m[k]] = b[k]; b[k] = m[k]; }
-    const ch = JSON.stringify(b) !== JSON.stringify(BIX); BIX = b; BIXR = R;
+    const ch = JSON.stringify(b) !== JSON.stringify(BIX); BIX = b; BIXR = R; bixm();
     try { localStorage.setItem('longbox-bix', JSON.stringify(b)); localStorage.setItem('longbox-bixr', JSON.stringify(R)); } catch (e) { }
     if (ch) { U.keep = 1; render(); }
   } catch (e) { }
 }
 // Querformat-Bilder (Serien-Titelkarten, quadratische Plakate) nicht abschneiden: ganz zeigen, dahinter unscharf dasselbe Bild
+function covErr(im) { const b = (im.dataset.b || '').split('|').filter(Boolean); if (b.length) { im.src = b.shift(); im.dataset.b = b.join('|'); } else im.remove(); }
 function covFit(im) {
   const el = im.parentElement; if (!el || !el.classList.contains('cov') || !im.naturalWidth) return;
   const ir = im.naturalWidth / im.naturalHeight, br = el.clientWidth / Math.max(1, el.clientHeight);
@@ -687,9 +706,20 @@ function relList(only) {
 const relWhen = x => x.d ? (x.m ? fmtM(x.d) : fmtD(x.d)) : x.y + ' angekündigt';
 const relLang = x => x.l === 'us' ? 'US-Ausgabe' : 'Deutsch';
 function relDays(x) { if (!x.d || x.m) return ''; const d = Math.round((new Date(x.d) - new Date(today())) / 864e5); return d <= 0 ? 'Heute' : d === 1 ? 'Morgen' : 'in ' + d + ' Tagen'; }
+// Cover für angekündigte Bände: Panini-ISBN aus neu.json (gleiche Reihe, gleicher Monat) bzw. aus der Nationalbibliothek,
+// sonst das Cover genau dieses Bandes, sonst das Cover der Reihe (Marvin: lieber ein Cover als ein gezeichnetes)
+function relIsbn(x) {
+  if (x.isbn) return x.isbn;
+  if (x.l !== 'de' || !x.d || !NEU || !NEU.it) return '';
+  const L = NEU.it.filter(i => i.s === x.k && i.isbn && i.d === x.d.slice(0, 7));
+  return (L.find(i => +i.n === +x.n) || (L.length === 1 ? L[0] : null) || {}).isbn || '';
+}
 function relCov(x, w, h) {
-  const s = SERM[x.k], t = folName(x.k).replace(/\s*\(.*\)/, '');
-  return cov({ t, n: x.n || '', pub: s ? s.pub : (groups()[x.k] || {}).pub || 'andere', img: x.isbn ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + x.isbn : '', sid: s && x.n && !x.isbn ? (x.l === 'de' ? x.k + '#' + x.n + '@de' : x.n > 1 ? x.k + '#' + x.n : x.k) : '' }, w, h);
+  const s = SERM[x.k], t = folName(x.k).replace(/\s*\(.*\)/, ''), L = [], isbn = relIsbn(x);
+  if (isbn) L.push('https://portal.dnb.de/opac/mvb/cover?isbn=' + isbn);
+  if (s && x.n) { const bk = x.l === 'de' ? x.k + '#' + x.n + '@de' : x.k + '#' + x.n, v = bixGet(bk) || (scLoad()[bk] || {}).u; if (v) L.push(v); else if (!isbn) serImg(bk); }
+  if (s) { const v = (x.l === 'de' && bixGet(x.k + '#1@de')) || bixGet(x.k) || (scLoad()[x.k] || {}).u; if (v) L.push(v); }
+  return cov({ t, n: x.n || '', pub: s ? s.pub : (groups()[x.k] || {}).pub || 'andere', img: L[0] || '', img2: L.slice(1).join('|') }, w, h);
 }
 const relTile = x => `<button class="tile" data-a="${groups()[x.k] ? 'ser' : 'kat'}" data-v="${esc(x.k)}">${relCov(x, 104, 156)}<div class="tn">${esc(folName(x.k))}${x.n ? ' ' + x.n : ''}${x.t ? ' ' + esc(x.t) : ''}</div><div class="tr">${relLang(x)}: ${relWhen(x)}${x.v ? ' · ' + esc(x.v) : ''}</div></button>`;
 function relRows(k) {
@@ -816,13 +846,20 @@ function listHTML(L) {
   }).join('')}</div>`;
 }
 function shelfHTML(L) {
+  // Regal (Marvin: das alte mit bunten Buchrücken sah lausig aus): je Verlag ein Brett, Cover stehen nach vorn,
+  // Bände einer Reihe überlappen wie angelehnt (Band-Nummer oben links sichtbar), grüner Punkt = gelesen
   if (!L.length) return `<p class="sm mut" style="margin-top:20px">Nichts gefunden.</p>`;
   const by = {};
   for (const g of L) (by[g.pub] = by[g.pub] || []).push(g);
-  return Object.entries(by).map(([p, gs]) => `<div class="shelf"><div class="xs b" style="margin-bottom:8px">${esc(pubName(p))}</div><div class="sp">${gs.sort((a, b) => a.n.localeCompare(b.n)).flatMap(g => g.items.map(c => {
-    const h = 140 + (hashN(serKey(c)) % 4) * 10 + (c.fmt === 'hc' || c.fmt === 'omni' ? 14 : c.fmt === 'heft' ? -24 : 0), w = c.fmt === 'omni' ? 40 : c.fmt === 'heft' ? 22 : 30;
-    return `<button class="spine" style="height:${h}px;width:${w}px;background:${COVC[hashN(norm(serName(c))) % COVC.length]}" data-a="cm" data-v="${c.id}" aria-label="${esc(cTitle(c))}">${c.n ? `<b>${c.n}</b>` : ''}<span>${esc(serName(c))}</span></button>`;
-  })).join('')}</div><div class="board"></div></div>`).join('');
+  const sz = c => c.fmt === 'heft' ? [84, 128] : c.fmt === 'omni' || c.fmt === 'abs' ? [100, 152] : [92, 140];
+  return Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([p, gs]) => {
+    const n = gs.reduce((a, g) => a + g.items.length, 0);
+    return `<div class="shelf"><div class="sh2"><h2 style="margin:0">${esc(pubName(p))}</h2><span class="xs mut">${n} ${n === 1 ? 'Comic' : 'Comics'} · ${gs.length} ${gs.length === 1 ? 'Reihe' : 'Reihen'}</span></div><div class="rack">${gs.sort((a, b) => a.n.localeCompare(b.n)).map(g => {
+      const it = g.items.slice().sort((a, b) => (+a.n || 0) - (+b.n || 0));
+      const wd = it.reduce((a, c, i) => a + (i ? Math.round(sz(c)[0] * 0.3) : sz(c)[0]), 0);
+      return `<div class="stk"><div class="bks">${it.map((c, i) => { const [w, h] = sz(c); return `<button class="bk${c.st === 'd' ? ' rd' : ''}" style="${i ? `margin-left:${-Math.round(w * 0.7)}px;` : ''}z-index:${i + 1}" data-a="cm" data-v="${c.id}" aria-label="${esc(cTitle(c))}">${cCov(c, w, h)}${c.n && it.length > 1 ? `<span class="bn">${esc(c.n)}</span>` : ''}</button>`; }).join('')}</div><div class="pl"></div><button class="sl lk" data-a="ser" data-v="${esc(g.k)}" style="width:${wd}px;text-align:left;padding:0;color:inherit">${esc(g.n.replace(/\s*\(.*\)/, ''))}<span>${it.length === 1 ? (it[0].n ? 'Band ' + it[0].n : '1 Band') : it.length + ' Bände'}</span></button></div>`;
+    }).join('')}<div class="stk fill" aria-hidden="true"><div class="pl"></div><div class="sl"></div></div></div></div>`;
+  }).join('');
 }
 
 /* ---------- Reihe ---------- */
@@ -1007,7 +1044,7 @@ VIEWS.fl = v => {
 /* ---------- Neuerscheinungen: neu.json (Nationalbibliothek, GitHub-Aufgabe) plus Termine aus K.REL ---------- */
 let NEU = null; try { NEU = JSON.parse(localStorage.getItem('longbox-neu')); } catch (e) { }
 async function neuLoad() {
-  try { const r = await fetch('neu.json', { cache: 'no-cache' }); if (!r.ok) return; const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(NEU); NEU = j; try { localStorage.setItem('longbox-neu', JSON.stringify(j)); } catch (e) { } if (ch && U.ev === 'neu') { U.keep = 1; render(); } } catch (e) { }
+  try { const r = await fetch('neu.json', { cache: 'no-cache' }); if (!r.ok) return; const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(NEU); NEU = j; try { localStorage.setItem('longbox-neu', JSON.stringify(j)); } catch (e) { } if (ch && (U.tab === 'ent' || cur())) { U.keep = 1; render(); } } catch (e) { }
 }
 const NEUF = [['', 'Alle'], ['marvel', 'Marvel'], ['dc', 'DC'], ['starwars', 'Star Wars'], ['ghost', 'Ghost Machine'], ['sky', 'Transformers & G.I. Joe'], ['idw', 'TMNT'], ['x', 'Weitere']];
 // Neuerscheinungen: Deutsch oder US-Hefte (Marvin: neue Marvel-Reihen wie Midnight gibt es erst auf Englisch), Standard = eingestellte Sprache
@@ -2941,7 +2978,7 @@ addEventListener('scroll', () => { const h = $('header.top'); if (h) h.classList
   try { const s = await kvGet('state'); if (s) S = s; } catch (e) { }
   try { const m = await kvGet('sync'); if (m) M = Object.assign(clone(MDEF), m); } catch (e) { }
   fixS(); render();
-  bixLoad();
+  bixLoad(); neuLoad();
   cloudInit();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const had = !!navigator.serviceWorker.controller;

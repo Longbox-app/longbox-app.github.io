@@ -292,6 +292,16 @@ window.KAT = (function () {
     ['bm-gotham-central', 'Gotham Central', 'dc', '', 'batman,gordon', 'Ed Brubaker,Greg Rucka,Michael Lark', 'Gotham Central', 'k'],
     ['bm-dark-knight-strikes', 'Batman: Der Dunkle Ritter schlägt zurück', 'dc', '', 'batman,superman', 'Frank Miller', 'The Dark Knight Strikes Again', 'k,1'],
     ['bm-last-knight', 'Batman: Last Knight on Earth', 'dc', 'blacklabel', 'batman,joker', 'Scott Snyder,Greg Capullo', 'Last Knight on Earth', 'k,1'],
+    // Daniel Warren Johnson (18.12.2026, Marvin)
+    ['ww-dead-earth', 'Wonder Woman: Dead Earth', 'dc', 'blacklabel', 'wonderwoman', 'Daniel Warren Johnson', 'Dead Earth,Tote Erde', 'e,k,1'],
+    ['beta-ray-bill', 'Beta Ray Bill: Argent Star', 'marvel', '', 'thor', 'Daniel Warren Johnson', 'Beta Ray Bill,Argent Star', 'e,1'],
+    ['do-a-powerbomb', 'Do a Powerbomb!', 'image', '', '', 'Daniel Warren Johnson', 'Do a Powerbomb', 'e,k,1'],
+    ['murder-falcon', 'Murder Falcon', 'image', '', '', 'Daniel Warren Johnson', 'Murder Falcon', 'e,1'],
+    ['extremity', 'Extremity', 'image', '', '', 'Daniel Warren Johnson', 'Extremity', 'e,1'],
+    ['moon-following', 'The Moon Is Following Us', 'image', '', '', 'Riley Rossmo,Daniel Warren Johnson', 'The Moon is Following Us,Der Mond folgt uns', '1'],
+    ['space-mullet', 'Space-Mullet', 'dh', '', '', 'Daniel Warren Johnson', 'Space Mullet', ''],
+    ['jurassic-league', 'The Jurassic League', 'dc', 'elseworlds', 'justiceleague,batman,superman', 'Daniel Warren Johnson,Juan Gedeon', 'Jurassic League', '1'],
+    ['chainkata', 'Chainkata', 'image', '', '', 'Daniel Warren Johnson', 'Chainkata', 'e'],
     ['bm-damned', 'Batman: Damned', 'dc', 'blacklabel', 'batman,joker', 'Brian Azzarello,Lee Bermejo', 'Damned', 'k,1'],
     ['sm-whatever', 'Superman: Was geschah mit dem Mann von Morgen?', 'dc', '', 'superman', 'Alan Moore,Curt Swan', 'Whatever Happened to the Man of Tomorrow', 'k,1'],
     ['sm-secret-identity', 'Superman: Secret Identity', 'dc', 'elseworlds', 'superman', 'Kurt Busiek,Stuart Immonen', 'Secret Identity', 'k,1'],
@@ -361,7 +371,7 @@ window.KAT = (function () {
     miles: ['Miles Morales', 'marvel', 'miles,spider-verse'],
     ironman: ['Iron Man', 'marvel', 'im-extremis,im-demon'],
     captainamerica: ['Captain America', 'marvel', 'cap-winter-soldier,civil-war'],
-    thor: ['Thor', 'marvel', 'thor-aaron,thor-simonson'],
+    thor: ['Thor', 'marvel', 'thor-aaron,thor-simonson,beta-ray-bill'],
     hulk: ['Hulk', 'marvel', 'immortal-hulk,planet-hulk'],
     avengers: ['Avengers', 'marvel', 'ultimates-millar,civil-war,infinity-gauntlet,secret-wars'],
     blackpanther: ['Black Panther', 'marvel', 'bp-coates,bp-priest,ult-bp'],
@@ -707,6 +717,7 @@ window.KAT = (function () {
   /* ISBN deutscher Bände (Reihe#Band → ISBN), für sichere Cover ohne Suche (Bild über portal.dnb.de). Wird mit den Terminen ergänzt. */
   // Leseordnungen für große Ereignisse und Universen: [id, Name, Verlag, Beschreibung, [[Titel, Reihen-id oder '', Band]]]
   const LO = [
+    ['dwj', 'Daniel Warren Johnson', 'andere', 'Wuchtige Action mit viel Herz, Zeichner und Autor in einem. Seine Werke in der Reihenfolge, in der sie erschienen.', [['Space-Mullet', 'space-mullet', 1], ['Extremity', 'extremity', 1], ['Murder Falcon', 'murder-falcon', 1], ['Wonder Woman: Dead Earth', 'ww-dead-earth', 1], ['Beta Ray Bill: Argent Star', 'beta-ray-bill', 1], ['Do a Powerbomb!', 'do-a-powerbomb', 1], ['The Jurassic League', 'jurassic-league', 1], ['Transformers (Energon Universe)', 'transformers-dw', 1], ['The Moon Is Following Us', 'moon-following', 1], ['Chainkata', 'chainkata', 1]]],
     ['absolute', 'DC Absolute Universe', 'dc', 'Das neue Universum ab 2024, jede Reihe für sich lesbar. So erschienen die ersten Bände.', [['DC All In Special', '', 0], ['Absolute Batman', 'abs-batman', 1], ['Absolute Wonder Woman', 'abs-ww', 1], ['Absolute Superman', 'abs-superman', 1], ['Absolute Flash', 'abs-flash', 1], ['Absolute Martian Manhunter', 'abs-mm', 1], ['Absolute Green Lantern', 'abs-gl', 1], ['Absolute Batman', 'abs-batman', 2], ['Absolute Wonder Woman', 'abs-ww', 2], ['Absolute Superman', 'abs-superman', 2], ['Absolute Evil', 'abs-ev', 1], ['Absolute Green Arrow', 'abs-ga', 1]]],
     ['midnight', 'Marvel Midnight Universe', 'marvel', 'Horror-Version des Marvel-Universums (seit Oktober 2026). Die drei Reihen starten gleichzeitig und laufen nebeneinander, Hickmans X-Men ist das Herzstück.', [['Midnight X-Men', 'mid-xmen', 1], ['Midnight Spider-Man', 'mid-spider', 1], ['Midnight Fantastic Four', 'mid-ff', 1]]],
     ['ultimate', 'Marvel Ultimate Universe (2024)', 'marvel', 'Hickmans neues Ultimate-Universum. Ultimate Invasion zuerst, danach die Reihen nebeneinander.', [['Ultimate Invasion', 'ult-invasion', 1], ['Ultimate Universe (One-Shot)', '', 0], ['Ultimate Spider-Man', 'ult-spider', 1], ['Ultimate Black Panther', 'ult-bp', 1], ['Ultimate X-Men', 'ult-xmen', 1], ['The Ultimates', 'ult-ultimates', 1], ['Ultimate Wolverine', 'ult-wolverine', 1]]],

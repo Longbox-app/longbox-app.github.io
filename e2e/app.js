@@ -176,8 +176,8 @@ BOOKS['9783741699999'] = { title: 'Irgendein Comic', authors: ['Jemand'], publis
   t((await p.locator('#sl .li').count()) === 1, 'Suche');
   await p.fill('#q', ''); await p.dispatchEvent('#q', 'input');
   await tap('[data-a="sview"][data-v="shelf"]');
-  t(await p.locator('.spine').count() >= 8, 'Regal zeigt Buchrücken');
-  await tap('.spine'); t((await txt()).includes('Deine Wertung'), 'Buchrücken öffnet Comic'); await tap('[data-a="back"]');
+  t(await p.locator('.bk').count() >= 8, 'Regal zeigt Buchrücken');
+  await tap('.stk .bk:last-child'); t((await txt()).includes('Deine Wertung'), 'Buchrücken öffnet Comic'); await tap('[data-a="back"]');
   await tap('[data-a="menu"]'); await p.locator('[data-a2="shelf"]').uncheck(); await tap('[data-a="back"]');
   t(await p.locator('[data-a="sview"]').count() === 0 && await p.locator('.spine').count() === 0, 'Regal ausgeschaltet');
 

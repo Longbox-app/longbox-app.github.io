@@ -9,7 +9,7 @@ const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER:', m); } };
   await serve(ctx);
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(URL); await p.waitForTimeout(500);
+  await p.goto(URL); await p.waitForTimeout(500); await p.evaluate(() => { window.__norand = 0; });
   // Katalogseite Batman: Das erste Jahr
   const ids = () => p.evaluate(() => [...document.querySelectorAll('.sec')].filter(s => /^(Könnte dir gefallen|Ähnlich)/.test(s.innerText)).map(s => [...s.querySelectorAll('[data-a="kat"]')].map(b => b.dataset.v).join())[0] || '');
   await p.evaluate(() => { U.tab = 'ent'; U.st = [{ k: 'kat', id: 'bm-year-one' }]; render(); });
