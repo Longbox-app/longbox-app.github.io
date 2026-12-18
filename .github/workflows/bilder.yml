@@ -38,5 +38,9 @@ jobs:
           git add -A bilder.json bilder-fehlen.txt neu.json spiegel.txt cv
           if git diff --cached --quiet; then echo "Nichts Neues"; exit 0; fi
           git commit -m "Bilder aktualisiert"
-          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          # Läuft gleichzeitig ein anderer Lauf oder kam ein Commit dazu: neu aufsetzen, bei Konflikt gilt dieser Lauf (neuere Bilder)
+          for i in 1 2 3 4; do
+            if git pull --rebase -X theirs; then git push && exit 0; else git rebase --abort || true; fi
+            sleep $((i * 5))
+          done
           exit 1
