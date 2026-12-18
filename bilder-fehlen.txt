@@ -1,8 +1,8 @@
 Filme fertig nach 13 s
 Spiele fertig nach 13 s
-Comics fertig nach 490 s
+Comics fertig nach 892 s
 
-Ohne Bild (Stand 2026-12-17):
+Ohne Bild (Stand 2026-12-18):
 abs-ev (US) Absolute Evil
 abs-flash (deutsch Band 1) Absolute Flash
 abs-ga (deutsch Band 1) Absolute Green Arrow
@@ -20,7 +20,6 @@ bm-death-family (deutsch Band 1) Batman: Der Tod der Familie
 bm-earth-one (deutsch Band 1) Batman: Earth One
 bm-ego (deutsch Band 1) Batman: Ego
 bm-imposter (deutsch Band 1) Batman: The Imposter
-bm-king (deutsch Band 1) Batman (Tom King)
 bm-long-halloween (deutsch Band 1) Batman: The Long Halloween
 bm-metal (deutsch Band 1) Dark Nights: Metal
 bm-morrison (deutsch Band 1) Batman (Grant Morrison)
@@ -76,7 +75,6 @@ mid-ff (deutsch Band 1) Midnight Fantastic Four
 mid-spider (deutsch Band 1) Midnight Spider-Man
 mid-xmen (deutsch Band 1) Midnight X-Men
 mk-ellis (deutsch Band 1) Moon Knight (Warren Ellis)
-mm-king (deutsch Band 1) Mister Miracle
 ms-marvel (deutsch Band 1) Ms. Marvel (G. Willow Wilson)
 nightwing-taylor (deutsch Band 1) Nightwing (Tom Taylor)
 old-man-logan (deutsch Band 1) Old Man Logan
