@@ -11,7 +11,7 @@ const UA = { 'User-Agent': 'LongboxBilder/1.0 (https://longbox-app.github.io)' }
 const J = JSON.parse(fs.readFileSync(OUT, 'utf8')), B = J.b || {};
 fs.mkdirSync(DIR, { recursive: true });
 const DEAD = Date.now() + 15 * 60e3, M = {}, want = new Set();
-let neu = 0, fail = 0, keep = 0;
+let neu = 0, fail = 0, keep = 0; const ERR = [];
 const fileOf = u => crypto.createHash('sha1').update(u).digest('hex').slice(0, 20) + '.jpg';
 async function one(k, u) {
   const f = fileOf(u); want.add(f);
@@ -20,14 +20,14 @@ async function one(k, u) {
   for (let i = 0; i < 2; i++) {
     try {
       const r = await fetch(u, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(25000) });
-      if (!r.ok) { if (r.status < 500 && r.status !== 429) break; continue; }
+      if (!r.ok) { if (ERR.length < 15) ERR.push(k + ': HTTP ' + r.status + ' ' + u.slice(0, 80)); if (r.status < 500 && r.status !== 429) break; continue; }
       const buf = Buffer.from(await r.arrayBuffer()); if (buf.length < 1200) break;
       const img = sharp(buf, { failOn: 'none' }), meta = await img.metadata();
       if (!meta.width || meta.width < 40) break;
       const w = k.startsWith('g:') ? 460 : 400;
       await img.rotate().resize({ width: w, withoutEnlargement: true }).flatten({ background: '#ffffff' }).jpeg({ quality: 78, mozjpeg: true }).toFile(DIR + f);
       M[k] = 'cv/' + f; neu++; return;
-    } catch (e) { await new Promise(r => setTimeout(r, 1500)); }
+    } catch (e) { if (ERR.length < 15) ERR.push(k + ': ' + (e && e.message)); await new Promise(r => setTimeout(r, 1500)); }
   }
   fail++;
 }
@@ -38,4 +38,4 @@ await Promise.all(Array.from({ length: 6 }, async () => { while (i < L.length) {
 let del = 0; for (const f of fs.readdirSync(DIR)) if (!want.has(f)) { fs.unlinkSync(DIR + f); del++; }
 J.m = M;
 fs.writeFileSync(OUT, JSON.stringify(J) + '\n');
-console.log('Gespiegelt: ' + neu + ' neu, ' + keep + ' vorhanden, ' + fail + ' nicht ladbar, ' + del + ' gelöscht');
+console.log(ERR.join('\n')); console.log('Gespiegelt: ' + neu + ' neu, ' + keep + ' vorhanden, ' + fail + ' nicht ladbar, ' + del + ' gelöscht');

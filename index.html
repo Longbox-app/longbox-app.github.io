@@ -1099,7 +1099,7 @@ VIEWS.ent = () => {
   ${fav && fr.length ? recRow(fr, 'Weil du ' + FILMM[fav[0]].n + ' magst', 'Diese Comics passen dazu') : ''}
   ${empty ? gRow(K.GAME.filter(g => g.mc >= 87).sort((a, b) => b.mc - a.mc).map(g => ({ g, why: g.y + ' · ' + g.pf.split(',')[0] })), 'Spiele mit Superhelden', 'Die besten nach Metacritic') : gRow(gRecs(ss, fs), 'Spiele für dich', 'Aus deinen Filmen und Comics, mit Metacritic-Wertung')}
   ${newsHTML(5)}
-  ${wsoon.length || up.length ? `<div class="sec"><h2>Bald</h2>${wsoon.map(w => `<div class="fl"><button class="row grow" data-a="wl" data-v="${w.id}" style="background:none;border:none;padding:0;text-align:left">${cov({ t: wTitle(w), n: w.n, pub: w.pub || (w.s && SERM[w.s] ? SERM[w.s].pub : '') }, 44, 64)}<div class="grow"><div class="b">${esc(wTitle(w))}${w.n ? ' · Band ' + w.n : ''}</div><div class="xs mut">Comic · ${fmtD(w.date)}</div></div></button><div class="cd"><b>${daysTo(w.date)}</b><span>Tage</span></div></div>`).join('')}${up.map(f => filmLine(f)).join('')}</div>` : ''}
+  ${wsoon.length || up.length ? `<div class="sec"><h2>Bald</h2>${wsoon.map(w => `<div class="fl"><button class="row grow" data-a="wl" data-v="${w.id}" style="background:none;border:none;padding:0;text-align:left">${cov(wCovO(w), 44, 64)}<div class="grow"><div class="b">${esc(wTitle(w))}${w.n ? ' · Band ' + w.n : ''}</div><div class="xs mut">Comic · ${fmtD(w.date)}</div></div></button><div class="cd"><b>${daysTo(w.date)}</b><span>Tage</span></div></div>`).join('')}${up.map(f => filmLine(f)).join('')}</div>` : ''}
   <div class="sec"><h2>Wo fange ich an?</h2><div class="sub">Einstieg nach Figur</div><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${chs.map(([k, c]) => `<button class="chip" data-a="ch" data-v="${k}">${esc(c[0])}</button>`).join('')}</div></div>`;
 };
 
@@ -1175,6 +1175,15 @@ VIEWS.gm = v => {
 
 /* ---------- Wunschliste ---------- */
 const wTitle = w => w.s && SERM[w.s] ? SERM[w.s].n : (w.sn || 'Ohne Titel');
+// Cover für Wünsche (Marvin: auf der Wunschliste fehlten alle Cover): eigenes Bild, ISBN aus der Notiz (Neuerscheinungen), sonst Katalog-Reihe und Band
+function wCovO(w) {
+  const o = { t: wTitle(w), n: w.n, pub: w.pub || (w.s && SERM[w.s] ? SERM[w.s].pub : '') };
+  const isbn = (String(w.note || '').match(/97[89]\d{10}/) || [])[0];
+  if (w.img) o.img = w.img;
+  else if (isbn && /^9783/.test(isbn)) { o.img = 'https://portal.dnb.de/opac/mvb/cover?isbn=' + isbn; if (w.s) o.img2 = serImg(w.s + '#' + (+w.n || 1) + (edDe() ? '@de' : '')); }
+  else if (w.s && SERM[w.s]) { const n = +w.n || 1; o.sid = edDe() ? w.s + '#' + n + '@de' : n > 1 ? w.s + '#' + n : w.s; }
+  return o;
+}
 VIEWS.wun = () => {
   const open = S.w.filter(w => !w.got), got = S.w.filter(w => w.got);
   open.sort((a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : (a.date || '9999') > (b.date || '9999') ? 1 : (b.at || 0) - (a.at || 0));
@@ -1184,7 +1193,7 @@ VIEWS.wun = () => {
 };
 function wLine(w) {
   const d = w.date ? daysTo(w.date) : null;
-  return `<div class="fl"><button class="row grow" data-a="wl" data-v="${w.id}" style="background:none;border:none;padding:0;text-align:left">${cov({ t: wTitle(w), n: w.n, pub: w.pub || (w.s && SERM[w.s] ? SERM[w.s].pub : '') }, 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${esc(wTitle(w))}${w.n ? ' · Band ' + w.n : ''}</div><div class="xs mut">${w.date ? (d > 0 ? 'Erscheint am ' + fmtD(w.date) : d === 0 ? 'Erscheint heute' : 'Erschienen am ' + fmtD(w.date)) : 'Ohne Termin'}${w.note ? ' · ' + esc(w.note) : ''}</div></div></button>
+  return `<div class="fl"><button class="row grow" data-a="wl" data-v="${w.id}" style="background:none;border:none;padding:0;text-align:left">${cov(wCovO(w), 44, 64)}<div class="grow"><div class="b" style="line-height:1.25">${esc(wTitle(w))}${w.n ? ' · Band ' + w.n : ''}</div><div class="xs mut">${w.date ? (d > 0 ? 'Erscheint am ' + fmtD(w.date) : d === 0 ? 'Erscheint heute' : 'Erschienen am ' + fmtD(w.date)) : 'Ohne Termin'}${w.note ? ' · ' + esc(w.note) : ''}</div></div></button>
   ${d != null && d > 0 ? `<div class="cd"><b>${d}</b><span>${d === 1 ? 'Tag' : 'Tage'}</span></div>` : `<button class="btn w" data-a="wbuy" data-v="${w.id}" style="height:44px;padding:0 12px;font-size:12px">Gekauft</button>`}</div>`;
 }
 VIEWS.wl = v => {
@@ -1194,7 +1203,7 @@ VIEWS.wl = v => {
 };
 VIEWS.wnew = () => wForm(U.wf, 1);
 function wForm(f, isNew) {
-  return `<h1 style="margin:6px 0 14px">${isNew ? 'WUNSCH EINTRAGEN' : 'WUNSCH'}</h1><div class="col">
+  return `<h1 style="margin:6px 0 14px">${isNew ? 'Wunsch eintragen' : 'Wunsch'}</h1>${!isNew && (f.s || f.img || /97[89]\d{10}/.test(f.note || '')) ? `<div style="display:flex;justify-content:center;margin-bottom:16px">${cov(wCovO(f), 120, 180)}</div>` : ''}<div class="col">
   <label class="f">Reihe oder Titel<input class="in" data-w="sn" value="${esc(f.s && SERM[f.s] ? SERM[f.s].n : f.sn || '')}" placeholder="z. B. Absolute Batman" autocomplete="off"></label>
   <div class="grid2"><label class="f">Band<input class="in" data-w="n" inputmode="numeric" value="${esc(f.n || '')}"></label><label class="f">Erscheint am<input class="in" type="date" data-w="date" value="${esc(f.date || '')}"></label></div>
   <label class="f">Notiz<input class="in" data-w="note" value="${esc(f.note || '')}" placeholder="z. B. Variant-Cover, Händler"></label>

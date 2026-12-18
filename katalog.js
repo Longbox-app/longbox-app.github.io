@@ -632,11 +632,12 @@ window.KAT = (function () {
   ].map(a => ({ id: a[0], n: a[1], pub: a[2], d: a[3], it: a[4].map(x => ({ t: x[0], s: x[1], n: x[2] })) }));
   // Von Hand geprüfte Cover: Cover-Schlüssel (Reihe, Reihe#Band, Reihe#Band@de) → ISBN (9783… = deutsch über die Nationalbibliothek, sonst Penguin Random House/Open Library) oder Bildadresse
   const CV = {
-    'cap-zdarsky': '9781302964030', 'bm-king': '9781401267773', 'ff-north': '9781302932633', 'gij-duke': '9781534398160',
+    'cap-zdarsky': '9781302964030', 'cap-zdarsky#1@de': '9783741646560', 'bm-king': '9781401267773', 'ff-north': '9781302932633', 'gij-duke': '9781534398160',
     'tmnt-aaron': '9798887243061', 'bw-waid': '9780785199755', 'ult-ultimates': '9781302957513', 'jl-origin': '9781401237882',
     'jl-tower-babel': '9781563897276', 'sw-aphra': '9781302906771', 'avp-marvel': '9781506716145', 'ff-galactus': '9781302964832'
   };
   const DEI = {
+    'cap-zdarsky#1': '9783741646560',
     'abs-batman#1': '9783741645297', 'abs-batman#2': '9783741645303', 'abs-superman#1': '9783741645310', 'abs-superman#2': '9783741645327', 'abs-ww#1': '9783741645334'
   };
   return { PUB, LINE, SER, CH, FILM, WORLD, STAND, R, RSTAND, GAME, REL, DEI, CV, LO };

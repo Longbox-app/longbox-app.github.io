@@ -16,7 +16,7 @@ concurrency:
 jobs:
   bilder:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,14 +25,17 @@ jobs:
       - run: node tools/neu.mjs
         continue-on-error: true
       - run: node tools/bilder.mjs
-      - run: npm i --no-save --no-package-lock --prefix tools sharp@0.34
-      - run: node tools/spiegel.mjs
-        continue-on-error: true
+      - name: Cover spiegeln
+        run: |
+          mkdir -p cv
+          npm i --no-save --no-package-lock --prefix tools sharp@0.34 > spiegel.txt 2>&1 || echo "npm fehlgeschlagen" >> spiegel.txt
+          node tools/spiegel.mjs >> spiegel.txt 2>&1 || echo "spiegel fehlgeschlagen" >> spiegel.txt
+          tail -40 spiegel.txt
       - name: Speichern
         run: |
           git config user.name "longbox-bilder"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A bilder.json bilder-fehlen.txt neu.json cv
+          git add -A bilder.json bilder-fehlen.txt neu.json spiegel.txt cv
           if git diff --cached --quiet; then echo "Nichts Neues"; exit 0; fi
           git commit -m "Bilder aktualisiert"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
