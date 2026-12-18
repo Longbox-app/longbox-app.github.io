@@ -1,6 +1,6 @@
-Filme fertig nach 13 s
-Spiele fertig nach 13 s
-Comics fertig nach 1841 s
+Filme fertig nach 14 s
+Spiele fertig nach 14 s
+Comics fertig nach 1478 s
 
 Ohne Bild (Stand 2026-12-18):
 100-bullets (deutsch Band 1) 100 Bullets
@@ -9,7 +9,6 @@ abs-flash (deutsch Band 1) Absolute Flash
 abs-ga (deutsch Band 1) Absolute Green Arrow
 abs-gl (deutsch Band 1) Absolute Green Lantern
 abs-mm (deutsch Band 1) Absolute Martian Manhunter
-akira (deutsch Band 1) Akira
 alien-marvel (deutsch Band 1) Alien (Marvel)
 annihilation (deutsch Band 1) Annihilation
 antman-spencer (deutsch Band 1) Ant-Man (Nick Spencer)
@@ -46,7 +45,6 @@ cap-winter-soldier (deutsch Band 1) Captain America: Der Winter-Soldat
 clayface-sl (US) Batman: Clayface
 clayface-sl (deutsch Band 1) Batman: Clayface
 cm-deconnick (deutsch Band 1) Captain Marvel (Kelly Sue DeConnick)
-criminal (deutsch Band 1) Criminal
 dceased (deutsch Band 1) DCeased
 dd-bendis (deutsch Band 1) Daredevil (Bendis/Maleev)
 dd-guardian (deutsch Band 1) Daredevil: Guardian Devil
@@ -97,6 +95,7 @@ jl-origin (deutsch Band 1) Justice League: Der Ursprung
 jl-tower-babel (deutsch Band 1) JLA: Der Turm zu Babel
 joker-azzarello (deutsch Band 1) Joker (Brian Azzarello)
 judge-dredd (deutsch Band 1) Judge Dredd: The Complete Case Files
+jurassic-league (deutsch Band 1) The Jurassic League
 kingdom-come (deutsch Band 1) Kingdom Come
 kingsman (deutsch Band 1) Kingsman: The Secret Service
 league-eg (deutsch Band 1) Die Liga der außergewöhnlichen Gentlemen
@@ -166,6 +165,7 @@ venom-lp (deutsch Band 1) Venom: Lethal Protector
 void-rivals (deutsch Band 1) Void Rivals
 wolverine-miller (deutsch Band 1) Wolverine (Claremont/Miller)
 wonder-man (US) Wonder Man
+ww-dead-earth (deutsch Band 1) Wonder Woman: Dead Earth
 ww-earth-one (deutsch Band 1) Wonder Woman: Earth One
 ww-historia (deutsch Band 1) Wonder Woman Historia
 ww-perez (US) Wonder Woman: Götter und Sterbliche
