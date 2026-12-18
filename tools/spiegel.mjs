@@ -13,14 +13,18 @@ fs.mkdirSync(DIR, { recursive: true });
 const DEAD = Date.now() + 15 * 60e3, M = {}, want = new Set();
 let neu = 0, fail = 0, keep = 0; const ERR = [];
 const fileOf = u => crypto.createHash('sha1').update(u).digest('hex').slice(0, 20) + '.jpg';
+let wmNext = 0;
+async function wmGate() { const t = Math.max(Date.now(), wmNext); wmNext = t + 1200; if (t > Date.now()) await new Promise(r => setTimeout(r, t - Date.now())); }
 async function one(k, u) {
   const f = fileOf(u); want.add(f);
   if (fs.existsSync(DIR + f)) { M[k] = 'cv/' + f; keep++; return; }
   if (Date.now() > DEAD) return;
-  for (let i = 0; i < 2; i++) {
+  const wm = /upload\.wikimedia\.org/.test(u);
+  for (let i = 0; i < (wm ? 4 : 2); i++) {
     try {
+      if (wm) await wmGate(); // Wikimedia antwortet bei vielen Anfragen mit 429: nacheinander, mit Abstand
       const r = await fetch(u, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(25000) });
-      if (!r.ok) { if (ERR.length < 15) ERR.push(k + ': HTTP ' + r.status + ' ' + u.slice(0, 80)); if (r.status < 500 && r.status !== 429) break; continue; }
+      if (!r.ok) { if (ERR.length < 15) ERR.push(k + ': HTTP ' + r.status + ' ' + u.slice(0, 80)); if (r.status < 500 && r.status !== 429) break; if (r.status === 429) await new Promise(r => setTimeout(r, 4000 * (i + 1))); continue; }
       const buf = Buffer.from(await r.arrayBuffer()); if (buf.length < 1200) break;
       const img = sharp(buf, { failOn: 'none' }), meta = await img.metadata();
       if (!meta.width || meta.width < 40) break;
