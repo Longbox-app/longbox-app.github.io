@@ -58,7 +58,7 @@ const now = new Date(), Y = now.getFullYear(), from = new Date(now - 60 * 864e5)
 const VL = ['Panini', 'Splitter', 'Cross Cult', 'Carlsen', 'Skinless Crow', 'Dantes'];
 const out = new Map(); let seen = 0, with263 = 0;
 for (const v of VL) for (const y of [Y, Y + 1]) {
-  for (let start = 1; start <= 1501; start += 100) {
+  for (let start = 1; start <= 4001; start += 100) {
     const q = 'vlg="' + v + '" and jhr=' + y;
     const xml = await get('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=MARC21-xml&maximumRecords=100&startRecord=' + start + '&query=' + encodeURIComponent(q));
     const R = records(xml || ''); seen += R.length;
@@ -66,7 +66,8 @@ for (const v of VL) for (const y of [Y, Y + 1]) {
       if (!r.isbn || out.has(r.isbn)) continue;
       const d = dateOf(r); if (d) with263++;
       if (!d || d.slice(0, 7) < from || d.slice(0, 7) > to) continue;
-      const c = classify(r); if (!c && v === 'Panini') continue;
+      const c = classify(r); if (!c && (v === 'Panini' || v === 'Carlsen')) continue; // Carlsen: sonst vor allem Kinderbücher (Pixi)
+      if (/\b(pixi|malbuch|stickerbuch|sticker|kalender|ausmalbuch|bilderbuch|wimmel)/i.test(r.t)) continue;
       const nm = (r.t.match(/(?:band|bd\.?)\s*(\d{1,3})/i) || r.t.match(/\b(\d{1,3})\s*$/) || [])[1] || (String(r.sv).match(/\d{1,3}/) || [])[0] || '';
       out.set(r.isbn, { t: r.t.replace(/\s*\.\s*(\d+)$/, ' $1'), n: +nm || 0, isbn: r.isbn, d, v: v, p: c ? c.p : 'andere', s: c ? c.s : '' });
     }

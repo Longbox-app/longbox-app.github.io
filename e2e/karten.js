@@ -43,6 +43,7 @@ const DRAW = `(g) => {
     };
   }, DRAW);
   const tap = async s => { await p.locator(s).first().click(); await p.waitForTimeout(150); };
+  const openLast = async () => { await p.evaluate(() => { U.st = [{ k: 'kc', id: U.kdone[U.kdone.length - 1] }]; render(); }); await p.waitForTimeout(150); };
   const txt = () => p.locator('main').innerText();
   const until = (fn, ms = 60000) => p.waitForFunction(fn, null, { timeout: ms }).catch(() => {});
   await p.goto(URL); await p.waitForTimeout(500);
@@ -61,11 +62,13 @@ const DRAW = `(g) => {
   await tap('[data-a="kshot"]');
   await until(() => cur() && cur().k === 'kform', 90000);
   let s = await txt();
-  t(s.includes('NEUE KARTE') && s.includes('Glurak') && s.includes('Basis-Set') && s.includes('1999'), 'Pokémon erkannt: Glurak, Basis-Set, 1999');
+  t(/neue karte/i.test(s) && s.includes('Glurak') && s.includes('Basis-Set') && s.includes('1999'), 'Pokémon erkannt: Glurak, Basis-Set, 1999');
   t(s.includes('320,00 €'), 'Marktwert aus Cardmarket (TCGdex)');
   t(await p.locator('[data-k="ver"] option', { hasText: 'Holo' }).count() === 1, 'Version Holo zur Auswahl');
   await p.selectOption('[data-k="cond"]', 'EX');
   await tap('.sbar [data-a="ksave"]');
+  t(await p.evaluate(() => cur().k === 'kscan' && /Hinzugefügt: Glurak/.test(document.body.innerText) && !!document.querySelector('.kdb')), 'nach dem Speichern zurück zum Scannen, Leiste "hinzugefügt"');
+  await openLast();
   s = await txt();
   t(s.includes('Glurak') && s.includes('Excellent') && s.includes('Nr. 4'), 'Karte gespeichert und angezeigt');
   await p.evaluate(() => { window.__card = null; });
@@ -79,7 +82,7 @@ const DRAW = `(g) => {
   t(s.includes('Shivan-Drache') && s.includes('Magic 2010') && s.includes('2009'), 'Magic erkannt: Shivan-Drache, Magic 2010, 2009');
   t(await p.locator('[data-k="lang"]').inputValue() === 'de', 'Sprache Deutsch aus "M10 • DE"');
   await p.selectOption('[data-k="ver"]', 'Foil'); await p.fill('[data-k="qty"]', '2');
-  await tap('.sbar [data-a="ksave"]');
+  await tap('.sbar [data-a="ksave"]'); await openLast();
   t((await txt()).includes('Shivan-Drache') && (await txt()).includes('Foil'), 'Magic gespeichert (Foil)');
 
   // 3) Yu-Gi-Oh! aus der Galerie: Set-Code LOB-DE005, deutscher Name, 1. Auflage
@@ -100,13 +103,15 @@ const DRAW = `(g) => {
   t(await p.locator('[data-a="kpick"]').count() === 2, 'Suche zeigt beide Glurak-Karten');
   t((await p.locator('[data-a="kpick"]').first().innerText()).includes('151'), 'neueste zuerst');
   await tap('[data-a="kpick"]'); await tap('.sbar [data-a="ksave"]');
+  t(await p.evaluate(() => cur().k === 'kres' && document.activeElement && document.activeElement.id === 'krn' && $('#krn').value === ''), 'nach dem Speichern leere Suche für die nächste Karte');
+  await openLast();
   t((await txt()).includes('Glurak-ex'), 'Glurak-ex gespeichert');
 
   // 5) Gleiche Karte noch einmal → Anzahl statt doppelt
   await tap('[data-a="tab"][data-v="kart"]'); await tap('[data-a="ksearch"]');
   await p.fill('#krn', 'Glurak'); await p.fill('#krnr', '4/102'); await tap('[data-a="krg"][data-v="pkm"]'); await tap('[data-a="kre"]');
   await until(() => U.kr && !U.kr.busy);
-  await tap('[data-a="kpick"]'); await p.selectOption('[data-k="cond"]', 'EX'); await tap('.sbar [data-a="ksave"]');
+  await tap('[data-a="kpick"]'); await p.selectOption('[data-k="cond"]', 'EX'); await tap('.sbar [data-a="ksave"]'); await openLast();
   t(await p.evaluate(() => Object.values(S.k).filter(k => k.ref === 'base1-4').length === 1 && Object.values(S.k).find(k => k.ref === 'base1-4').qty === 2), 'zweites Glurak erhöht die Anzahl ' + JSON.stringify(await p.evaluate(() => Object.values(S.k).filter(k => k.ref === 'base1-4').map(({img, vars, ...k}) => k))));
   await tap('[data-a="kqty"][data-v="1"]');
   t((await txt()).includes('zusammen 960,00 €'), 'Anzahl +1 und Gesamtwert');
