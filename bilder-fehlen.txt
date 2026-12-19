@@ -1,8 +1,8 @@
 Filme fertig nach 13 s
 Spiele fertig nach 13 s
-Comics fertig nach 1240 s
+Comics fertig nach 1350 s
 
-Ohne Bild (Stand 2026-12-18):
+Ohne Bild (Stand 2026-12-19):
 100-bullets (deutsch Band 1) 100 Bullets
 abs-ev (US) Absolute Evil
 abs-flash (deutsch Band 1) Absolute Flash
@@ -40,7 +40,6 @@ bone (deutsch Band 1) Bone
 bp-coates (deutsch Band 1) Black Panther (Ta-Nehisi Coates)
 bp-hudlin (deutsch Band 1) Black Panther: Wer ist Black Panther?
 bw-waid (deutsch Band 1) Black Widow (Mark Waid)
-cap-truth (deutsch Band 1) Captain America: Truth
 cap-winter-soldier (deutsch Band 1) Captain America: Der Winter-Soldat
 clayface-sl (US) Batman: Clayface
 clayface-sl (deutsch Band 1) Batman: Clayface
