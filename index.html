@@ -802,7 +802,10 @@ function render0() {
   // Geladene Bilder behalten: gleiche Quelle → altes Element wiederverwenden, sonst blitzen Cover bei jedem Tippen weiß auf
   const keep = new Map();
   $('#app').querySelectorAll('img').forEach(im => { if (im.complete && im.naturalWidth) { const k = im.getAttribute('src'); if (!keep.has(k)) keep.set(k, []); keep.get(k).push(im); } });
+  // Laufende Kamera behalten: das Video-Element mit dem Kamerabild wird wiederverwendet, sonst wird das Bild schwarz
+  const vids = [...$('#app').querySelectorAll('video[id]')].filter(x => x.srcObject);
   $('#app').innerHTML = head + `<main>${body}</main>` + nav + t;
+  vids.forEach(o => { const n = document.getElementById(o.id); if (n && n !== o) { n.replaceWith(o); o.play().catch(() => {}); } });
   if (keep.size) $('#app').querySelectorAll('img').forEach(im => { const a = keep.get(im.getAttribute('src')); if (a && a.length) { const o = a.shift(); o.className = im.className; im.replaceWith(o); covFit(o); } });
   if (U.keep) { scrollTo(0, sy); U.keep = 0; }
   scanSync();
@@ -1043,6 +1046,62 @@ VIEWS.fl = v => {
 /* ---------- Entdecken ---------- */
 /* ---------- Neuerscheinungen: neu.json (Nationalbibliothek, GitHub-Aufgabe) plus Termine aus K.REL ---------- */
 let NEU = null; try { NEU = JSON.parse(localStorage.getItem('longbox-neu')); } catch (e) { }
+/* ---------- Deutsche Ausgaben (de.json, tools/de.mjs): alle Bände von DC, Marvel, Star Wars, Skybound bei Panini der letzten Jahre
+   und alles von Daniel Warren Johnson, aus der Nationalbibliothek. Reihen mit Katalog-id (sid) erscheinen auf der Katalog- und
+   Reihenseite, die übrigen in "Alle deutschen Ausgaben" (dea) und auf eigenen Seiten (des). ---------- */
+let DEJ = null, DEX = null;
+try { DEJ = JSON.parse(localStorage.getItem('longbox-de')); } catch (e) { }
+function deIdx() {
+  if (DEX && DEX.j === DEJ) return DEX;
+  DEX = { j: DEJ, k: {}, sid: {}, isbn: {} };
+  for (const x of (DEJ && DEJ.s) || []) {
+    DEX.k[x.k] = x; if (x.sid) (DEX.sid[x.sid] = DEX.sid[x.sid] || []).push(x);
+    // Ohne Bandnummern: nach Erscheinen zählen (nur wenn keiner der Bände eine Nummer hat)
+    const num = x.b.some(b => b.n);
+    x.b.sort((a, b) => num ? (a.n || 999) - (b.n || 999) || (a.d < b.d ? -1 : 1) : (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+    x.b.forEach((b, i) => { b.nn = b.n || (num ? 0 : i + 1); b.est = !b.n && !num; DEX.isbn[b.isbn] = { s: x, b }; });
+  }
+  return DEX;
+}
+async function deLoad() {
+  try { const r = await fetch('de.json', { cache: 'no-cache' }); if (!r.ok) return; const j = await r.json(); const ch = JSON.stringify(j.s) !== JSON.stringify(DEJ && DEJ.s); DEJ = j; try { localStorage.setItem('longbox-de', JSON.stringify(j)); } catch (e) { } if (ch) { U.keep = 1; render(); } } catch (e) { }
+}
+const deOf = sid => (deIdx().sid[sid] || []);
+const deOwnKey = c => c.s || (c.sn ? norm(c.sn) : '');
+const dnbImg = i => 'https://portal.dnb.de/opac/mvb/cover?isbn=' + i;
+const deWhen = d => !d ? '' : d.length === 4 ? d : fmtM(d.slice(0, 7) + '-01');
+const deHave = (x, b) => Object.values(S.c).find(c => c.isbn === b.isbn || (c.lang !== 'en' && (x.sid ? c.s === x.sid : norm(c.sn || '') === x.k) && b.nn && +c.n === b.nn));
+function deTile(x, b) {
+  const h = deHave(x, b), sc = x.sid ? (bixGet(x.sid + '#1@de') || bixGet(x.sid)) : '';
+  return `<div class="tile">${cov({ t: x.t.replace(/\s*\(.*\)/, ''), n: b.nn || '', pub: x.p, img: dnbImg(b.isbn), img2: sc }, 104, 156)}<div class="tn">${b.nn ? (b.est ? 'Nr. ' : 'Band ') + b.nn : esc(b.x || x.t)}</div><div class="tr">${esc(deWhen(b.d))}${b.x && b.nn ? ' · ' + esc(b.x) : ''}</div>${h ? `<button class="btn w on" data-a="cm" data-v="${h.id}" style="height:34px;font-size:13px;margin-top:6px;width:104px">Hast du</button>` : `<button class="btn w" data-a="deadd" data-v="${b.isbn}" style="height:34px;font-size:13px;margin-top:6px;width:104px">Habe ich</button>`}</div>`;
+}
+function deSec(L, title) {
+  if (!L.length) return '';
+  return L.map(x => `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0">${esc(title || 'Auf Deutsch erschienen')}</h2><span class="xs mut">${x.b.length} ${x.b.length === 1 ? 'Band' : 'Bände'}</span></div><div class="sub">${esc(x.t)}${x.b.some(b => b.est) ? ' · gezählt nach Erscheinen' : ''} · Nationalbibliothek</div><div class="cgrid">${x.b.map(b => deTile(x, b)).join('')}</div></div>`).join('');
+}
+VIEWS.des = v => {
+  const x = deIdx().k[v.id]; if (!x) return '<p class="sm mut" style="margin-top:20px">Diese Reihe ist nicht mehr in der Liste.</p>';
+  if (x.sid && SERM[x.sid]) return VIEWS.kat({ id: x.sid });
+  const b0 = x.b[0];
+  return `${hero(cov({ t: x.t.replace(/\s*\(.*\)/, ''), pub: x.p, img: dnbImg(b0.isbn) }, 150, 225, 'big'), esc(pubName(x.p)) + ' · Deutsche Ausgabe', x.t, esc(b0.v || 'Panini'), '')}${deSec([x])}`;
+};
+const DEAF = [['', 'Alle'], ['marvel', 'Marvel'], ['dc', 'DC'], ['starwars', 'Star Wars'], ['x', 'Weitere']];
+function deaList() {
+  const f = U.daf || '', q = norm(U.daq || ''), L = ((DEJ && DEJ.s) || []).filter(x => (!f || (f === 'x' ? !['marvel', 'dc', 'starwars'].includes(x.p) : x.p === f)) && (!q || q.split(' ').every(w => norm(x.t + ' ' + (x.sid && SERM[x.sid] ? SERM[x.sid].au.join(' ') : '')).includes(w))));
+  const last = x => x.b.reduce((a, b) => b.d > a ? b.d : a, '');
+  return L.sort((a, b) => last(b) < last(a) ? -1 : 1);
+}
+const deaRows = L => L.length ? L.slice(0, 300).map(x => { const b = x.b.reduce((a, b) => b.d > a.d ? b : a, x.b[0]); return `<button class="li" data-a="des" data-v="${esc(x.k)}" style="width:100%;text-align:left;display:flex;gap:12px;align-items:center">${cov({ t: x.t.replace(/\s*\(.*\)/, ''), pub: x.p, img: dnbImg(b.isbn) }, 44, 66)}<span class="grow"><span class="b sm">${esc(x.t)}</span><br><span class="xs mut">${pubName(x.p)} · ${x.b.length} ${x.b.length === 1 ? 'Band' : 'Bände'} · zuletzt ${esc(deWhen(b.d))}</span></span>${ico('chev', 16)}</button>`; }).join('') + (L.length > 300 ? `<p class="xs mut">Noch ${L.length - 300} weitere. Such nach dem Namen.</p>` : '') : '<p class="sm mut" style="margin-top:16px">Nichts gefunden.</p>';
+VIEWS.dea = () => {
+  setTimeout(deLoad, 30);
+  if (!DEJ || !DEJ.s) return `<h1 style="margin-top:6px">Deutsche Ausgaben</h1><p class="sm mut">Die Liste wird gerade geladen. Der Server holt sie einmal am Tag aus der Nationalbibliothek.</p>`;
+  const L = deaList(), n = DEJ.s.reduce((a, x) => a + x.b.length, 0);
+  return `<h1 style="margin-top:6px">Deutsche Ausgaben</h1><div class="sub">${DEJ.s.length} Reihen, ${n} Bände bei Panini und anderen Verlagen seit ${(+DEJ.at.slice(0, 4)) - 3}, aus der Nationalbibliothek (Stand ${fmtD(DEJ.at)}).</div>
+  <div style="position:relative;margin:12px 0 10px"><input class="in" id="daq" type="search" placeholder="Suchen: Reihe, Figur, Autor" value="${esc(U.daq || '')}" autocomplete="off"></div>
+  <div class="chips">${DEAF.map(([k, t]) => `<button class="chip ${(U.daf || '') === k ? 'on' : ''}" data-a="daf" data-v="${k}">${t}</button>`).join('')}</div>
+  <div id="dal" class="card" style="padding:4px 14px;margin-top:12px">${deaRows(L)}</div>`;
+};
+
 async function neuLoad() {
   try { const r = await fetch('neu.json', { cache: 'no-cache' }); if (!r.ok) return; const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(NEU); NEU = j; try { localStorage.setItem('longbox-neu', JSON.stringify(j)); } catch (e) { } if (ch && (U.tab === 'ent' || cur())) { U.keep = 1; render(); } } catch (e) { }
 }
@@ -1690,20 +1749,23 @@ async function detector() {
 }
 const okCode = c => /^\d{8}$|^\d{12,14}$/.test(c);
 function scSt(t) { const n = $('#scst'); if (n) n.textContent = t; }
+// Stream an das aktuelle Video-Element hängen (nach Neuzeichnen)
+function camBind(st, v) { if (!st || !v || v.srcObject === st) return; v.srcObject = st; v.play().catch(() => {}); }
 async function scanStart() {
-  if (SC) return;
+  if (SC) { camBind(SC.st, $('#scv')); return; }
   SC = { on: 1 };
-  const me = SC, v = $('#scv');
+  const me = SC, v0 = $('#scv'), v = v0;
   try {
     const det = await detector();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
     const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
     if (SC !== me) { st.getTracks().forEach(t => t.stop()); return; }
-    me.st = st; v.srcObject = st; await v.play().catch(() => {});
+    me.st = st; camBind(st, $('#scv') || v);
     scSt('Halte den Barcode in den Rahmen.');
     const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
     const loop = async () => {
       if (SC !== me) return;
+      const v = $('#scv') || v0; camBind(me.st, v);
       if (v.videoWidth) {
         const w = v.videoWidth, h = v.videoHeight, cw = Math.round(w * 0.8), ch = Math.round(h * 0.5);
         c.width = cw; c.height = ch; x.drawImage(v, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, cw, ch);
@@ -2210,13 +2272,13 @@ VIEWS.kscan = () => `<h1 style="margin:6px 0 12px">Karte scannen</h1>${kDoneBar(
   <p class="xs mut" style="margin:0">Longbox liest Name und Kartennummer auf dem Gerät und sucht die Karte bei Scryfall, YGOPRODeck und TCGdex. Beim ersten Mal wird die Texterkennung geladen (etwa 10 MB).</p></div>`;
 let KC = null;
 async function kcamStart() {
-  if (KC) return;
+  if (KC) { camBind(KC.st, $('#kcv')); return; }
   const me = KC = {}, v = $('#kcv');
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
     const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     if (KC !== me) { st.getTracks().forEach(t => t.stop()); return; }
-    me.st = st; v.srcObject = st; await v.play().catch(() => {});
+    me.st = st; camBind(st, $('#kcv') || v);
     kSt(U.kmsg || 'Leg die Karte auf einen ruhigen Untergrund und füll den Rahmen aus.');
   } catch (e) {
     console.warn(e);
@@ -2403,6 +2465,11 @@ async function kSearch(q) {
       if (r.length) { res = res.concat(r); break; }
       if (!nm) break;
     }
+    // Gelesener Name mit Lesefehlern: einzelne lange Wörter probieren
+    if (q.read && !res.length) {
+      const W = [...new Set([q.name, ...(q.alt || [])].join(' ').split(/[^A-Za-zÄÖÜäöüßé'’-]+/).filter(w => w.length >= 4 && !/^(KREATUR|CREATURE|BASIS|BASIC|STUFE|STAGE|LEGENDÄR|LEGENDARY|POKEMON|POKÉMON)$/i.test(w)))].sort((a, b) => b.length - a.length).slice(0, 3);
+      for (const w of W) { const r = await KFIND[g](Object.assign({}, q, { name: w })).catch(() => []); if (r.length) { res = res.concat(r.slice(0, 20)); break; } }
+    }
     if (q.g && res.length) break;
   }
   return res;
@@ -2441,7 +2508,7 @@ async function kShot(c) {
   try { p = await kRead(c); } catch (e) { console.warn(e); }
   if (b) b.disabled = false;
   if (!p) { kSt('Die Texterkennung ließ sich nicht starten. Tippe den Namen unten ein.'); return; }
-  const q = { g: U.kg || p.g, name: p.names[0] || '', alt: p.names.slice(1), nr: p.nr, tot: p.tot, sc: p.sc, yc: p.yc, lang: p.lang, first: p.first };
+  const q = { read: 1, g: U.kg || p.g, name: p.names[0] || '', alt: p.names.slice(1), nr: p.nr, tot: p.tot, sc: p.sc, yc: p.yc, lang: p.lang, first: p.first };
   kcamStop();
   kGo(q, 1);
 }

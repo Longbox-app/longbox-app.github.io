@@ -58,6 +58,14 @@ const DRAW = `(g) => {
   // 1) Pokémon mit der Kamera: Name und 4/102 gelesen, genau ein Treffer → Formular
   await tap('header [data-a="scan"]');
   t((await txt()).includes('Karte scannen'), 'Scan-Knopf oben öffnet im Karten-Reiter den Kartenscan');
+  await p.waitForTimeout(600);
+  const camOk = () => p.evaluate(() => { const v = document.querySelector('#kcv'); return !!(v && v.isConnected && v.srcObject && v.srcObject.active && v.videoWidth > 0 && !v.paused); });
+  t(await camOk(), 'Kamerabild läuft');
+  await tap('[data-a="kg"][data-v="mtg"]'); await p.waitForTimeout(300);
+  t(await camOk(), 'nach Wechsel auf Magic läuft das Kamerabild weiter (nicht schwarz)');
+  await tap('[data-a="kg"][data-v="pkm"]'); await p.evaluate(() => render()); await p.waitForTimeout(300);
+  t(await camOk(), 'nach Wechsel auf Pokémon und Neuzeichnen läuft das Kamerabild weiter');
+  await tap('[data-a="kg"][data-v=""]');
   await p.evaluate(() => { window.__card = 'pkm'; }); await p.waitForTimeout(1200);
   await tap('[data-a="kshot"]');
   await until(() => cur() && cur().k === 'kform', 90000);
