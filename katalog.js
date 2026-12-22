@@ -736,7 +736,10 @@ window.KAT = (function () {
   const CV = {
     'cap-zdarsky': '9781302964030', 'cap-zdarsky#1@de': '9783741646560', 'bm-king': '9781401267773', 'ff-north': '9781302932633', 'gij-duke': '9781534398160',
     'tmnt-aaron': '9798887243061', 'bw-waid': '9780785199755', 'ult-ultimates': '9781302957513', 'jl-origin': '9781401237882',
-    'jl-tower-babel': '9781563897276', 'sw-aphra': '9781302906771', 'avp-marvel': '9781506716145', 'ff-galactus': '9781302964832'
+    'jl-tower-babel': '9781563897276', 'sw-aphra': '9781302906771', 'avp-marvel': '9781506716145', 'ff-galactus': '9781302964832',
+    // 22.12.2026 per Websuche geprüft (Ausgaben, die Penguin Random House führt)
+    'bm-nml': '9781779513229', 'sp-life-story': '9781302917333', 'sm-whatever': '9781779504890', 'ss-black': '9781302927844',
+    'ww-perez': '9781779511553', 'punisher-wbf': '9781302964795'
   };
   const DEI = {
     'cap-zdarsky#1': '9783741646560',

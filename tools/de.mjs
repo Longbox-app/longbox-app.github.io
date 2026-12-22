@@ -36,6 +36,13 @@ export function records(xml) {
       per: [...(df['100'] || []), ...(df['700'] || [])].map(x => (x.a || [''])[0]).join('; ') };
   });
 }
+// Cover zu einer ISBN: Nationalbibliothek (MVB), sonst Amazon (ISBN-10, leeres Bild = 43 Byte), sonst Open Library
+export const isbn10 = i => { if (!/^978\d{10}$/.test(i)) return ''; const c = i.slice(3, 12); let s = 0; for (let k = 0; k < 9; k++) s += (10 - k) * +c[k]; const d = (11 - s % 11) % 11; return c + (d === 10 ? 'X' : d); };
+export const coverUrls = i => ['https://portal.dnb.de/opac/mvb/cover?isbn=' + i, ...(isbn10(i) ? ['https://images-na.ssl-images-amazon.com/images/P/' + isbn10(i) + '.01.LZZZZZZZ.jpg'] : []), 'https://covers.openlibrary.org/b/isbn/' + i + '-L.jpg?default=false'];
+async function imgOk(url) {
+  try { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15000), redirect: 'follow' }); if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return false; return (await r.arrayBuffer()).byteLength > 1500; } catch (e) { return false; }
+}
+async function coverOf(i) { for (const u of coverUrls(i)) if (await imgOk(u)) return u; return ''; }
 export function volNo(s) {
   const t = String(s || '');
   const m = t.match(/(?:band|bd\.?|teil|vol\.?|nr\.?|#)\s*(\d{1,3})\b/i) || t.match(/(?:^|[|;\s])(\d{1,3})(?:\s*$|\s*[|;])/);
@@ -100,7 +107,14 @@ if (process.argv[1] && process.argv[1].endsWith('de.mjs')) {
   for (const r of all.filter(r => /absolute|spider-man/i.test(r.a)).slice(0, 6)) RAW.push({ isbn: r.isbn, a: r.a, n: r.n, p: r.p, b: r.b, vol: r.vol, ser: r.ser, tags: Object.keys(r.df).join(',') });
   const nb = s.reduce((a, x) => a + x.b.length, 0), nn = s.reduce((a, x) => a + x.b.filter(b => b.n).length, 0);
   LOG.push('gelesen ' + all.length + ', Reihen ' + s.length + ', Bände ' + nb + ', davon mit Nummer ' + nn + ', Katalog-Reihen ' + s.filter(x => x.sid).length);
-  for (const x of s) for (const b of x.b) { if (!b.x) delete b.x; if (!b.v || /panini/i.test(b.v)) delete b.v; if (!b.n) delete b.n; }
+  for (const x of s) for (const b of x.b) { if (!b.x) delete b.x; if (!b.v || /panini/i.test(b.v)) delete b.v; if (!b.n) { const m = String(b.x || '').match(/^(?:bd\.?|band)\s*(\d{1,3})\b/i); if (m) b.n = +m[1]; else delete b.n; } }
+  // Cover je Band prüfen (Marvin: Cover sind das Wichtigste). Gefundenes aus dem letzten Lauf bleibt, Fehlendes höchstens alle 3 Tage neu.
+  let old = {}; try { for (const x of JSON.parse(fs.readFileSync(ROOT + 'de.json', 'utf8')).s || []) for (const b of x.b) if (b.c || b.cn) old[b.isbn] = { c: b.c, cn: b.cn }; } catch (e) { }
+  const today = now.toISOString().slice(0, 10), ago3 = new Date(now - 3 * 864e5).toISOString().slice(0, 10), todo = [];
+  for (const x of s) for (const b of x.b) { const o = old[b.isbn]; if (o && o.c) b.c = o.c; else if (o && o.cn && o.cn > ago3) b.cn = o.cn; else todo.push(b); }
+  const DL = Date.now() + 18 * 60e3; let i = 0, hit = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => { while (i < todo.length && Date.now() < DL) { const b = todo[i++]; const c = await coverOf(b.isbn); if (c) { b.c = c; hit++; } else b.cn = today; } }));
+  LOG.push('Cover geprüft ' + Math.min(i, todo.length) + ' von ' + todo.length + ', gefunden ' + hit + ', mit Cover insgesamt ' + s.reduce((a, x) => a + x.b.filter(b => b.c).length, 0));
   fs.writeFileSync(ROOT + 'de.json', JSON.stringify({ at: now.toISOString().slice(0, 10), s, log: LOG, raw: RAW }) + '\n');
   console.log(LOG.join('\n'));
 }

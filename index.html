@@ -76,6 +76,7 @@ textarea.in{height:auto;min-height:80px;padding:12px 14px}
 select.in{appearance:none;background:var(--gry) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.enb{position:absolute;left:4px;bottom:4px;z-index:4;background:rgba(15,19,27,.82);color:#eef1f6;font:700 10px/1 Inter,sans-serif;letter-spacing:.04em;padding:4px 6px;border-radius:5px;pointer-events:none}
 .cov{position:relative;isolation:isolate;overflow:hidden;border:none;border-radius:6px;background:#2b2d33;flex:none;box-shadow:var(--sh)}
 .cov::before{content:'';position:absolute;inset:0;background:linear-gradient(170deg,rgba(255,255,255,.32),rgba(255,255,255,0) 40%,rgba(0,0,0,.55))}
 .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
@@ -320,12 +321,14 @@ function cov(o, w = 104, h = 156, cls = '') {
   if (o.sid && edDe() && SERM[o.sid]) o.sid = o.sid + '#1@de';
   const ck = !o.img && o.sid ? o.sid : '';
   if (ck) o.img = serImg(ck);
+  // Deutscher Band, aber nur das US-Cover gefunden: kennzeichnen (Marvin: immer dabeistehen, wenn es die englische Version ist)
+  const en = ck && /@de$/.test(ck) && o.img && !BIX[ck] && !(K.CV || {})[ck] && o.img === BIX[ck.split('#')[0]];
   // Ersatzkette: eigene Kopie (cv/) zuerst, dann Original, dann weitere Ersatzbilder (o.img2, mit | getrennt)
   if (o.img && BIXM[o.img]) { o.img2 = [o.img].concat(o.img2 ? [o.img2] : []).join('|'); o.img = BIXM[o.img]; }
   else if (o.img && BIXR[o.img]) o.img2 = [BIXR[o.img]].concat(o.img2 ? [o.img2] : []).join('|');
   if (o.img2) o.img2 = [...new Set(o.img2.split('|').filter(u => u && u !== o.img))].join('|');
   const img = o.img ? `<img src="${esc(o.img)}"${o.img2 ? ` data-b="${esc(o.img2)}"` : ''} alt="" loading="lazy" referrerpolicy="no-referrer" onload="covFit(this)" onerror="covErr(this)">` : '';
-  return `<div class="cov ${cls}"${o.sid && !o.img ? ` data-sc="${esc(o.sid)}"` : ''}${ck && o.img ? ` data-ck="${esc(ck)}"` : ''} style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}</div>`;
+  return `<div class="cov ${cls}"${o.sid && !o.img ? ` data-sc="${esc(o.sid)}"` : ''}${ck && o.img ? ` data-ck="${esc(ck)}"` : ''} style="width:${w}px;height:${h}px;background:${bg}" aria-hidden="true"><div class="dt ht"></div><div class="ct" style="font-size:${fs}px">${esc(o.t)}</div>${o.n ? `<div class="cn" style="font-size:${ns}px">${esc(o.n)}</div>` : ''}${img}${en ? `<span class="enb">${w >= 120 ? 'Englisches Cover' : 'EN'}</span>` : ''}</div>`;
 }
 // "Cover falsch?": nur bei automatisch gefundenen Bildern (data-ck), blendet das Bild auf diesem Gerät und im Konto aus (S.set.cvx)
 function hero(cv, kick, title, sub, act) { const ck = (cv.match(/data-ck="([^"]+)"/) || [])[1]; return `<div class="hero"><div class="hbg">${cv}</div>${cv}${ck ? `<button class="cvbad" data-a="cvbad" data-v="${ck}">Cover falsch?</button>` : ''}${kick ? `<span class="kick">${kick}</span>` : ''}<h1>${esc(title)}</h1>${sub ? `<div class="hsub">${sub}</div>` : ''}${act ? `<div class="hact">${act}</div>` : ''}</div>`; }
@@ -369,6 +372,8 @@ function bixGet(id) {
   if (BIX[id]) return BIX[id];
   let m = id.match(/^([^#@]+)#1$/); if (m && BIX[m[1]]) return BIX[m[1]];
   // Deutscher Band 1 ohne deutsches Cover: lieber das US-Cover zeigen als ein gezeichnetes (Marvin: Cover sind das Wichtigste)
+  // Deutscher Band aus der Liste aller deutschen Ausgaben (de.json, Cover vom Server geprüft)
+  m = id.match(/^([^#@]+)#(\d+)@de$/); if (m) { try { const b = deOf(m[1]).flatMap(x => x.b).find(b => b.nn === +m[2] && b.c); if (b) return b.c; } catch (e) { } }
   m = id.match(/^([^#@]+)#1@de$/); if (m && BIX[m[1]]) return BIX[m[1]];
   return '';
 }
@@ -880,6 +885,7 @@ VIEWS.ser = v => {
   ${g.max > 1 ? `<div class="prog">${Array.from({ length: g.max }, (_, i) => `<i class="${g.miss.includes(i + 1) ? 'g' : ''}"></i>`).join('')}</div>` : ''}
   ${nx ? `<div class="xs mut" style="margin-top:8px">${nx.gap ? 'Lücke: Band ' + nx.n : 'Als Nächstes: Band ' + nx.n}${nx.wished ? (nx.wished.date ? ' · auf der Wunschliste, erscheint ' + fmtD(nx.wished.date) : ' · auf der Wunschliste') : ''}</div>` : ''}</div>
   <div class="sec"><h2>Deine Bände</h2><div class="cgrid">${g.items.map(c => `<button class="tile" data-a="cm" data-v="${c.id}">${cCov(c, 104, 156)}<div class="tn">${c.n ? 'Band ' + c.n : esc(c.t || serName(c))}</div><div class="tr">${STL[c.st]}${c.var ? ' · ' + esc(c.var) : ''}</div></button>`).join('')}${nx ? `<button class="tile" data-a="quick" data-v="${esc(g.k)}|${nx.n}" aria-label="Band ${nx.n} habe ich">${ghost('+', 104, 156)}<div class="tn">Band ${nx.n}</div><div class="tr">Fehlt</div></button>` : ''}</div></div>
+  ${g.s ? deSec(deOf(g.s), 'Alle deutschen Bände') : deIdx().k[norm(g.n).replace(/^(der|die|das|the) /, '')] ? deSec([deIdx().k[norm(g.n).replace(/^(der|die|das|the) /, '')]], 'Alle deutschen Bände') : ''}
   ${folOn(g.k) ? relRows(g.k) : ''}
   ${recRow(r, 'Könnte dir auch gefallen', '')}
   ${filmRow(fl, 'Auf dem Bildschirm')}
@@ -948,6 +954,7 @@ VIEWS.kat = v => {
   return `${hero(cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 150, 225, 'big'), esc(pubName(s.pub)) + (s.line ? ' · ' + esc(K.LINE[s.line]) : ''), s.n, esc(s.au.join(', ')), `<button class="btn" data-a="addser" data-v="${s.id}">Habe ich</button>${heartB('wser', s.id, !!w)}`)}
   ${folBtn(s.id)}${folOn(s.id) ? (setTimeout(relRun, 50), '') : ''}
   ${tg.length ? `<div class="row" style="flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px">${tg.map(t => `<span class="pill l">${t}</span>`).join('')}</div>` : ''}${w ? '<div class="xs mut" style="text-align:center;margin-top:8px">Auf der Wunschliste</div>' : ''}
+  ${deKat(s.id)}
   ${folOn(s.id) ? relRows(s.id) : ''}
   ${filmRow(fl, 'Auf dem Bildschirm')}
   ${recRow(r, 'Ähnlich', '')}
@@ -1057,23 +1064,48 @@ function deIdx() {
   for (const x of (DEJ && DEJ.s) || []) {
     DEX.k[x.k] = x; if (x.sid) (DEX.sid[x.sid] = DEX.sid[x.sid] || []).push(x);
     // Ohne Bandnummern: nach Erscheinen zählen (nur wenn keiner der Bände eine Nummer hat)
+    x.t = x.t.replace(/[™®]/g, '').trim();
+    for (const b of x.b) if (!b.n) { const m = String(b.x || '').match(/^(?:bd\.?|band)\s*(\d{1,3})\b/i); if (m) b.n = +m[1]; }
+    // Gleicher Band mehrfach (Varianten, Hardcover): eine Kachel, Hauptausgabe (ohne Zusatz, Panini 9783741) vorn
+    if (!x.all) {
+      x.all = x.b.slice(); const by = new Map(), out = [];
+      for (const b of x.b) { if (!b.n) { out.push(b); continue; } if (!by.has(b.n)) { by.set(b.n, [b]); out.push(by.get(b.n)); } else by.get(b.n).push(b); }
+      x.b = out.map(g => { if (!Array.isArray(g)) return g; g.sort((a, b) => (!!a.x - !!b.x) || (/^9783741/.test(b.isbn) - /^9783741/.test(a.isbn)) || (a.d < b.d ? -1 : 1)); const m = Object.assign({}, g[0]); m.vars = g.slice(1); if (!m.c) { const w = g.find(y => y.c); if (w) m.c = w.c; } return m; });
+    }
     const num = x.b.some(b => b.n);
     x.b.sort((a, b) => num ? (a.n || 999) - (b.n || 999) || (a.d < b.d ? -1 : 1) : (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
-    x.b.forEach((b, i) => { b.nn = b.n || (num ? 0 : i + 1); b.est = !b.n && !num; DEX.isbn[b.isbn] = { s: x, b }; });
+    x.b.forEach((b, i) => { b.nn = b.n || (num ? 0 : i + 1); b.est = !b.n && !num; DEX.isbn[b.isbn] = { s: x, b }; for (const v of b.vars || []) DEX.isbn[v.isbn] = { s: x, b, v }; });
   }
   return DEX;
 }
 async function deLoad() {
-  try { const r = await fetch('de.json', { cache: 'no-cache' }); if (!r.ok) return; const j = await r.json(); const ch = JSON.stringify(j.s) !== JSON.stringify(DEJ && DEJ.s); DEJ = j; try { localStorage.setItem('longbox-de', JSON.stringify(j)); } catch (e) { } if (ch) { U.keep = 1; render(); } } catch (e) { }
+  // Vergleich über den Text: deIdx verändert die geladenen Objekte (Varianten zusammengefasst), ein Objektvergleich wäre nie gleich
+  if (deLoad.on) return; deLoad.on = 1;
+  try { const r = await fetch('de.json', { cache: 'no-cache' }); if (!r.ok) return; const tx = await r.text(); let old = ''; try { old = localStorage.getItem('longbox-de') || ''; } catch (e) { } if (tx === old && DEJ) return; DEJ = JSON.parse(tx); DEX = null; try { localStorage.setItem('longbox-de', tx); } catch (e) { } U.keep = 1; render(); } catch (e) { } finally { deLoad.on = 0; }
 }
 const deOf = sid => (deIdx().sid[sid] || []);
+// Nur auf Englisch: Server weiß "nicht auf Deutsch" (nde:) und die Liste der deutschen Ausgaben kennt die Reihe nicht
+const enOnly = sid => !!BIX['nde:' + sid] && !deOf(sid).length && !(K.DEI && Object.keys(K.DEI).some(k => k.startsWith(sid + '#')));
+function deKat(sid) {
+  const L = deOf(sid);
+  if (L.length) return deSec(L);
+  if (edDe() && enOnly(sid)) return `<div class="soft" style="margin-top:16px"><b>Bisher nur auf Englisch</b><p class="sm" style="margin:4px 0 0">Diese Reihe ist noch nicht auf Deutsch erschienen. Cover und Bände hier sind die englische Version. „Habe ich“ trägt sie als englische Ausgabe ein.</p></div>`;
+  return '';
+}
 const deOwnKey = c => c.s || (c.sn ? norm(c.sn) : '');
 const dnbImg = i => 'https://portal.dnb.de/opac/mvb/cover?isbn=' + i;
+// Cover eines deutschen Bandes: vom Server geprüft (b.c), sonst Nationalbibliothek, dann Amazon über ISBN-10, dann Reihen-Cover
+const isbn10 = i => { if (!/^978\d{10}$/.test(i)) return ''; const c = i.slice(3, 12); let t = 0; for (let k = 0; k < 9; k++) t += (10 - k) * +c[k]; const d = (11 - t % 11) % 11; return c + (d === 10 ? 'X' : d); };
+const amzImg = i => isbn10(i) ? 'https://images-na.ssl-images-amazon.com/images/P/' + isbn10(i) + '.01.LZZZZZZZ.jpg' : '';
+function deImg(x, b, fb) {
+  const L = [b.c, dnbImg(b.isbn), ...(b.vars || []).filter(v => v.c).map(v => v.c), amzImg(b.isbn), fb || (x && x.sid ? (bixGet(x.sid + '#1@de') || bixGet(x.sid)) : '')].filter(Boolean);
+  const U0 = [...new Set(L)]; return { img: U0[0], img2: U0.slice(1).join('|') };
+}
 const deWhen = d => !d ? '' : d.length === 4 ? d : fmtM(d.slice(0, 7) + '-01');
 const deHave = (x, b) => Object.values(S.c).find(c => c.isbn === b.isbn || (c.lang !== 'en' && (x.sid ? c.s === x.sid : norm(c.sn || '') === x.k) && b.nn && +c.n === b.nn));
 function deTile(x, b) {
-  const h = deHave(x, b), sc = x.sid ? (bixGet(x.sid + '#1@de') || bixGet(x.sid)) : '';
-  return `<div class="tile">${cov({ t: x.t.replace(/\s*\(.*\)/, ''), n: b.nn || '', pub: x.p, img: dnbImg(b.isbn), img2: sc }, 104, 156)}<div class="tn">${b.nn ? (b.est ? 'Nr. ' : 'Band ') + b.nn : esc(b.x || x.t)}</div><div class="tr">${esc(deWhen(b.d))}${b.x && b.nn ? ' · ' + esc(b.x) : ''}</div>${h ? `<button class="btn w on" data-a="cm" data-v="${h.id}" style="height:34px;font-size:13px;margin-top:6px;width:104px">Hast du</button>` : `<button class="btn w" data-a="deadd" data-v="${b.isbn}" style="height:34px;font-size:13px;margin-top:6px;width:104px">Habe ich</button>`}</div>`;
+  const h = deHave(x, b), im = deImg(x, b), nv = (b.vars || []).length, fut = b.d && b.d > today().slice(0, b.d.length);
+  return `<div class="tile">${cov(Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), n: b.nn || '', pub: x.p }, im), 104, 156)}<div class="tn">${b.nn ? (b.est ? 'Nr. ' : 'Band ') + b.nn : esc(b.x || x.t)}</div><div class="tr">${fut ? 'Erscheint ' : ''}${esc(deWhen(b.d))}${b.x && b.nn && !/^bd\.?\s*\d/i.test(b.x) ? ' · ' + esc(b.x) : ''}${nv ? ' · +' + nv + (nv === 1 ? ' Variante' : ' Varianten') : ''}</div>${h ? `<button class="btn w on" data-a="cm" data-v="${h.id}" style="height:34px;font-size:13px;margin-top:6px;width:104px">Hast du</button>` : `<button class="btn w" data-a="deadd" data-v="${b.isbn}" style="height:34px;font-size:13px;margin-top:6px;width:104px">Habe ich</button>`}</div>`;
 }
 function deSec(L, title) {
   if (!L.length) return '';
@@ -1083,20 +1115,24 @@ VIEWS.des = v => {
   const x = deIdx().k[v.id]; if (!x) return '<p class="sm mut" style="margin-top:20px">Diese Reihe ist nicht mehr in der Liste.</p>';
   if (x.sid && SERM[x.sid]) return VIEWS.kat({ id: x.sid });
   const b0 = x.b[0];
-  return `${hero(cov({ t: x.t.replace(/\s*\(.*\)/, ''), pub: x.p, img: dnbImg(b0.isbn) }, 150, 225, 'big'), esc(pubName(x.p)) + ' · Deutsche Ausgabe', x.t, esc(b0.v || 'Panini'), '')}${deSec([x])}`;
+  return `${hero(cov(Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), pub: x.p }, deImg(x, b0)), 150, 225, 'big'), esc(pubName(x.p)) + ' · Deutsche Ausgabe', x.t, esc(b0.v || 'Panini'), '')}${deSec([x])}`;
 };
 const DEAF = [['', 'Alle'], ['marvel', 'Marvel'], ['dc', 'DC'], ['starwars', 'Star Wars'], ['x', 'Weitere']];
+// Zuletzt erschienener Band (nicht in der Zukunft) und nächster angekündigter
+const deNow = d => d && d <= today().slice(0, d.length);
+const deLast = x => x.b.reduce((a, b) => deNow(b.d) && b.d > a ? b.d : a, '') || '0';
+const deNext = x => x.b.filter(b => b.d && !deNow(b.d)).sort((a, b) => a.d < b.d ? -1 : 1)[0];
 function deaList() {
+  deIdx();
   const f = U.daf || '', q = norm(U.daq || ''), L = ((DEJ && DEJ.s) || []).filter(x => (!f || (f === 'x' ? !['marvel', 'dc', 'starwars'].includes(x.p) : x.p === f)) && (!q || q.split(' ').every(w => norm(x.t + ' ' + (x.sid && SERM[x.sid] ? SERM[x.sid].au.join(' ') : '')).includes(w))));
-  const last = x => x.b.reduce((a, b) => b.d > a ? b.d : a, '');
-  return L.sort((a, b) => last(b) < last(a) ? -1 : 1);
+  return L.sort((a, b) => deLast(b) < deLast(a) ? -1 : 1);
 }
-const deaRows = L => L.length ? L.slice(0, 300).map(x => { const b = x.b.reduce((a, b) => b.d > a.d ? b : a, x.b[0]); return `<button class="li" data-a="des" data-v="${esc(x.k)}" style="width:100%;text-align:left;display:flex;gap:12px;align-items:center">${cov({ t: x.t.replace(/\s*\(.*\)/, ''), pub: x.p, img: dnbImg(b.isbn) }, 44, 66)}<span class="grow"><span class="b sm">${esc(x.t)}</span><br><span class="xs mut">${pubName(x.p)} · ${x.b.length} ${x.b.length === 1 ? 'Band' : 'Bände'} · zuletzt ${esc(deWhen(b.d))}</span></span>${ico('chev', 16)}</button>`; }).join('') + (L.length > 300 ? `<p class="xs mut">Noch ${L.length - 300} weitere. Such nach dem Namen.</p>` : '') : '<p class="sm mut" style="margin-top:16px">Nichts gefunden.</p>';
+const deaRows = L => L.length ? L.slice(0, 300).map(x => { const nx = deNext(x), la = deLast(x), b = x.b.find(b => b.d === la) || x.b[0]; return `<button class="li" data-a="des" data-v="${esc(x.k)}" style="width:100%;text-align:left;display:flex;gap:12px;align-items:center">${cov(Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), pub: x.p }, deImg(x, b)), 44, 66)}<span class="grow"><span class="b sm">${esc(x.t)}</span><br><span class="xs mut">${pubName(x.p)} · ${x.b.length} ${x.b.length === 1 ? 'Band' : 'Bände'} ${la !== '0' ? ' · zuletzt ' + esc(deWhen(la)) : ''}${nx ? ' · nächster ' + esc(deWhen(nx.d)) : ''}</span></span>${ico('chev', 16)}</button>`; }).join('') + (L.length > 300 ? `<p class="xs mut">Noch ${L.length - 300} weitere. Such nach dem Namen.</p>` : '') : '<p class="sm mut" style="margin-top:16px">Nichts gefunden.</p>';
 VIEWS.dea = () => {
-  setTimeout(deLoad, 30);
+  if (!DEJ) setTimeout(deLoad, 30);
   if (!DEJ || !DEJ.s) return `<h1 style="margin-top:6px">Deutsche Ausgaben</h1><p class="sm mut">Die Liste wird gerade geladen. Der Server holt sie einmal am Tag aus der Nationalbibliothek.</p>`;
   const L = deaList(), n = DEJ.s.reduce((a, x) => a + x.b.length, 0);
-  return `<h1 style="margin-top:6px">Deutsche Ausgaben</h1><div class="sub">${DEJ.s.length} Reihen, ${n} Bände bei Panini und anderen Verlagen seit ${(+DEJ.at.slice(0, 4)) - 3}, aus der Nationalbibliothek (Stand ${fmtD(DEJ.at)}).</div>
+  return `<h1 style="margin:6px 0 10px">Deutsche Ausgaben</h1><div class="sub">${DEJ.s.length} Reihen, ${n} Bände bei Panini und anderen Verlagen seit ${(+DEJ.at.slice(0, 4)) - 3}, aus der Nationalbibliothek (Stand ${fmtD(DEJ.at)}).</div>
   <div style="position:relative;margin:12px 0 10px"><input class="in" id="daq" type="search" placeholder="Suchen: Reihe, Figur, Autor" value="${esc(U.daq || '')}" autocomplete="off"></div>
   <div class="chips">${DEAF.map(([k, t]) => `<button class="chip ${(U.daf || '') === k ? 'on' : ''}" data-a="daf" data-v="${k}">${t}</button>`).join('')}</div>
   <div id="dal" class="card" style="padding:4px 14px;margin-top:12px">${deaRows(L)}</div>`;
@@ -1200,6 +1236,7 @@ VIEWS.ent = () => {
   ${empty ? `<div class="soft" style="margin-top:14px"><b>So lernt Longbox dich kennen</b><p class="sm" style="margin:4px 0 0">Trag deine Comics ein, bewerte sie mit Sternen und markiere Filme als gesehen. Je mehr du bewertest, desto besser passen die Vorschläge.</p></div>` : ''}
   ${(S.set.fol || []).length ? (setTimeout(relRun, 50), relL.length ? `<div class="sec"><h2>Kommt bald</h2><div class="sub">Angekündigte Bände aus Reihen, die du verfolgst</div><div class="hs">${relL.slice(0, 14).map(relTile).join('')}</div></div>` : `<div class="sec"><h2>Kommt bald</h2><div class="sub">Für deine verfolgten Reihen ist gerade nichts angekündigt.</div></div>`) : Object.keys(groups()).length ? `<div class="soft" style="margin-top:16px"><b>Neue Bände nicht verpassen</b><p class="sm" style="margin:4px 0 0">Öffne eine Reihe und tippe auf „Neue Bände verfolgen“. Dann siehst du hier, was bald erscheint und wann es auf Deutsch kommt.</p></div>` : ''}
   ${nx.length ? `<div class="sec"><h2>Nächste Bände</h2><div class="sub">Was in deinen Reihen als Nächstes kommt oder fehlt</div><div class="hs">${nx.map(x => `<button class="tile" data-a="ser" data-v="${esc(x.g.k)}">${cov({ t: x.g.n.replace(/\s*\(.*\)/, ''), n: x.n, pub: x.g.pub }, 104, 156, x.gap ? '' : '')}<div class="tn">${esc(x.g.n)} ${x.n}</div><div class="tr" style="${x.gap ? 'color:var(--red);font-weight:700' : ''}">${x.gap ? 'Lücke in deiner Reihe' : x.wished ? (x.wished.date ? 'Erscheint ' + fmtD(x.wished.date) : 'Auf der Wunschliste') : 'Als Nächstes'}</div></button>`).join('')}</div></div>` : ''}
+  ${DEJ && DEJ.s ? `<button class="card row" data-a="dea" style="width:100%;margin-top:16px;gap:12px;text-align:left;border:none;color:inherit"><div class="grow"><div class="b">Alle deutschen Ausgaben</div><div class="xs mut">${DEJ.s.length} Reihen von Marvel, DC, Star Wars und mehr seit ${(+DEJ.at.slice(0, 4)) - 3}, Band für Band</div></div>${ico('chev', 16)}</button>` : ''}
   ${klaRow()}
   ${loRow()}
   ${recRow(r, 'Könnte dir gefallen', ss.length ? 'Aus deiner Sammlung, deinen Sternen und deinen Filmen' : 'Aus den Filmen, die du gesehen hast')}
@@ -1346,11 +1383,14 @@ function suchRes(q) {
   const GM = sTop(K.GAME, g => sMatch(q, g.n, [g.y, g.pf, ...g.ch.map(c => K.CH[c] ? K.CH[c][0] : '')].join(' ')), 8);
   const WL = sTop(S.w.filter(w => !w.got), w => sMatch(q, wTitle(w) + (w.n ? ' ' + w.n : ''), w.note), 8);
   const KA = sTop(Object.values(S.k || {}), k => sMatch(q, k.n, [k.en, k.set, k.nr, KG[k.g] ? KG[k.g][0] : ''].join(' ')), 12);
-  const n = C.length + KS.length + CH.length + F.length + GM.length + WL.length + KA.length;
+  deIdx();
+  const DE = sTop(((DEJ && DEJ.s) || []).filter(x => !x.sid || !KS.some(s => s.id === x.sid)), x => sMatch(q, x.t, pubName(x.p)), 12);
+  const n = C.length + KS.length + CH.length + F.length + GM.length + WL.length + KA.length + DE.length;
   const li = (a, v, img, t, sub, end) => `<button class="li" data-a="${a}" data-v="${esc(v)}">${img}<div class="grow"><div class="b" style="line-height:1.25">${t}</div><div class="xs mut">${sub}</div></div>${end || ''}</button>`;
   return `<div class="sub" style="margin:12px 0 0">${n ? n + ' Treffer' : 'Nichts gefunden.'}</div>
   ${sec('In deiner Sammlung', C.length, C.map(c => li('cm', c.id, cCov(c, 40, 60), esc(serName(c)) + (c.n ? ' ' + c.n : ''), esc([pubName(cPub(c)), STL[c.st], c.lang === 'en' ? 'Englisch' : ''].filter(Boolean).join(' · ')))).join(''))}
   ${sec('Comics', KS.length, catList(KS, own))}
+  ${sec('Deutsche Ausgaben', DE.length, DE.map(x => { deIdx(); const la = deLast(x), nx = deNext(x); return li('des', x.k, cov(Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), pub: x.p }, deImg(x, x.b[0])), 40, 60), esc(x.t), esc(pubName(x.p)) + ' · ' + x.b.length + (x.b.length === 1 ? ' Band' : ' Bände') + (la !== '0' ? ' · zuletzt ' + esc(deWhen(la)) : '') + (nx ? ' · nächster ' + esc(deWhen(nx.d)) : '')); }).join(''))}
   ${sec('Figuren', CH.length, CH.map(([id, c]) => li('ch', id, `<div class="cov" style="width:40px;height:40px;border-radius:20px;background:${pubCol(c[1])}"></div>`, esc(c[0]), 'Wo fange ich an · ' + esc(pubName(c[1])))).join(''))}
   ${sec('Filme und Serien', F.length, F.map(f => { const m = fm(f.id); return li('fl', f.id, filmCov(f, 40, 58), esc(f.n), (f.t === 's' ? 'Serie' : 'Film') + ' · ' + (upcoming(f) ? fmtF(f) : f.d.slice(0, 4)) + (m.st === 'seen' ? ' · Gesehen' : m.st === 'want' ? ' · Gemerkt' : '')); }).join(''))}
   ${sec('Spiele', GM.length, GM.map(g => li('gm', g.id, gCov(g, 64, 30), esc(g.n), g.y + ' · Metacritic ' + g.mc)).join(''))}
@@ -1980,7 +2020,8 @@ const H = {
   async addser(v) {
     const s = SERM[v]; if (!s) return;
     const c = newF({ s: v, pub: s.pub, au: s.au.join(', '), n: s.f.includes('1') ? '' : 1, added: Date.now() });
-    if (c.lang !== 'en') { const i = (K.DEI || {})[v + '#1']; if (i) c.isbn = i; }
+    if (c.lang !== 'en' && enOnly(v)) c.lang = 'en'; // gibt es nicht auf Deutsch: als englische Ausgabe eintragen
+    if (c.lang !== 'en') { const i = (K.DEI || {})[v + '#1'] || ((deOf(v).flatMap(x => x.b).find(b => b.nn === 1) || {}).isbn); if (i) c.isbn = i; }
     c.img = c.lang === 'en' ? serImg(v) : '';
     if (!c.img && c.lang === 'en') { try { c.img = await Promise.race([scFind(s), new Promise(r => setTimeout(() => r(''), 4000))]) || ''; if (c.img) scPut(v, c.img); } catch (e) { } }
     S.c[c.id] = c; doneWish(c); save(); U.undo = () => { delete S.c[c.id]; save(); };
@@ -2020,7 +2061,7 @@ const H = {
   quick(v) {
     const [k, n] = v.split('|'), g = groups()[k], c0 = g.items[g.items.length - 1];
     const c = newF({ s: c0.s, sn: c0.sn, pub: c0.pub, au: c0.au, fmt: c0.fmt, lang: c0.lang, verlag: c0.verlag, n: +n, added: Date.now() });
-    if (c.lang !== 'en' && c.s && !c.isbn) { const i = (K.DEI || {})[c.s + '#' + n]; if (i) c.isbn = i; }
+    if (c.lang !== 'en' && !c.isbn) { const L = c.s ? deOf(c.s) : [deIdx().k[norm(c.sn).replace(/^(der|die|das|the) /, '')]].filter(Boolean); const i = (c.s && (K.DEI || {})[c.s + '#' + n]) || ((L.flatMap(x => x.b).find(b => b.nn === +n && !b.est) || {}).isbn); if (i) c.isbn = i; }
     S.c[c.id] = c; doneWish(c); save(); toast('Band ' + n + ' eingetragen.'); U.keep = 1; render();
   },
   wquick(v) {
@@ -2177,6 +2218,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { U.q = t.value; const n = $('#sl'); if (n) { const G = Object.values(groups()), q = norm(U.q); const L = G.filter(g => (!U.pub || g.pub === U.pub) && (!q || norm(g.n + ' ' + g.items.map(c => (c.t || '') + ' ' + (c.au || '')).join(' ')).includes(q))).sort((a, b) => b.added - a.added); n.innerHTML = S.set.shelf && S.set.view === 'shelf' ? shelfHTML(L) : listHTML(L); } }
+  if (t.id === 'daq') { U.daq = t.value; const n = $('#dal'); if (n) n.innerHTML = deaRows(deaList()); }
   if (t.id === 'sq') { U.sq = t.value; const n = $('#sr'); if (n) n.innerHTML = suchRes(U.sq); const d = $('#sdr'); if (d && (!U.sdnb || U.sdnb.q !== U.sq.trim())) d.remove(); }
   if (t.id === 'cq') { U.cq = t.value; const q = norm(U.cq); const L = q ? K.SER.filter(s => norm([s.n, ...s.al, ...s.au, ...s.ch.map(c => K.CH[c] ? K.CH[c][0] : '')].join(' ')).includes(q)) : K.SER.filter(s => s.f.includes('e')); const n = $('#cl'); if (n) n.innerHTML = catList(L, ownSer()); }
   if (t.id === 'fsn' && U.f) { const g = $('#fss'); if (g) g.innerHTML = fSugg(t.value); } if (t.id === 'fsn' && U.f) { const m = serMatch(t.value); const n = $('#fsm'); if (n) n.innerHTML = m && norm(t.value).length >= norm(m.n.replace(/\(.*?\)/, '')).length - 2 ? `Erkannt: <b>${esc(m.n)}</b> (${esc(pubName(m.pub))})` : ''; if (m) { const p = document.querySelector('[data-f="pub"]'); if (p) p.value = m.pub; } }
@@ -2563,6 +2605,19 @@ function kDone(k, nw) {
 }
 const kDoneBar = () => { const L = (U.kdone || []).map(id => S.k[id]).filter(Boolean); if (!L.length) return ''; return `<div class="card row kdb" style="gap:10px;margin-bottom:12px;padding:10px 12px"><div class="row grow" style="gap:4px;overflow:hidden">${L.slice(-6).reverse().map(k => kImg(k, 30, 42)).join('')}</div><div class="xs mut" style="flex:none">${L.length} hinzugefügt</div><button class="btn" data-a="kfin" style="flex:none;height:36px;padding:0 14px;font-size:13px">Fertig</button></div>`; };
 const KH = {
+  des(v) { go({ k: 'des', id: v }); },
+  dea() { go({ k: 'dea' }); },
+  daf(v) { U.daf = v; U.keep = 1; render(); },
+  // Deutschen Band mit einem Tipp eintragen (ISBN, Band, Cover aus der Nationalbibliothek)
+  deadd(v) {
+    const hit = deIdx().isbn[v]; if (!hit) return;
+    const x = hit.s, b = hit.v || hit.b, s0 = x.sid && SERM[x.sid];
+    const c = newF({ s: s0 ? x.sid : '', sn: s0 ? '' : x.t, pub: x.p, au: s0 ? s0.au.join(', ') : '', n: hit.b.nn || '', isbn: b.isbn, lang: 'de', verlag: b.v || 'Panini', var: hit.v ? (b.x || 'Variante') : '', img: b.c || hit.b.c || dnbImg(b.isbn), added: Date.now() });
+    if (!s0 && hit.b.est) c.n = '';
+    if (!c.n && !s0) c.t = b.x || '';
+    S.c[c.id] = c; doneWish(c); save(); U.undo = () => { delete S.c[c.id]; save(); };
+    toast('In deiner Sammlung: ' + x.t + (c.n ? ' · Band ' + c.n : ''), 1); U.keep = 1; render();
+  },
   kscan() { U.kmsg = ''; if (cur() && cur().k === 'kscan') return; go({ k: 'kscan' }); },
   ksearch() { U.kr = { q: { g: '', name: '' }, res: [], read: 0 }; go({ k: 'kres' }); setTimeout(() => { const n = $('#krn'); if (n) n.focus(); }, 50); },
   kg(v) { U.kg = v; U.keep = 1; render(); },
@@ -3045,7 +3100,7 @@ addEventListener('scroll', () => { const h = $('header.top'); if (h) h.classList
   try { const s = await kvGet('state'); if (s) S = s; } catch (e) { }
   try { const m = await kvGet('sync'); if (m) M = Object.assign(clone(MDEF), m); } catch (e) { }
   fixS(); render();
-  bixLoad(); neuLoad();
+  bixLoad(); neuLoad(); deLoad();
   cloudInit();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const had = !!navigator.serviceWorker.controller;

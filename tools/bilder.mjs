@@ -198,6 +198,25 @@ function deVol(t, names) {
   }
   return { ok: 0, v: 0 };
 }
+// Cover-Adressen zu einer ISBN (wie tools/de.mjs): Nationalbibliothek, Amazon (ISBN-10), Open Library
+const isbn10 = i => { if (!/^978\d{10}$/.test(i)) return ''; const c = i.slice(3, 12); let t = 0; for (let k = 0; k < 9; k++) t += (10 - k) * +c[k]; const d = (11 - t % 11) % 11; return c + (d === 10 ? 'X' : d); };
+const deUrls = i => ['https://portal.dnb.de/opac/mvb/cover?isbn=' + i, ...(isbn10(i) ? ['https://images-na.ssl-images-amazon.com/images/P/' + isbn10(i) + '.01.LZZZZZZZ.jpg'] : []), 'https://covers.openlibrary.org/b/isbn/' + i + '-L.jpg?default=false'];
+// Alle deutschen Ausgaben (de.json, vorher von tools/de.mjs geschrieben): geprüfte Cover der Katalog-Reihen übernehmen, Hauptausgabe vor Varianten
+function fromDe() {
+  let D = null; try { D = JSON.parse(fs.readFileSync(ROOT + 'de.json', 'utf8')); } catch (e) { return; }
+  let n = 0;
+  for (const x of D.s || []) {
+    if (!x.sid) continue;
+    const by = {};
+    for (const b of x.b) if (b.n && b.c) (by[b.n] = by[b.n] || []).push(b);
+    for (const [v, L] of Object.entries(by)) {
+      const key = x.sid + '#' + v + '@de'; if (B[key] || (K.CV || {})[key]) continue;
+      L.sort((a, b) => (!!a.x - !!b.x) || (/^9783741/.test(b.isbn) - /^9783741/.test(a.isbn)));
+      B[key] = L[0].c; n++; delete B['nde:' + x.sid];
+    }
+  }
+  LOG.push('Aus de.json übernommen: ' + n + ' deutsche Cover');
+}
 async function deCovers(s) {
   if (B[s.id + '#1@de'] || B['nde:' + s.id]) return;
   const gen = generic(s), AU = s.au.map(last), auOk = txt => !AU.length || AU.some(a => norm(txt).includes(a));
@@ -232,8 +251,9 @@ async function deCovers(s) {
     const seen = new Set();
     for (const h of L.sort((a, b) => b.sc - a.sc)) {
       if (seen.has(h.isbn)) continue; seen.add(h.isbn);
-      const u = 'https://portal.dnb.de/opac/mvb/cover?isbn=' + h.isbn;
-      if (await imgOk(u)) { B[key] = u; break; }
+      let ok = '';
+      for (const u of deUrls(h.isbn)) if (await imgOk(u)) { ok = u; break; }
+      if (ok) { B[key] = ok; break; }
       if (seen.size >= 3) break;
     }
   }
@@ -250,6 +270,7 @@ async function curated() {
 }
 async function comics() {
   await curated();
+  fromDe();
   await pool(K.SER, 4, async s => { await usCovers(s); await deCovers(s); });
 }
 
