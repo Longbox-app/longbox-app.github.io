@@ -16,7 +16,7 @@ concurrency:
 jobs:
   bilder:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,9 +40,16 @@ jobs:
           git add -A bilder.json bilder-fehlen.txt neu.json de.json spiegel.txt cv
           if git diff --cached --quiet; then echo "Nichts Neues"; exit 0; fi
           git commit -m "Bilder aktualisiert"
-          # Läuft gleichzeitig ein anderer Lauf oder kam ein Commit dazu: neu aufsetzen, bei Konflikt gilt dieser Lauf (neuere Bilder)
-          for i in 1 2 3 4; do
-            if git pull --rebase -X theirs; then git push && exit 0; else git rebase --abort || true; fi
+          # Kam inzwischen ein Commit dazu (anderer Lauf, Änderung an der App): auf den neuesten Stand setzen und
+          # die Ergebnisse dieses Laufs darüberlegen (Dateien in cv/ kommen nur dazu, nichts wird gelöscht)
+          mkdir -p /tmp/out/cv && cp bilder.json bilder-fehlen.txt neu.json de.json spiegel.txt /tmp/out/ && cp -r cv/. /tmp/out/cv/
+          for i in 1 2 3 4 5; do
+            git push && exit 0
             sleep $((i * 5))
+            git fetch origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD
+            mkdir -p cv && cp /tmp/out/*.json /tmp/out/*.txt . && cp -r /tmp/out/cv/. cv/
+            git add -A bilder.json bilder-fehlen.txt neu.json de.json spiegel.txt cv
+            if git diff --cached --quiet; then echo "Nichts Neues"; exit 0; fi
+            git commit -m "Bilder aktualisiert"
           done
           exit 1

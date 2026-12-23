@@ -59,7 +59,7 @@ async function imgOk(url) {
   } catch (e) { return false; }
 }
 // Zeitgrenze: danach keine neuen Suchen mehr, damit die Ergebnisse immer gespeichert werden (GitHub bricht sonst nach der Job-Zeit ab)
-const T0 = Date.now(), DEAD = T0 + 30 * 60e3, LOG = [];
+const T0 = Date.now(), DEAD = T0 + 38 * 60e3, LOG = [];
 async function pool(items, n, f) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const x = items[i++]; if (Date.now() > DEAD) { LOG.push('Zeit abgelaufen bei ' + (x && (x.id || x[0] || x))); i = items.length; break; } try { await f(x); } catch (e) { console.log('Fehler', x && (x.id || x), e.message); } } })); }
 function volOf(text) {
   const s = String(text || '');
@@ -140,7 +140,7 @@ async function olFind(name, au) {
   const j = await get('https://openlibrary.org/search.json?limit=40&fields=title,subtitle,cover_i,author_name,first_publish_year,publisher&title=' + encodeURIComponent(name));
   await sleep(700);
   // Titel muss passen, ein Katalog-Autor dabei sein und ein Comic-Verlag (sonst kam z. B. ein Eishockey-Buch "Endgame")
-  const D = ((j && j.docs) || []).filter(d => d.cover_i && norm(d.title).includes(nn) && (!au.length || (d.author_name || []).some(a => au.includes(last(a)))) && (d.publisher || []).some(p => USPUB.test(p)));
+  const D = ((j && j.docs) || []).filter(d => d.cover_i && norm(d.title).includes(nn) && (!au.length || (d.author_name || []).some(a => au.includes(last(a)))) && ((d.publisher || []).some(p => USPUB.test(p)) || (au.length > 1 && (d.author_name || []).filter(a => au.includes(last(a))).length > 1)));
   const by = {};
   for (const d of D) {
     const t = [d.title, d.subtitle].filter(Boolean).join(': '), at = t.toLowerCase().indexOf(name.toLowerCase());
@@ -314,10 +314,18 @@ async function curated() {
     if (hit) B[k] = hit; else LOG.push('Von Hand eingetragenes Cover lädt nicht: ' + k + ' ' + v);
   }
 }
+// Gesucht am (Reihe → Datum): Reihen ohne Treffer werden erst nach 4 Tagen wieder gesucht, sonst
+// verbraucht jeder Lauf seine Zeit mit denselben erfolglosen Suchen und kommt nie bis ans Ende des Katalogs
+const TRY = Object.assign({}, (old.v === 3 && old.t) || {}), TODAY = new Date().toISOString().slice(0, 10);
+const daysAgo = d => d ? (Date.parse(TODAY) - Date.parse(d)) / 864e5 : 999;
+const done = s => !!B[s.id] && (!!B[s.id + '#1@de'] || !!B['nde:' + s.id]);
 async function comics() {
   await curated();
   fromDe();
-  await pool(K.SER, 4, async s => { await usCovers(s); await deCovers(s); });
+  // Zuerst nie gesuchte Reihen, dann die am längsten nicht gesuchten; fertige und kürzlich erfolglose überspringen
+  const L = K.SER.filter(s => !done(s) && daysAgo(TRY[s.id]) >= 4).sort((a, b) => daysAgo(TRY[b.id]) - daysAgo(TRY[a.id]));
+  LOG.push('Comic-Reihen zu suchen: ' + L.length + ' (fertig ' + K.SER.filter(done).length + ', kürzlich ohne Treffer ' + K.SER.filter(s => !done(s) && daysAgo(TRY[s.id]) < 4).length + ')');
+  await pool(L, 5, async s => { await usCovers(s); await deCovers(s); TRY[s.id] = TODAY; });
 }
 
 const t0 = T0, sec = () => ((Date.now() - t0) / 1000) | 0;
@@ -326,7 +334,7 @@ await games(); LOG.push('Spiele fertig nach ' + sec() + ' s');
 await comics(); LOG.push('Comics fertig nach ' + sec() + ' s'); console.log(LOG.join('\n'));
 const sorted = Object.fromEntries(Object.entries(B).sort((a, b) => a[0] < b[0] ? -1 : 1));
 const same = JSON.stringify(sorted) === JSON.stringify(old.b || {}) && old.v === 3;
-fs.writeFileSync(OUT, JSON.stringify({ v: 3, at: same ? old.at : new Date().toISOString().slice(0, 10), b: sorted }, null, 0) + '\n');
+fs.writeFileSync(OUT, JSON.stringify({ v: 3, at: same ? old.at : new Date().toISOString().slice(0, 10), t: TRY, b: sorted }, null, 0) + '\n');
 fs.writeFileSync(ROOT + 'bilder-fehlen.txt', LOG.join('\n') + '\n\nOhne Bild (Stand ' + new Date().toISOString().slice(0, 10) + '):\n' + MISS.sort().join('\n') + '\n');
 const n = k => Object.keys(sorted).filter(x => k(x)).length;
 console.log('Filme', n(x => x.startsWith('f:')), 'von', K.FILM.length, '| Spiele', n(x => x.startsWith('g:')), '| US-Cover', n(x => !x.includes(':') && !x.includes('@')), '| deutsche Cover', n(x => x.endsWith('@de')), '| fehlen', MISS.length);

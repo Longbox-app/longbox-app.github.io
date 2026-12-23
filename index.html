@@ -565,7 +565,7 @@ async function scFind(s, n = 1) {
   const au = s.au.map(a => norm(a).split(' ').pop());
   const auHit = d => (d.author_name || []).some(x => au.includes(norm(x).split(' ').pop()));
   const pick = j => {
-    const D = (j && j.docs || []).filter(d => d.cover_i && auHit(d) && (d.publisher || []).some(p => USPUB.test(p)) && norm(d.title).includes(head) && isVol(String(d.title).toLowerCase()));
+    const D = (j && j.docs || []).filter(d => d.cover_i && auHit(d) && ((d.publisher || []).some(p => USPUB.test(p)) || (d.author_name || []).filter(x => au.includes(norm(x).split(' ').pop())).length > 1) && norm(d.title).includes(head) && isVol(String(d.title).toLowerCase()));
     D.sort((a, b) => (auHit(b) - auHit(a)) || (n === 1 ? /\b(1|one|i)\b/.test(norm(b.title)) - /\b(1|one|i)\b/.test(norm(a.title)) : 0));
     return D[0] ? 'https://covers.openlibrary.org/b/id/' + D[0].cover_i + '-M.jpg' : '';
   };
