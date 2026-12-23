@@ -1,13 +1,12 @@
 Filme fertig nach 13 s
 Spiele fertig nach 13 s
-Aus de.json übernommen: 189 deutsche Cover
-Comics fertig nach 1087 s
+Aus de.json übernommen: 0 deutsche Cover
+Comics fertig nach 1136 s
 
-Ohne Bild (Stand 2026-12-22):
+Ohne Bild (Stand 2026-12-23):
 abs-ev (US) Absolute Evil
 abs-ga (deutsch Band 1) Absolute Green Arrow
 alien-marvel (deutsch Band 1) Alien (Marvel)
-annihilation (deutsch Band 1) Annihilation
 antman-spencer (deutsch Band 1) Ant-Man (Nick Spencer)
 avengers-busiek (deutsch Band 1) Avengers (Kurt Busiek, George Pérez)
 avengers-hickman (deutsch Band 1) Avengers (Jonathan Hickman)
@@ -41,10 +40,7 @@ dd-zdarsky (deutsch Band 1) Daredevil (Chip Zdarsky)
 deadpool-kelly (deutsch Band 1) Deadpool (Joe Kelly)
 deadpool-posehn (deutsch Band 1) Deadpool (Posehn/Duggan)
 doom-patrol (deutsch Band 1) Doom Patrol (Grant Morrison)
-ds-tt (US) Doctor Strange & Doctor Doom: Triumph und Qual
-echo (US) Echo
 f:dcu-man-tomorrow Man of Tomorrow
-f:dcu-supergirl Supergirl
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
@@ -58,7 +54,6 @@ flash-waid (deutsch Band 1) The Flash (Mark Waid)
 flash-williamson (deutsch Band 1) The Flash (Joshua Williamson)
 ga-year-one (deutsch Band 1) Green Arrow: Das erste Jahr
 ghost-rider-aaron (deutsch Band 1) Ghost Rider (Jason Aaron)
-gij-destro (US) Destro
 gij-duke (deutsch Band 1) Duke
 gl-johns (deutsch Band 1) Green Lantern (Geoff Johns)
 gotg-abnett (deutsch Band 1) Guardians of the Galaxy (Abnett/Lanning)
@@ -75,7 +70,6 @@ jl-identity (deutsch Band 1) Identity Crisis
 jl-origin (deutsch Band 1) Justice League: Der Ursprung
 jl-tower-babel (deutsch Band 1) JLA: Der Turm zu Babel
 joker-azzarello (deutsch Band 1) Joker (Brian Azzarello)
-judge-dredd (deutsch Band 1) Judge Dredd: The Complete Case Files
 jurassic-league (deutsch Band 1) The Jurassic League
 kingdom-come (deutsch Band 1) Kingdom Come
 league-eg (deutsch Band 1) Die Liga der außergewöhnlichen Gentlemen
@@ -118,7 +112,6 @@ thanos-quest (US) Thanos: Die Jagd nach den Infinity-Steinen
 the-boys (deutsch Band 1) The Boys
 thor-aaron (deutsch Band 1) Thor: Gott des Donners
 thunderbolts (deutsch Band 1) Thunderbolts
-tmnt-coll (US) Teenage Mutant Ninja Turtles Splitter Collection
 tmnt-coll (deutsch Band 1) Teenage Mutant Ninja Turtles Splitter Collection
 ult-invasion (deutsch Band 1) Ultimate Invasion
 ultimates-millar (deutsch Band 1) The Ultimates (Mark Millar)
@@ -126,8 +119,6 @@ usagi (deutsch Band 1) Usagi Yojimbo
 venom-cates (deutsch Band 1) Venom (Donny Cates)
 venom-lp (deutsch Band 1) Venom: Lethal Protector
 void-rivals (deutsch Band 1) Void Rivals
-wolverine-miller (deutsch Band 1) Wolverine (Claremont/Miller)
-wonder-man (US) Wonder Man
 ww-earth-one (deutsch Band 1) Wonder Woman: Earth One
 ww-historia (deutsch Band 1) Wonder Woman Historia
 ww-perez (deutsch Band 1) Wonder Woman: Götter und Sterbliche
