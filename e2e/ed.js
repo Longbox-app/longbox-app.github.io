@@ -3,13 +3,13 @@ const { chromium } = require('playwright');
 const { serve, URL, BOOKS } = require('./srv');
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER:', m); } };
-BOOKS.__olsearch = [{ title: 'Rook: Exodus Vol. 1', cover_i: 77, author_name: ['Geoff Johns'] }];
+BOOKS.__olsearch = [{ title: 'Rook: Exodus Vol. 1', cover_i: 77, publisher: ['DC Comics'], author_name: ['Geoff Johns'] }];
 (async () => {
   const br = await chromium.launch();
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
   await serve(ctx);
   // alter Speicher mit leeren Treffern (aus der Zeit, als Bilder nicht ladbar waren)
-  await ctx.addInitScript(() => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', 1); localStorage.setItem('longbox-covers2', JSON.stringify({ 'f:mcu-thor': { u: '', t: Date.now() }, 'abs-batman#2@de': { u: '', t: Date.now() } })); localStorage.setItem('longbox-cv-it2', '1'); } });
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', 1); localStorage.setItem('longbox-covers3', JSON.stringify({ 'f:mcu-thor': { u: '', t: Date.now() }, 'abs-batman#2@de': { u: '', t: Date.now() } })); localStorage.setItem('longbox-cv-it2', '1'); } });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|40[04]/i.test(m.text())) errs.push(m.text()); });
   const txt = () => p.locator('main').innerText();

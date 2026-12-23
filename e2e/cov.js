@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const { serve, URL, BOOKS } = require('./srv');
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER:', m); } };
-BOOKS.__olsearch = [{ title: 'Batman: Year One', cover_i: 1 }, { title: 'Absolute Batman Vol. 1: The Zoo', cover_i: 4242, author_name: ['Scott Snyder'] }, { title: 'Absolute Batman', author_name: ['Scott Snyder'] }];
+BOOKS.__olsearch = [{ title: 'Batman: Year One', cover_i: 1 }, { title: 'Absolute Batman', cover_i: 666, publisher: ['Hockey Verlag'], author_name: ['Scott Snyder'] }, { title: 'Absolute Batman Vol. 1: The Zoo', cover_i: 4242, publisher: ['DC Comics'], author_name: ['Scott Snyder'] }, { title: 'Absolute Batman', author_name: ['Scott Snyder'] }];
 BOOKS['9783741645310'] = { dnb: { title: 'Absolute Superman. 1, Der letzte Staub von Krypton / Jason Aaron', creator: ['Aaron, Jason'], publisher: 'Panini', date: '2025' } };
 BOOKS.__amz = { 'https://amzn.eu/d/0hkodbBi': 'https://www.amazon.de/Absolute-Superman-letzte-Staub-Krypton/dp/3741645313?ref=x' };
 (async () => {
@@ -19,7 +19,7 @@ BOOKS.__amz = { 'https://amzn.eu/d/0hkodbBi': 'https://www.amazon.de/Absolute-Su
   await p.evaluate(() => { U.tab = 'ent'; U.st = [{ k: 'kat', id: 'abs-batman' }]; render(); });
   await p.waitForFunction(() => document.querySelector('.hero>.cov img'), null, { timeout: 8000 }).catch(() => {});
   t(await p.evaluate(() => (document.querySelector('.hero>.cov img') || {}).src === 'https://covers.openlibrary.org/b/id/4242-M.jpg'), 'Katalogseite: echtes Cover (passender Titel, nicht Year One)');
-  t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-covers2'))['abs-batman'].u.includes('4242')), 'Cover im Gerät gemerkt');
+  t(await p.evaluate(() => JSON.parse(localStorage.getItem('longbox-covers3'))['abs-batman'].u.includes('4242')), 'Cover im Gerät gemerkt');
   const q0 = BOOKS.__olq; await p.evaluate(() => render()); await p.waitForTimeout(300);
   t(await p.evaluate(() => { render(); return !!document.querySelector('.hero>.cov img') && !SCQ.includes('abs-batman'); }), 'zweites Mal ohne neue Abfrage, Bild sofort da');
   // eigener Comic mit deutscher ISBN, ohne Bild: Cover über die Nationalbibliothek

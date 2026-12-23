@@ -98,10 +98,19 @@ export function serName(r) {
   t = t.replace(/\s*[-–,;:]?\s*(?:band|bd\.?|teil|vol\.?|nr\.?|#)\s*\d{1,3}\s*$/i, '').replace(/\s+\d{1,3}\s*$/, '').trim();
   return t;
 }
+// Von Hand zugeordnete deutsche ISBNs (katalog.js DEI: "reihe#band" → ISBN), z. B. Zdarskys Captain America,
+// das Panini erst als "Captain America", ab Band 4 als "Captain America (2. Serie)" führt
+const DEIR = new Map(Object.entries(K.DEI || {}).map(([k, i]) => [String(i), k.split('#')]));
 export function run(recs, { dwj = new Set() } = {}) {
   const S = new Map();
   for (const r of recs) {
     if (!r.isbn) continue;
+    const dr = DEIR.get(r.isbn), dcs = dr && K.SER.find(x => x.id === dr[0]);
+    if (dcs) {
+      const k = 'katalog ' + dcs.id, s = S.get(k) || { k, t: dcs.n, p: dcs.pub, sid: dcs.id, b: [] }; S.set(k, s);
+      if (!s.b.some(x => x.isbn === r.isbn)) s.b.push({ n: +dr[1] || 0, isbn: r.isbn, d: dateOf(r), x: '', v: '' });
+      continue;
+    }
     const name = serName(r); if (!name) continue;
     const nt = norm(name + ' ' + r.b + ' ' + r.p);
     if (BAD.test(nt) || /\(manga\)/i.test(name + ' ' + r.a)) continue;

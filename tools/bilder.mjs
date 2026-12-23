@@ -27,6 +27,14 @@ if ((old.v || 1) < 2) for (const k of Object.keys(B)) {
   const sid = k.split(/[#@]/)[0], s = K.SER.find(x => x.id === sid);
   if (/wikimedia\.org/.test(B[k]) || (s && generic(s))) delete B[k];
 }
+// Version 3 (23.12.2026, Marvin: "Batman: Endgame zeigt ein Eishockey-Buch", Zdarsky Band 2/3 ohne Cover):
+// alle automatisch gefundenen Comic-Cover verwerfen und mit strengen Regeln neu suchen (nur Comic-Verlage, Google/Apple nur Comics).
+// Von Hand geprüfte (CV) und die aus de.json kommen in diesem Lauf sowieso wieder.
+if ((old.v || 1) < 3) for (const k of Object.keys(B)) if (!/^(f|g):/.test(k)) delete B[k];
+// Verlage von Comics: deutsch (DNB/lobid) und US (Open Library)
+const DEPUB = /panini|splitter|cross ?cult|carlsen|egmont|ehapa|dino|schreiber|skinless|dantes|hachette|altraverse|all verlag|toonfish|comicplus|salleck|bahoe|reprodukt|avant|ullstein|kult ?comics|popcom|manga cult|piredda|mycomics|eidalon|weissblech|finix|zwerchfell|epsilon|hethke|tokyopop/i;
+const DEISBN = /^978(3741|3957|3862|3866|3833|3899|3987|3962|3958|3966|3959|3551|3770|3756|3736|3939|3945|3964|3949|3910|3903|3946)/;
+const USPUB = /marvel|\bdc\b|dc comics|vertigo|wildstorm|image|dark horse|idw|boom|skybound|dynamite|titan|top shelf|oni|fantagraphics|aftershock|ghost machine|lucasfilm|del rey|abrams|pantheon|drawn|kodansha|viz|first second|mad cave|valiant|archie|zenescope|vault|black mask|humanoids|ahoy|awa|scout|source point|massive|tokyopop|yen press|seven seas|darkhorse/i;
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -129,9 +137,10 @@ const isLatin = t => /^[\x20-\x7e’]+$/.test(t);
 const enNames = s => [...new Set([s.n.replace(/\s*\(.*\)/, ''), ...s.al.filter(a => a.length >= 5 && isLatin(a) && !isCh(a))])];
 async function olFind(name, au) {
   const nn = norm(name);
-  const j = await get('https://openlibrary.org/search.json?limit=40&fields=title,subtitle,cover_i,author_name,first_publish_year&title=' + encodeURIComponent(name));
+  const j = await get('https://openlibrary.org/search.json?limit=40&fields=title,subtitle,cover_i,author_name,first_publish_year,publisher&title=' + encodeURIComponent(name));
   await sleep(700);
-  const D = ((j && j.docs) || []).filter(d => d.cover_i && norm(d.title).includes(nn) && (!au.length || (d.author_name || []).some(a => au.includes(last(a)))));
+  // Titel muss passen, ein Katalog-Autor dabei sein und ein Comic-Verlag (sonst kam z. B. ein Eishockey-Buch "Endgame")
+  const D = ((j && j.docs) || []).filter(d => d.cover_i && norm(d.title).includes(nn) && (!au.length || (d.author_name || []).some(a => au.includes(last(a)))) && (d.publisher || []).some(p => USPUB.test(p)));
   const by = {};
   for (const d of D) {
     const t = [d.title, d.subtitle].filter(Boolean).join(': '), at = t.toLowerCase().indexOf(name.toLowerCase());
@@ -162,6 +171,7 @@ async function appleBook(s, n) {
     const hit = ((j && j.results) || []).find(r => {
       const t = r.trackName || '', nt = norm(t); if (!r.artworkUrl100 || !nt.includes(nn)) return false;
       if (au.length && !au.some(a => norm(r.artistName || '').includes(a))) return false;
+      if (!(r.genres || []).some(g => /comic|graphic novel|manga/i.test(g))) return false;
       const v = volOf(t.slice(Math.max(0, t.toLowerCase().indexOf(name.toLowerCase())) + name.length));
       return n === 1 ? (!v || v === 1) : v === n;
     });
@@ -245,7 +255,7 @@ function fromDe() {
     const by = {};
     for (const b of x.b) if (b.n && b.c) (by[b.n] = by[b.n] || []).push(b);
     for (const [v, L] of Object.entries(by)) {
-      const key = x.sid + '#' + v + '@de'; if (B[key] || (K.CV || {})[key]) continue;
+      const key = x.sid + '#' + v + '@de'; if ((K.CV || {})[key]) continue; // de.json geht vor geratenen Treffern
       L.sort((a, b) => (!!a.x - !!b.x) || (/^9783741/.test(b.isbn) - /^9783741/.test(a.isbn)));
       B[key] = L[0].c; n++; delete B['nde:' + x.sid];
     }
@@ -263,6 +273,7 @@ async function deCovers(s) {
     for (const r of dcRecords(xml || '')) {
       const t = r.title.replace(/\s+\/\s+.*$/, ''); if (!r.isbn) continue;
       if (gen && !auOk(r.cr + ' ' + r.title)) continue;
+      if (!DEPUB.test(r.pub) && !DEISBN.test(r.isbn)) continue; // nur Comic-Verlage
       const m = deVol(t, names); if (!m.ok) continue;
       any = true;
       if (!m.v || m.v > 40) continue;
@@ -274,6 +285,7 @@ async function deCovers(s) {
       const isbn = (v.isbn || []).map(i => String(i).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i)); if (!isbn) continue;
       const m = deVol(t, names); if (!m.ok) continue;
       if (gen && !auOk(JSON.stringify(v.contribution || '') + ' ' + (v.responsibilityStatement || ''))) continue;
+      if (!DEPUB.test(JSON.stringify(v.publication || '')) && !DEISBN.test(isbn)) continue; // nur Comic-Verlage
       any = true;
       const part = (v.isPartOf || [])[0], n = +(part && part.numbering) || m.v; if (!n || n > 40) continue;
       const pub = ((v.publication || [])[0] || {}).publishedBy || [];
@@ -313,8 +325,8 @@ await films(); LOG.push('Filme fertig nach ' + sec() + ' s'); console.log(LOG.at
 await games(); LOG.push('Spiele fertig nach ' + sec() + ' s');
 await comics(); LOG.push('Comics fertig nach ' + sec() + ' s'); console.log(LOG.join('\n'));
 const sorted = Object.fromEntries(Object.entries(B).sort((a, b) => a[0] < b[0] ? -1 : 1));
-const same = JSON.stringify(sorted) === JSON.stringify(old.b || {}) && old.v === 2;
-fs.writeFileSync(OUT, JSON.stringify({ v: 2, at: same ? old.at : new Date().toISOString().slice(0, 10), b: sorted }, null, 0) + '\n');
+const same = JSON.stringify(sorted) === JSON.stringify(old.b || {}) && old.v === 3;
+fs.writeFileSync(OUT, JSON.stringify({ v: 3, at: same ? old.at : new Date().toISOString().slice(0, 10), b: sorted }, null, 0) + '\n');
 fs.writeFileSync(ROOT + 'bilder-fehlen.txt', LOG.join('\n') + '\n\nOhne Bild (Stand ' + new Date().toISOString().slice(0, 10) + '):\n' + MISS.sort().join('\n') + '\n');
 const n = k => Object.keys(sorted).filter(x => k(x)).length;
 console.log('Filme', n(x => x.startsWith('f:')), 'von', K.FILM.length, '| Spiele', n(x => x.startsWith('g:')), '| US-Cover', n(x => !x.includes(':') && !x.includes('@')), '| deutsche Cover', n(x => x.endsWith('@de')), '| fehlen', MISS.length);

@@ -742,10 +742,13 @@ window.KAT = (function () {
     'ww-perez': '9781779511553', 'punisher-wbf': '9781302964795',
     // 23.12.2026 per Websuche geprüft
     'gij-destro': '9781534357686', 'echo': '9781302930264', 'wonder-man': '9781302954543', 'ds-tt': '9780785184546',
-    'tmnt-coll': '9781631401114', 'tmnt-coll#2@de': '9783987212017', 'tmnt-coll#3@de': '9783987212024', 'tmnt-coll#4@de': '9783987212031', 'tmnt-coll#6@de': '9783987212055', 'tmnt-coll#8@de': '9783987212079'
+    'tmnt-coll': '9781631401114', 'tmnt-coll#2@de': '9783987212017', 'tmnt-coll#3@de': '9783987212024', 'tmnt-coll#4@de': '9783987212031', 'tmnt-coll#6@de': '9783987212055', 'tmnt-coll#8@de': '9783987212079',
+    'cap-zdarsky#2@de': '9783741646577', 'cap-zdarsky#3@de': '9783741649806', 'cap-zdarsky#4@de': '9783741649813', 'cap-zdarsky#5@de': '9783741653230', 'cap-zdarsky#6@de': '9783741653247'
   };
   const DEI = {
     'cap-zdarsky#1': '9783741646560',
+    // 23.12.2026 geprüft (Amazon/Otto/DNB): Panini "Captain America (2. Serie)" Bd. 2 Mai 2026, Bd. 3 Aug. 2026, Bd. 4 Nov. 2026, Bd. 5/6 2027
+    'cap-zdarsky#2': '9783741646577', 'cap-zdarsky#3': '9783741649806', 'cap-zdarsky#4': '9783741649813', 'cap-zdarsky#5': '9783741653230', 'cap-zdarsky#6': '9783741653247',
     'abs-batman#1': '9783741645297', 'abs-batman#2': '9783741645303', 'abs-superman#1': '9783741645310', 'abs-superman#2': '9783741645327', 'abs-ww#1': '9783741645334'
   };
   return { PUB, LINE, SER, CH, FILM, WORLD, STAND, R, RSTAND, GAME, REL, DEI, CV, LO };

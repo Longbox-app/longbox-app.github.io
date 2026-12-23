@@ -351,14 +351,14 @@ let SCOV = null; const SCQ = [], SCRUN = { n: 0 };
 // Schlüssel: Reihen-id bzw. "f:" + Film-id (Filmplakate)
 function scLoad() {
   if (!SCOV) {
-    try { localStorage.removeItem('longbox-covers'); SCOV = JSON.parse(localStorage.getItem('longbox-covers2') || '{}'); } catch (e) { SCOV = {}; }
+    try { localStorage.removeItem('longbox-covers'); localStorage.removeItem('longbox-covers2'); SCOV = JSON.parse(localStorage.getItem('longbox-covers3') || '{}'); } catch (e) { SCOV = {}; }
     // Einmalig: leere Treffer vergessen (Filmplakate und Apple Books scheiterten vorher an der Browser-Sperre)
-    if (!localStorage.getItem('longbox-cv-wp')) { for (const k in SCOV) if (!SCOV[k].u) delete SCOV[k]; try { localStorage.setItem('longbox-covers2', JSON.stringify(SCOV)); localStorage.setItem('longbox-cv-wp', '1'); localStorage.setItem('longbox-cv-it2', '1'); } catch (e) { } }
-    if (!localStorage.getItem('longbox-cv-it2')) { for (const k in SCOV) if (!SCOV[k].u) delete SCOV[k]; try { localStorage.setItem('longbox-covers2', JSON.stringify(SCOV)); localStorage.setItem('longbox-cv-it2', '1'); } catch (e) { } }
+    if (!localStorage.getItem('longbox-cv-wp')) { for (const k in SCOV) if (!SCOV[k].u) delete SCOV[k]; try { localStorage.setItem('longbox-covers3', JSON.stringify(SCOV)); localStorage.setItem('longbox-cv-wp', '1'); localStorage.setItem('longbox-cv-it2', '1'); } catch (e) { } }
+    if (!localStorage.getItem('longbox-cv-it2')) { for (const k in SCOV) if (!SCOV[k].u) delete SCOV[k]; try { localStorage.setItem('longbox-covers3', JSON.stringify(SCOV)); localStorage.setItem('longbox-cv-it2', '1'); } catch (e) { } }
   }
   return SCOV;
 }
-function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() }; try { localStorage.setItem('longbox-covers2', JSON.stringify(C)); } catch (e) { } }
+function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() }; try { localStorage.setItem('longbox-covers3', JSON.stringify(C)); } catch (e) { } }
 // bilder.json: vom GitHub-Server geprüfte Bilder (tools/bilder.mjs), gehen vor jeder Suche auf dem Gerät
 // BIX: Schlüssel → Bild. Hat der Server das Bild gespiegelt (bilder.json m, Ordner cv/), wird die eigene Kopie genommen,
 // das Original bleibt als Ersatz (BIXR), falls die Kopie nicht lädt.
@@ -425,6 +425,7 @@ async function dnbSru(q) {
 // nimmt Band 1 das US-Cover; gibt es sie, bleibt ein Band ohne deutsches Cover gezeichnet (kein US-Cover für deutsche Bände).
 const imgOk = u => new Promise(res => { const im = new Image(); const tm = setTimeout(() => res(false), 8000); im.onload = () => { clearTimeout(tm); res(im.naturalWidth > 20); }; im.onerror = () => { clearTimeout(tm); res(false); }; im.src = u; });
 async function deCov(s, n) {
+  try { const b = deOf(s.id).flatMap(x => x.b).find(b => b.nn === n && b.c); if (b) return b.c; } catch (e) { }
   const fix = (K.DEI || {})[s.id + '#' + n];
   if (fix && await imgOk('https://portal.dnb.de/opac/mvb/cover?isbn=' + fix)) return 'https://portal.dnb.de/opac/mvb/cover?isbn=' + fix;
   dnbCov.any = 0; let u = '';
@@ -433,6 +434,10 @@ async function deCov(s, n) {
   if (u) return u;
   return n === 1 ? (BIX[s.id] || scFind(s, 1)) : '';
 }
+// Nur Comic-Verlage (Marvin: "Batman: Endgame" zeigte ein Eishockey-Buch gleichen Titels). Gleiche Regeln wie tools/bilder.mjs.
+const DEPUB = /panini|splitter|cross ?cult|carlsen|egmont|ehapa|dino|schreiber|skinless|dantes|hachette|altraverse|all verlag|toonfish|comicplus|salleck|bahoe|reprodukt|avant|ullstein|kult ?comics|popcom|manga cult|piredda|mycomics|eidalon|weissblech|finix|zwerchfell|epsilon|hethke|tokyopop/i;
+const DEISBN = /^978(3741|3957|3862|3866|3833|3899|3987|3962|3958|3966|3959|3551|3770|3756|3736|3939|3945|3964|3949|3910|3903|3946)/;
+const USPUB = /marvel|\bdc\b|dc comics|vertigo|wildstorm|image|dark horse|idw|boom|skybound|dynamite|titan|top shelf|oni|fantagraphics|aftershock|ghost machine|lucasfilm|del rey|abrams|pantheon|drawn|kodansha|viz|first second|mad cave|valiant|archie|zenescope|vault|black mask|humanoids|ahoy|awa|scout|source point|massive|tokyopop|yen press|seven seas|darkhorse/i;
 async function lobidCov(s, n) {
   if (!navigator.onLine) throw new Error('offline');
   const name = s.n.replace(/\s*\(.*\)/, ''), head = norm(name);
@@ -445,6 +450,7 @@ async function lobidCov(s, n) {
     if (n === 1 ? (num && num !== 1) : num !== n) continue;
     const isbn = (v.isbn || []).map(i => String(i).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i)); if (!isbn) continue;
     const pub = ((v.publication || [])[0] || {}).publishedBy || [];
+    if (!DEPUB.test(pub.join(' ')) && !DEISBN.test(isbn)) continue;
     H.push({ isbn, sc: (/panini/i.test(pub.join(' ')) ? 2 : 0) + (/^9783/.test(isbn) ? 1 : 0) + (num === n ? 1 : 0) });
   }
   H.sort((a, b) => b.sc - a.sc);
@@ -467,6 +473,7 @@ async function dnbCov(s, n) {
     const isbn = g('identifier').map(i => ((i.match(/97[89][\d-]{10,16}/) || [''])[0]).replace(/-/g, '')).find(i => /^97[89]\d{10}$/.test(i));
     if (!isbn) continue;
     const pub = g('publisher').join(' ');
+    if (!DEPUB.test(pub) && !DEISBN.test(isbn)) continue;
     H.push({ isbn, sc: (/panini/i.test(pub) ? 2 : 0) + (/^9783/.test(isbn) ? 1 : 0) + (v === n ? 1 : 0) });
   }
   H.sort((a, b) => b.sc - a.sc);
@@ -554,11 +561,11 @@ async function scFind(s, n = 1) {
   const NW = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   const volRe = new RegExp('(\\b(vol(ume)?|band|book|bd|nr)\\.?\\s*(' + n + (NW[n] ? '|' + NW[n] : '') + ')\\b)|#\\s*' + n + '\\b|^' + head.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+' + n + '\\b', 'i');
   const isVol = t => n === 1 ? !/\b(vol(ume)?|band|book)\.?\s*([2-9]|\d{2}|two|three|four|five)\b/i.test(t) : volRe.test(t);
-  const Q = 'https://openlibrary.org/search.json?limit=20&fields=title,cover_i,author_name,first_publish_year&';
+  const Q = 'https://openlibrary.org/search.json?limit=20&fields=title,cover_i,author_name,first_publish_year,publisher&';
   const au = s.au.map(a => norm(a).split(' ').pop());
   const auHit = d => (d.author_name || []).some(x => au.includes(norm(x).split(' ').pop()));
   const pick = j => {
-    const D = (j && j.docs || []).filter(d => d.cover_i && auHit(d) && norm(d.title).includes(head) && isVol(String(d.title).toLowerCase()));
+    const D = (j && j.docs || []).filter(d => d.cover_i && auHit(d) && (d.publisher || []).some(p => USPUB.test(p)) && norm(d.title).includes(head) && isVol(String(d.title).toLowerCase()));
     D.sort((a, b) => (auHit(b) - auHit(a)) || (n === 1 ? /\b(1|one|i)\b/.test(norm(b.title)) - /\b(1|one|i)\b/.test(norm(a.title)) : 0));
     return D[0] ? 'https://covers.openlibrary.org/b/id/' + D[0].cover_i + '-M.jpg' : '';
   };
@@ -572,7 +579,7 @@ async function scFind(s, n = 1) {
   // Zweiter Weg: Apple Books (DC, Marvel und Panini verkaufen dort ihre Sammelbände), Bild im Seitenverhältnis des Covers
   for (const term of [name + (n > 1 ? ' vol. ' + n : ''), name + (n > 1 ? ' ' + n : '')]) {
     const j = await itJ('https://itunes.apple.com/search?country=de&media=ebook&entity=ebook&limit=25&term=' + encodeURIComponent(term), 9000).catch(() => null);
-    const R = (j && j.results || []).filter(r => r.artworkUrl100 && au.some(x => norm(r.artistName || '').includes(x)) && norm(r.trackName || '').includes(head) && isVol(String(r.trackName).toLowerCase()));
+    const R = (j && j.results || []).filter(r => r.artworkUrl100 && (r.genres || []).some(g => /comic|graphic novel|manga/i.test(g)) && au.some(x => norm(r.artistName || '').includes(x)) && norm(r.trackName || '').includes(head) && isVol(String(r.trackName).toLowerCase()));
     R.sort((a, b) => (au.some(x => norm(b.artistName || '').includes(x)) - au.some(x => norm(a.artistName || '').includes(x))) || (/\b(vol|volume|band)\b/i.test(b.trackName) - /\b(vol|volume|band)\b/i.test(a.trackName)));
     if (R[0]) return R[0].artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');
   }

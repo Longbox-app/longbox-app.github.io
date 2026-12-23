@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const { serve, URL, BOOKS, CARDS } = require('./srv');
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER:', m); } };
-BOOKS.__olsearch = [{ title: 'Absolute Batman Vol. 1: The Zoo', cover_i: 4242, author_name: ['Scott Snyder'] }];
+BOOKS.__olsearch = [{ title: 'Absolute Batman Vol. 1: The Zoo', cover_i: 4242, publisher: ['DC Comics'], author_name: ['Scott Snyder'] }];
 BOOKS.__itunes = {
   'Thunderbolts*': [{ trackName: 'Thunderbolts*', releaseDate: '2025-05-01T07:00:00Z', artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/a/100x100bb.jpg' }],
   'WandaVision': [{ collectionName: 'WandaVision', releaseDate: '2021-01-15T08:00:00Z', artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/wv/100x100bb.jpg' }],
