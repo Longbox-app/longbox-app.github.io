@@ -12,7 +12,7 @@ vm.runInContext(fs.readFileSync(ROOT + 'katalog.js', 'utf8'), ctx);
 const K = ctx.window.KAT;
 const html = fs.readFileSync(ROOT + 'index.html', 'utf8');
 const grab = name => { const m = html.match(new RegExp('const ' + name + ' = (\\{[^\\n]*\\});')); return m ? vm.runInNewContext('(' + m[1] + ')') : {}; };
-const WPT = grab('WPT'), FEN = grab('FEN'), GST = grab('GST');
+const WPT = grab('WPT'), FEN = grab('FEN'), GST = grab('GST'), GWP = grab('GWP');
 
 const OUT = ROOT + 'bilder.json';
 const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
@@ -119,6 +119,8 @@ async function games() {
     for (const u of ['https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/' + app + '/header.jpg', 'https://cdn.akamai.steamstatic.com/steam/apps/' + app + '/header.jpg']) if (await imgOk(u)) { B[key] = u; return; }
     MISS.push(key);
   });
+  // Spiele ohne Steam-Fassung: Titelbild aus der englischen Wikipedia (GWP: Spiel-id → Artikel)
+  for (const [id, t] of Object.entries(GWP)) { const key = 'g:' + id; if (B[key]) continue; const u = await wpSum(t); if (u && await imgOk(u)) B[key] = u; else MISS.push(key); }
 }
 
 /* ---------- Comics: Open Library (US) und Nationalbibliothek/lobid (deutsch) ---------- */
@@ -198,6 +200,27 @@ function deVol(t, names) {
   }
   return { ok: 0, v: 0 };
 }
+// Google Books: Titelbild zu einer ISBN (nur wenn Google eins hat; bei 429 für den Rest des Laufs aus)
+let GBOFF = 0;
+async function gbImg(i) {
+  if (GBOFF > 2) return '';
+  try {
+    const r = await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + i, { headers: UA, signal: AbortSignal.timeout(15000) });
+    if (r.status === 429) { GBOFF++; return ''; }
+    if (!r.ok) return '';
+    const j = await r.json(), il = (((j.items || [])[0] || {}).volumeInfo || {}).imageLinks;
+    const u = il && (il.thumbnail || il.smallThumbnail); if (!u) return '';
+    return u.replace(/^http:/, 'https:').replace(/&edge=curl/, '').replace(/zoom=\d/, 'zoom=1');
+  } catch (e) { return ''; }
+}
+// Alle Quellen zu einer ISBN der Reihe nach, das erste Bild, das wirklich lädt
+async function isbnCover(i) {
+  const L = /^9783/.test(i) ? deUrls(i) : ['https://images.penguinrandomhouse.com/cover/' + i, 'https://covers.openlibrary.org/b/isbn/' + i + '-L.jpg?default=false'];
+  for (const u of L) if (await imgOk(u)) return u;
+  const g = await gbImg(i); if (g && await imgOk(g)) return g;
+  if (!/^9783/.test(i)) { const a = isbn10(i) ? 'https://images-na.ssl-images-amazon.com/images/P/' + isbn10(i) + '.01.LZZZZZZZ.jpg' : ''; if (a && await imgOk(a)) return a; }
+  return '';
+}
 // Cover-Adressen zu einer ISBN (wie tools/de.mjs): Nationalbibliothek, Amazon (ISBN-10), Open Library
 const isbn10 = i => { if (!/^978\d{10}$/.test(i)) return ''; const c = i.slice(3, 12); let t = 0; for (let k = 0; k < 9; k++) t += (10 - k) * +c[k]; const d = (11 - t % 11) % 11; return c + (d === 10 ? 'X' : d); };
 const deUrls = i => ['https://portal.dnb.de/opac/mvb/cover?isbn=' + i, ...(isbn10(i) ? ['https://images-na.ssl-images-amazon.com/images/P/' + isbn10(i) + '.01.LZZZZZZZ.jpg'] : []), 'https://covers.openlibrary.org/b/isbn/' + i + '-L.jpg?default=false'];
@@ -251,8 +274,7 @@ async function deCovers(s) {
     const seen = new Set();
     for (const h of L.sort((a, b) => b.sc - a.sc)) {
       if (seen.has(h.isbn)) continue; seen.add(h.isbn);
-      let ok = '';
-      for (const u of deUrls(h.isbn)) if (await imgOk(u)) { ok = u; break; }
+      const ok = await isbnCover(h.isbn);
       if (ok) { B[key] = ok; break; }
       if (seen.size >= 3) break;
     }
@@ -263,8 +285,8 @@ async function deCovers(s) {
 // Von Hand geprüfte Cover (katalog.js CV: Schlüssel → ISBN oder Bildadresse), gehen immer vor
 async function curated() {
   for (const [k, v] of Object.entries(K.CV || {})) {
-    const L = /^https?:/.test(v) ? [v] : /^9783/.test(v) ? ['https://portal.dnb.de/opac/mvb/cover?isbn=' + v] : ['https://images.penguinrandomhouse.com/cover/' + v, 'https://covers.openlibrary.org/b/isbn/' + v + '-L.jpg?default=false'];
-    let hit = ''; for (const u of L) if (await imgOk(u)) { hit = u; break; }
+    let hit = '';
+    if (/^https?:/.test(v)) { if (await imgOk(v)) hit = v; } else hit = await isbnCover(v);
     if (hit) B[k] = hit; else LOG.push('Von Hand eingetragenes Cover lädt nicht: ' + k + ' ' + v);
   }
 }

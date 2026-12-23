@@ -42,7 +42,26 @@ export const coverUrls = i => ['https://portal.dnb.de/opac/mvb/cover?isbn=' + i,
 async function imgOk(url) {
   try { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15000), redirect: 'follow' }); if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return false; return (await r.arrayBuffer()).byteLength > 1500; } catch (e) { return false; }
 }
-async function coverOf(i) { for (const u of coverUrls(i)) if (await imgOk(u)) return u; return ''; }
+// Google Books (ohne Schlüssel; bei wiederholtem 429 für den Rest des Laufs aus)
+let GBOFF = 0; export const SRC = { dnb: 0, google: 0, amazon: 0, ol: 0 };
+async function gbImg(i) {
+  if (GBOFF > 2) return '';
+  try {
+    const r = await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + i, { headers: UA, signal: AbortSignal.timeout(15000) });
+    if (r.status === 429) { GBOFF++; return ''; }
+    if (!r.ok) return '';
+    const j = await r.json(), il = (((j.items || [])[0] || {}).volumeInfo || {}).imageLinks, u = il && (il.thumbnail || il.smallThumbnail);
+    return u ? u.replace(/^http:/, 'https:').replace(/&edge=curl/, '').replace(/zoom=\d/, 'zoom=1') : '';
+  } catch (e) { return ''; }
+}
+async function coverOf(i) {
+  const [dnb, amz, ol] = coverUrls(i).length === 3 ? coverUrls(i) : [coverUrls(i)[0], '', coverUrls(i)[1]];
+  if (await imgOk(dnb)) { SRC.dnb++; return dnb; }
+  const g = await gbImg(i); if (g && await imgOk(g)) { SRC.google++; return g; }
+  if (await imgOk(ol)) { SRC.ol++; return ol; }
+  if (amz && await imgOk(amz)) { SRC.amazon++; return amz; }
+  return '';
+}
 export function volNo(s) {
   const t = String(s || '');
   const m = t.match(/(?:band|bd\.?|teil|vol\.?|nr\.?|#)\s*(\d{1,3})\b/i) || t.match(/(?:^|[|;\s])(\d{1,3})(?:\s*$|\s*[|;])/);
@@ -109,12 +128,14 @@ if (process.argv[1] && process.argv[1].endsWith('de.mjs')) {
   LOG.push('gelesen ' + all.length + ', Reihen ' + s.length + ', Bände ' + nb + ', davon mit Nummer ' + nn + ', Katalog-Reihen ' + s.filter(x => x.sid).length);
   for (const x of s) for (const b of x.b) { if (!b.x) delete b.x; if (!b.v || /panini/i.test(b.v)) delete b.v; if (!b.n) { const m = String(b.x || '').match(/^(?:bd\.?|band)\s*(\d{1,3})\b/i); if (m) b.n = +m[1]; else delete b.n; } }
   // Cover je Band prüfen (Marvin: Cover sind das Wichtigste). Gefundenes aus dem letzten Lauf bleibt, Fehlendes höchstens alle 3 Tage neu.
-  let old = {}; try { for (const x of JSON.parse(fs.readFileSync(ROOT + 'de.json', 'utf8')).s || []) for (const b of x.b) if (b.c || b.cn) old[b.isbn] = { c: b.c, cn: b.cn }; } catch (e) { }
+  // cvv = Stand der Bildquellen: kommt eine neue Quelle dazu, wird alles ohne Cover sofort neu gesucht
+  const CVV = 2; let old = {}, oldv = 0; try { const o = JSON.parse(fs.readFileSync(ROOT + 'de.json', 'utf8')); oldv = o.cvv || 1; for (const x of o.s || []) for (const b of x.b) if (b.c || b.cn) old[b.isbn] = { c: b.c, cn: oldv === CVV ? b.cn : '' }; } catch (e) { }
   const today = now.toISOString().slice(0, 10), ago3 = new Date(now - 3 * 864e5).toISOString().slice(0, 10), todo = [];
   for (const x of s) for (const b of x.b) { const o = old[b.isbn]; if (o && o.c) b.c = o.c; else if (o && o.cn && o.cn > ago3) b.cn = o.cn; else todo.push(b); }
-  const DL = Date.now() + 18 * 60e3; let i = 0, hit = 0;
-  await Promise.all(Array.from({ length: 6 }, async () => { while (i < todo.length && Date.now() < DL) { const b = todo[i++]; const c = await coverOf(b.isbn); if (c) { b.c = c; hit++; } else b.cn = today; } }));
+  const DL = Date.now() + 20 * 60e3; let i = 0, hit = 0;
+  await Promise.all(Array.from({ length: 10 }, async () => { while (i < todo.length && Date.now() < DL) { const b = todo[i++]; const c = await coverOf(b.isbn); if (c) { b.c = c; hit++; } else b.cn = today; } }));
+  LOG.push('Quellen: ' + JSON.stringify(SRC) + (GBOFF > 2 ? ' (Google Books abgeschaltet, 429)' : ''));
   LOG.push('Cover geprüft ' + Math.min(i, todo.length) + ' von ' + todo.length + ', gefunden ' + hit + ', mit Cover insgesamt ' + s.reduce((a, x) => a + x.b.filter(b => b.c).length, 0));
-  fs.writeFileSync(ROOT + 'de.json', JSON.stringify({ at: now.toISOString().slice(0, 10), s, log: LOG, raw: RAW }) + '\n');
+  fs.writeFileSync(ROOT + 'de.json', JSON.stringify({ at: now.toISOString().slice(0, 10), cvv: CVV, s, log: LOG, raw: RAW }) + '\n');
   console.log(LOG.join('\n'));
 }

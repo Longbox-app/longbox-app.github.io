@@ -213,7 +213,7 @@ window.KAT = (function () {
     ['gij-duke', 'Duke', 'sky', 'energon', 'gijoe', 'Joshua Williamson,Tom Reilly', '', '1'],
     ['gij-cobra', 'Cobra Commander', 'sky', 'energon', 'gijoe', 'Joshua Williamson,Andrea Milana', '', '1'],
     ['gij-scarlett', 'Scarlett', 'sky', 'energon', 'gijoe', 'Kelly Thompson,Marco Ferrari', '', '1'],
-    ['gij-destro', 'Destro', 'sky', 'energon', 'gijoe', 'Adam Gorham', '', '1'],
+    ['gij-destro', 'Destro', 'sky', 'energon', 'gijoe', 'Dan Watters,Andrei Bressan', '', '1'],
     ['mask-sky', 'M.A.S.K.', 'sky', 'energon', '', 'Dan Watters,Pye Parr', 'MASK', ''],
     // IDW: Teenage Mutant Ninja Turtles, deutsch bei Splitter
     ['tmnt-coll', 'Teenage Mutant Ninja Turtles Splitter Collection', 'idw', '', 'tmnt', 'Kevin Eastman,Tom Waltz', 'TMNT Splitter Collection,Splitter Collection', 'e'],
@@ -739,7 +739,10 @@ window.KAT = (function () {
     'jl-tower-babel': '9781563897276', 'sw-aphra': '9781302906771', 'avp-marvel': '9781506716145', 'ff-galactus': '9781302964832',
     // 22.12.2026 per Websuche geprüft (Ausgaben, die Penguin Random House führt)
     'bm-nml': '9781779513229', 'sp-life-story': '9781302917333', 'sm-whatever': '9781779504890', 'ss-black': '9781302927844',
-    'ww-perez': '9781779511553', 'punisher-wbf': '9781302964795'
+    'ww-perez': '9781779511553', 'punisher-wbf': '9781302964795',
+    // 23.12.2026 per Websuche geprüft
+    'gij-destro': '9781534357686', 'echo': '9781302930264', 'wonder-man': '9781302954543', 'ds-tt': '9780785184546',
+    'tmnt-coll': '9781631401114', 'tmnt-coll#2@de': '9783987212017', 'tmnt-coll#3@de': '9783987212024', 'tmnt-coll#4@de': '9783987212031', 'tmnt-coll#6@de': '9783987212055', 'tmnt-coll#8@de': '9783987212079'
   };
   const DEI = {
     'cap-zdarsky#1': '9783741646560',
