@@ -200,9 +200,21 @@ function deVol(t, names) {
   }
   return { ok: 0, v: 0 };
 }
+// Google Books direkt über die Cover-Adresse (ohne Such-Schnittstelle, die vom Server aus 429 liefert).
+// Fehlt das Cover, liefert Google ein Platzhalterbild: einmal mit einer Unsinns-ISBN holen und vergleichen.
+let GBPH = null;
+async function gbBytes(u) { try { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(15000), redirect: 'follow' }); if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return null; return Buffer.from(await r.arrayBuffer()); } catch (e) { return null; } }
+const gbUrl = i => 'https://books.google.com/books/content?vid=ISBN' + i + '&printsec=frontcover&img=1&zoom=1&fife=w480';
+async function gbDirect(i) {
+  if (GBPH === null) { const p = await gbBytes(gbUrl('9780000000002')); GBPH = p ? p : false; }
+  const b = await gbBytes(gbUrl(i)); if (!b || b.length < 1500) return '';
+  if (GBPH && b.length === GBPH.length && b.equals(GBPH)) return '';
+  return gbUrl(i);
+}
 // Google Books: Titelbild zu einer ISBN (nur wenn Google eins hat; bei 429 für den Rest des Laufs aus)
 let GBOFF = 0;
-async function gbImg(i) {
+async function gbImg(i) { const u = await gbApi(i); return u || gbDirect(i); }
+async function gbApi(i) {
   if (GBOFF > 2) return '';
   try {
     const r = await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + i, { headers: UA, signal: AbortSignal.timeout(15000) });

@@ -42,9 +42,21 @@ export const coverUrls = i => ['https://portal.dnb.de/opac/mvb/cover?isbn=' + i,
 async function imgOk(url) {
   try { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15000), redirect: 'follow' }); if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return false; return (await r.arrayBuffer()).byteLength > 1500; } catch (e) { return false; }
 }
+// Google Books direkt über die Cover-Adresse (ohne Such-Schnittstelle, die vom Server aus 429 liefert).
+// Fehlt das Cover, liefert Google ein Platzhalterbild: einmal mit einer Unsinns-ISBN holen und vergleichen.
+let GBPH = null;
+async function gbBytes(u) { try { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(15000), redirect: 'follow' }); if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return null; return Buffer.from(await r.arrayBuffer()); } catch (e) { return null; } }
+const gbUrl = i => 'https://books.google.com/books/content?vid=ISBN' + i + '&printsec=frontcover&img=1&zoom=1&fife=w480';
+async function gbDirect(i) {
+  if (GBPH === null) { const p = await gbBytes(gbUrl('9780000000002')); GBPH = p ? p : false; }
+  const b = await gbBytes(gbUrl(i)); if (!b || b.length < 1500) return '';
+  if (GBPH && b.length === GBPH.length && b.equals(GBPH)) return '';
+  return gbUrl(i);
+}
 // Google Books (ohne Schlüssel; bei wiederholtem 429 für den Rest des Laufs aus)
 let GBOFF = 0; export const SRC = { dnb: 0, google: 0, amazon: 0, ol: 0 };
-async function gbImg(i) {
+async function gbImg(i) { const u = await gbApi(i); return u || gbDirect(i); }
+async function gbApi(i) {
   if (GBOFF > 2) return '';
   try {
     const r = await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + i, { headers: UA, signal: AbortSignal.timeout(15000) });
@@ -129,7 +141,7 @@ if (process.argv[1] && process.argv[1].endsWith('de.mjs')) {
   for (const x of s) for (const b of x.b) { if (!b.x) delete b.x; if (!b.v || /panini/i.test(b.v)) delete b.v; if (!b.n) { const m = String(b.x || '').match(/^(?:bd\.?|band)\s*(\d{1,3})\b/i); if (m) b.n = +m[1]; else delete b.n; } }
   // Cover je Band prüfen (Marvin: Cover sind das Wichtigste). Gefundenes aus dem letzten Lauf bleibt, Fehlendes höchstens alle 3 Tage neu.
   // cvv = Stand der Bildquellen: kommt eine neue Quelle dazu, wird alles ohne Cover sofort neu gesucht
-  const CVV = 2; let old = {}, oldv = 0; try { const o = JSON.parse(fs.readFileSync(ROOT + 'de.json', 'utf8')); oldv = o.cvv || 1; for (const x of o.s || []) for (const b of x.b) if (b.c || b.cn) old[b.isbn] = { c: b.c, cn: oldv === CVV ? b.cn : '' }; } catch (e) { }
+  const CVV = 3; let old = {}, oldv = 0; try { const o = JSON.parse(fs.readFileSync(ROOT + 'de.json', 'utf8')); oldv = o.cvv || 1; for (const x of o.s || []) for (const b of x.b) if (b.c || b.cn) old[b.isbn] = { c: b.c, cn: oldv === CVV ? b.cn : '' }; } catch (e) { }
   const today = now.toISOString().slice(0, 10), ago3 = new Date(now - 3 * 864e5).toISOString().slice(0, 10), todo = [];
   for (const x of s) for (const b of x.b) { const o = old[b.isbn]; if (o && o.c) b.c = o.c; else if (o && o.cn && o.cn > ago3) b.cn = o.cn; else todo.push(b); }
   const DL = Date.now() + 20 * 60e3; let i = 0, hit = 0;
