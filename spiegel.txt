@@ -1,7 +1,7 @@
 
-added 6 packages in 2s
+added 6 packages in 1s
 
 3 packages are looking for funding
   run `npm fund` for details
-
-Gespiegelt: 174 neu, 746 vorhanden, 0 nicht ladbar, 495 gelöscht
+abs-superman#1@de: HTTP 404 https://portal.dnb.de/opac/mvb/cover?isbn=9783741652318
+Gespiegelt: 90 neu, 857 vorhanden, 1 nicht ladbar, 503 gelöscht

@@ -1,12 +1,13 @@
-Filme fertig nach 12 s
-Spiele fertig nach 12 s
+Filme fertig nach 13 s
+Spiele fertig nach 13 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
-Aus de.json übernommen: 281 deutsche Cover
-Zeit abgelaufen bei hyde-street
-Comics fertig nach 1836 s
+Aus de.json übernommen: 284 deutsche Cover
+Zeit abgelaufen bei rocketfellers
+Comics fertig nach 1835 s
 
 Ohne Bild (Stand 2026-12-23):
+abs-catwoman (deutsch Band 1) Absolute Catwoman
 abs-ev (US) Absolute Evil
 abs-ga (deutsch Band 1) Absolute Green Arrow
 annihilation (deutsch Band 1) Annihilation
@@ -21,15 +22,11 @@ bm-three-jokers (deutsch Band 1) Batman: Three Jokers
 bm-white-knight (deutsch Band 1) Batman: White Knight
 bm-zero-year (deutsch Band 1) Batman: Zero Year
 bp-hudlin (deutsch Band 1) Black Panther: Wer ist Black Panther?
-bp-priest (deutsch Band 1) Black Panther (Christopher Priest)
-cap-death (US) Captain America: Der Tod von Captain America
-cap-winter-soldier (US) Captain America: Der Winter-Soldat
 civil-war (deutsch Band 1) Civil War
 clayface-sl (US) Batman: Clayface
 clayface-sl (deutsch Band 1) Batman: Clayface
 dceased (deutsch Band 1) DCeased
 dd-bendis (deutsch Band 1) Daredevil (Bendis/Maleev)
-dd-born-again (deutsch Band 1) Daredevil: Born Again
 dd-miller (deutsch Band 1) Daredevil (Frank Miller)
 dd-zdarsky (deutsch Band 1) Daredevil (Chip Zdarsky)
 deadpool-kills (US) Deadpool killt das Marvel-Universum
@@ -58,7 +55,6 @@ mk-ellis (deutsch Band 1) Moon Knight (Warren Ellis)
 penguin-king (US) The Penguin (Tom King)
 penguin-king (deutsch Band 1) The Penguin (Tom King)
 punisher-ennis (deutsch Band 1) Punisher (Garth Ennis)
-saga (deutsch Band 1) Saga
 sm-death (deutsch Band 1) Der Tod von Superman
 sm-for-all-seasons (deutsch Band 1) Superman: For All Seasons
 sm-up-in-the-sky (deutsch Band 1) Superman: Up in the Sky
@@ -74,9 +70,9 @@ sw-mando-comic (deutsch Band 1) The Mandalorian (Comic)
 sw-marvel-aaron (US) Star Wars (Jason Aaron)
 sw-thrawn (deutsch Band 1) Thrawn (Roman)
 sw-vader-gillen (deutsch Band 1) Darth Vader (Kieron Gillen)
-thor-aaron (US) Thor: Gott des Donners
 thunderbolts (deutsch Band 1) Thunderbolts
 tmnt-coll (deutsch Band 1) Teenage Mutant Ninja Turtles Splitter Collection
+ult-hawkeye (US) Ultimate Hawkeye
 ult-invasion (deutsch Band 1) Ultimate Invasion
 ultimates-millar (deutsch Band 1) The Ultimates (Mark Millar)
 venom-cates (deutsch Band 1) Venom (Donny Cates)
