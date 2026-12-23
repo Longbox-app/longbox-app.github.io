@@ -1,0 +1,45 @@
+// Suchfilter: Verlag, Linie, Autor oder Zeichner
+const { chromium } = require('playwright');
+const fs = require('fs');
+const { serve, URL } = require('./srv');
+const R = __dirname + '/../';
+(async () => {
+  const br = await chromium.launch();
+  const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await serve(ctx, { de: JSON.parse(fs.readFileSync(R + 'de.json', 'utf8')) });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto(URL); await p.waitForTimeout(1000);
+  let ok = 0, bad = 0; const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER: ' + m); } };
+  await p.click('button[data-a="such"]'); await p.waitForTimeout(200);
+  t(await p.locator('button[data-a="sfo"]').count() === 3, 'drei Filterfelder');
+  await p.click('button[data-a="sfo"][data-v="p"]'); await p.waitForTimeout(150);
+  t(await p.locator('button[data-a="sfs"][data-v="p|ghost"]').count() === 1, 'Ghost Machine in der Verlagsliste');
+  await p.click('button[data-a="sfs"][data-v="p|ghost"]'); await p.waitForTimeout(200);
+  let tx = await p.locator('#sr').innerText();
+  t(/Geiger/.test(tx) && /Trillion Dollar Kid/.test(tx) && !/Batman/.test(tx), 'Verlag Ghost Machine zeigt nur dessen Serien');
+  await p.click('button[data-a="sfo"][data-v="l"]'); await p.waitForTimeout(150);
+  await p.click('button[data-a="sfs"][data-v="l|midnight"]'); await p.waitForTimeout(150);
+  t(/Keine Serie passt/.test(await p.locator('#sr').innerText()), 'Ghost Machine + Midnight: nichts');
+  await p.click('button[data-a="sfo"][data-v="p"]'); await p.click('button[data-a="sfs"][data-v="p|"]'); await p.waitForTimeout(150);
+  tx = await p.locator('#sr').innerText();
+  t(/3 Serien/.test(tx) && /Midnight Spider-Man/.test(tx), 'Linie Midnight: 3 Serien');
+  await p.click('button[data-a="sfx"]'); await p.waitForTimeout(150);
+  await p.click('button[data-a="sfo"][data-v="a"]'); await p.waitForTimeout(150);
+  await p.fill('#sfq', 'snyder'); await p.waitForTimeout(100);
+  t(await p.locator('#sfl button[data-v="a|Scott Snyder"]').count() === 1, 'Person suchen: Scott Snyder');
+  await p.click('#sfl button[data-v="a|Scott Snyder"]'); await p.waitForTimeout(150);
+  tx = await p.locator('#sr').innerText();
+  t(/Absolute Batman/.test(tx) && /Absolute Catwoman/.test(tx) && !/Midnight/.test(tx), 'Scott Snyder: seine Serien');
+  await p.fill('#sq', 'absolute'); await p.waitForTimeout(150);
+  tx = await p.locator('#sr').innerText();
+  t(/Absolute Batman/.test(tx) && !/Batman: Endgame/.test(tx), 'Suchwort plus Person');
+  await p.screenshot({ path: '/tmp/sf.png' });
+  await p.click('button[data-a="sfx"]'); await p.fill('#sq', 'hickman'); await p.waitForTimeout(150);
+  t(await p.locator('#sr button[data-a="sfs"][data-v="a|Jonathan Hickman"]').count() === 1, 'Normale Suche zeigt Person');
+  await p.click('#sr button[data-a="sfs"][data-v="a|Jonathan Hickman"]'); await p.waitForTimeout(150);
+  t(await p.evaluate(() => U.sf.a === 'Jonathan Hickman') && /Midnight X-Men/.test(await p.locator('#sr').innerText()), 'Person antippen filtert');
+  for (const w of [320, 390]) { await p.setViewportSize({ width: w, height: 800 }); await p.click('button[data-a="sfo"][data-v="l"]'); t(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'kein Querscrollen ' + w); await p.click('button[data-a="sfo"][data-v="l"]'); }
+  t(!errs.length, 'keine JS-Fehler ' + errs.join(' | '));
+  console.log(ok + ' ok, ' + bad + ' Fehler');
+  await br.close();
+})();

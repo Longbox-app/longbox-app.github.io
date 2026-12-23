@@ -10,7 +10,7 @@ window.KAT = (function () {
   };
   const LINE = {
     absolute: 'Absolute Universe', ultimate: 'Ultimate Universe (2024)', blacklabel: 'DC Black Label', elseworlds: 'Elseworlds',
-    rebirth: 'DC Rebirth', new52: 'New 52', krakoa: 'X-Men: Krakoa', ultimate00: 'Ultimate Marvel (2000)', highrepublic: 'Die Hohe Republik', roman: 'Roman', energon: 'Energon Universe', midnight: 'Midnight Universe'
+    rebirth: 'DC Rebirth', new52: 'New 52', krakoa: 'X-Men: Krakoa', ultimate00: 'Ultimate Marvel (2000)', highrepublic: 'Die Hohe Republik', roman: 'Roman', energon: 'Energon Universe', midnight: 'Midnight Universe', nextlevel: 'DC Next Level'
   };
   // [id, Name, Verlag, Linie, Figuren, Autoren, Aliasnamen, Merkmale]
   const S = [
@@ -23,6 +23,12 @@ window.KAT = (function () {
     ['abs-gl', 'Absolute Green Lantern', 'dc', 'absolute', 'greenlantern', 'Al Ewing,Jahnoy Lindsay', '', 'e'],
     ['abs-ev', 'Absolute Evil', 'dc', 'absolute', 'batman,superman,wonderwoman', 'Scott Snyder', '', ''],
     ['abs-ga', 'Absolute Green Arrow', 'dc', 'absolute', 'greenarrow', '', '', 'e'],
+    // 23.12.2026 per Websuche ergänzt (Marvin: alle Serien einer Linie)
+    ['abs-catwoman', 'Absolute Catwoman', 'dc', 'absolute', 'catwoman', 'Che Grayson,Scott Snyder,Bengal', '', ''],
+    // DC Next Level (seit September 2026)
+    ['nl-legion', 'Legion of Super-Heroes (2026)', 'dc', 'nextlevel', '', 'Joshua Williamson,Hayden Sherman', '', 'e'],
+    ['nl-titans', 'Teen Titans (2026)', 'dc', 'nextlevel', '', 'Kyle Higgins,Daniele Di Nicuolo', '', 'e'],
+    ['nl-doom', 'The Doom Patrol (2026)', 'dc', 'nextlevel', '', 'Darcy Van Poelgeest,Niko Henrichon', '', 'e'],
     // DC: Batman
     ['bm-year-one', 'Batman: Das erste Jahr', 'dc', '', 'batman,gordon', 'Frank Miller,David Mazzucchelli', 'Batman Year One,Das erste Jahr', 'e,k,1'],
     ['bm-long-halloween', 'Batman: The Long Halloween', 'dc', '', 'batman,catwoman,twoface,joker', 'Jeph Loeb,Tim Sale', 'Long Halloween,Ein langer Halloween', 'e,k,1'],
@@ -92,6 +98,8 @@ window.KAT = (function () {
     ['ult-bp', 'Ultimate Black Panther', 'marvel', 'ultimate', 'blackpanther', 'Bryan Hill,Stefano Caselli', '', ''],
     ['ult-wolverine', 'Ultimate Wolverine', 'marvel', 'ultimate', 'wolverine', 'Chris Condon,Alessandro Cappuccio', '', ''],
     ['ult-invasion', 'Ultimate Invasion', 'marvel', 'ultimate', 'ironman', 'Jonathan Hickman,Bryan Hitch', '', '1'],
+    ['ult-hawkeye', 'Ultimate Hawkeye', 'marvel', 'ultimate', 'hawkeye', 'Deniz Camp,Juan Frigeri', '', '1'],
+    ['ult-endgame', 'Ultimate Endgame', 'marvel', 'ultimate', '', 'Deniz Camp,Jonas Scharf,Terry Dodson', '', '1'],
     // Marvel: Midnight Universe (Horror-Linie, seit 7.10.2026, noch nicht auf Deutsch)
     ['mid-xmen', 'Midnight X-Men', 'marvel', 'midnight', 'xmen', 'Jonathan Hickman,Matteo Della Fonte', '', 'e'],
     ['mid-spider', 'Midnight Spider-Man', 'marvel', 'midnight', 'spiderman', 'Phillip Kennedy Johnson,Scie Tronc', '', 'e'],
@@ -226,6 +234,7 @@ window.KAT = (function () {
     ['rook-exodus', 'Rook: Exodus', 'ghost', '', '', 'Geoff Johns,Jason Fabok', 'Rook Exodus', 'e'],
     ['redcoat', 'Redcoat', 'ghost', '', '', 'Geoff Johns,Bryan Hitch', '', ''],
     ['hyde-street', 'Hyde Street', 'ghost', '', '', 'Geoff Johns,Ivan Reis', '', ''],
+    ['trillion-kid', 'The Trillion Dollar Kid', 'ghost', '', '', 'Geoff Johns,Peter J. Tomasi,Stefano Simeone', '', ''],
     ['rocketfellers', 'The Rocketfellers', 'ghost', '', '', 'Peter J. Tomasi,Francis Manapul', 'Rocketfellers', ''],
     ['hellboy', 'Hellboy', 'dh', '', 'hellboy', 'Mike Mignola', '', 'k'],
     ['umbrella', 'The Umbrella Academy', 'dh', '', 'umbrella', 'Gerard Way,Gabriel Bá', 'Umbrella Academy', 'k'],

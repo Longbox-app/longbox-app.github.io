@@ -299,7 +299,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(() => kvSet('state', S
 
 /* ========== Symbole ========== */
 const IC = {
-  chev: '<path d="M9 5l7 7-7 7"/>', back: '<path d="M15 5l-7 7 7 7"/>', scan: '<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 8v8M10 8v8M13 8v8M16 8v8"/>',
+  down: '<path d="M6 9l6 6 6-6"/>', chev: '<path d="M9 5l7 7-7 7"/>', back: '<path d="M15 5l-7 7 7 7"/>', scan: '<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 8v8M10 8v8M13 8v8M16 8v8"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   box: '<path d="M3 8h18v12H3zM3 8l2-4h14l2 4M9 12h6"/>', stack: '<path d="M4 6h16M4 12h16M4 18h16"/>', film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
   spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>', heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
@@ -960,7 +960,7 @@ VIEWS.kat = v => {
   const fl = filmsFor([s.id], s.ch, 4), r = recs([[s.id, 1, s.n]], [], 8);
   const tg = [s.f.includes('e') ? 'Guter Einstieg' : '', s.f.includes('k') ? 'Klassiker' : '', s.f.includes('1') ? 'Abgeschlossen' : ''].filter(Boolean);
   return `${hero(cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 150, 225, 'big'), esc(pubName(s.pub)) + (s.line ? ' · ' + esc(K.LINE[s.line]) : ''), s.n, esc(s.au.join(', ')), `<button class="btn" data-a="addser" data-v="${s.id}">Habe ich</button>${heartB('wser', s.id, !!w)}`)}
-  ${folBtn(s.id)}${folOn(s.id) ? (setTimeout(relRun, 50), '') : ''}
+  ${folBtn(s.id)}${folOn(s.id) ? (setTimeout(relRun, 50), '') : ''}${lnLink(s)}
   ${tg.length ? `<div class="row" style="flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px">${tg.map(t => `<span class="pill l">${t}</span>`).join('')}</div>` : ''}${w ? '<div class="xs mut" style="text-align:center;margin-top:8px">Auf der Wunschliste</div>' : ''}
   ${deKat(s.id)}
   ${folOn(s.id) ? relRows(s.id) : ''}
@@ -1204,6 +1204,66 @@ function loRow() {
   const L = (K.LO || []).slice().sort((a, b) => (loCnt(b) > 0 && loCnt(b) < b.it.length ? 1 : 0) - (loCnt(a) > 0 && loCnt(a) < a.it.length ? 1 : 0)).slice(0, 3);
   return L.length ? `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">Leseordnungen</h2><button class="lk" data-a="lo">Alle ${(K.LO || []).length}</button></div><div class="sub">Große Ereignisse in der richtigen Reihenfolge</div><div class="card sh" style="padding:4px 14px">${L.map(loCard).join('')}</div></div>` : '';
 }
+/* ---------- Linien und Universen: alle Serien, die zusammengehören (Marvin: "Midnight-Serien alle auflisten, auch bei den anderen") ---------- */
+// [Linie (K.LINE-Schlüssel oder pub:<Verlag>), Verlag, Zeitraum, läuft (1) oder abgeschlossen (0), Beschreibung]
+const LINF = [
+  ['midnight', 'marvel', 'seit Oktober 2026', 1, 'Marvels Horror-Universum: X-Men, Spider-Man und Fantastic Four als düstere Albtraum-Versionen.'],
+  ['ultimate', 'marvel', '2023 bis 2026', 0, 'Das neue Ultimate-Universum (Erde-6160) von Jonathan Hickman. Endete im April 2026 mit Ultimate Endgame.'],
+  ['krakoa', 'marvel', '2019 bis 2024', 0, 'Die X-Men gründen auf der lebenden Insel Krakoa einen eigenen Staat.'],
+  ['ultimate00', 'marvel', '2000 bis 2015', 0, 'Das erste Ultimate-Universum: die Helden modern neu erzählt.'],
+  ['absolute', 'dc', 'seit Oktober 2024', 1, 'DCs große Helden neu gedacht, ohne ihre gewohnten Vorteile. Startete mit Batman, Superman und Wonder Woman.'],
+  ['nextlevel', 'dc', 'seit September 2026', 1, 'Neue Teamserien im normalen DC-Universum: Legion, Teen Titans, Doom Patrol.'],
+  ['blacklabel', 'dc', 'seit 2018', 1, 'Geschichten für Erwachsene, außerhalb der laufenden Handlung.'],
+  ['elseworlds', 'dc', 'seit 1989', 1, 'Was-wäre-wenn-Geschichten mit bekannten DC-Helden.'],
+  ['rebirth', 'dc', '2016 bis 2020', 0, 'DCs Neustart nach New 52.'],
+  ['new52', 'dc', '2011 bis 2016', 0, 'DCs kompletter Neustart mit 52 neuen Serien.'],
+  ['highrepublic', 'starwars', 'seit 2021', 1, 'Star Wars 200 Jahre vor den Filmen, zur Blütezeit der Jedi.'],
+  ['energon', 'sky', 'seit 2023', 1, 'Transformers, G.I. Joe, Void Rivals und M.A.S.K. in einem gemeinsamen Universum von Skybound.'],
+  ['pub:ghost', 'ghost', 'seit 2023', 1, 'Das Studio von Geoff Johns und Freunden mit eigenen, verbundenen Welten.']
+];
+const lnName = l => l.startsWith('pub:') ? pubName(l.slice(4)) : K.LINE[l] || l;
+const lnSer = l => K.SER.filter(s => l.startsWith('pub:') ? s.pub === l.slice(4) : s.line === l);
+// Stand je Serie: in der Sammlung, nächster angekündigter Band, auf Deutsch erschienen
+function lnStat(s, own) {
+  const g = groups()[s.id], td = today();
+  if (g) return g.items.length + (g.items.length === 1 ? ' Band hast du' : ' Bände hast du');
+  const r = (K.REL || []).filter(r => r.s === s.id && r.d >= td && (r.l === 'us') === !edDe()).sort((a, b) => a.d < b.d ? -1 : 1)[0];
+  if (r) { const [y, mo, d] = r.d.split('-'); return (r.n ? 'Band ' + r.n : 'Neu') + ' · ' + (r.m ? +mo + '/' + y : +d + '.' + +mo + '.' + y); }
+  let de = []; try { de = deOf(s.id).flatMap(x => x.b); } catch (e) { }
+  if (de.length) { const n = new Set(de.map(b => b.nn || b.n).filter(Boolean)).size || de.length; return n + (n === 1 ? ' Band' : ' Bände') + ' auf Deutsch'; }
+  return enOnly(s.id) ? 'Bisher nur auf Englisch' : (s.f.includes('1') ? 'Abgeschlossen' : '');
+}
+const lnTile = s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${esc(lnStat(s))}</div></button>`;
+function lnCard(L) {
+  const [l, , zeit, on] = L, A = lnSer(l), own = ownSer(), h = A.filter(s => own.has(s.id)).length;
+  return `<button class="card row" data-a="ln" data-v="${l}" style="width:100%;gap:12px;text-align:left;border:none;color:inherit;margin-top:10px;align-items:center">
+    <div class="row" style="gap:0;flex:none">${A.slice(0, 3).map((s, i) => `<div style="margin-left:${i ? -22 : 0}px;position:relative;z-index:${3 - i}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 44, 66)}</div>`).join('')}</div>
+    <div class="grow"><div class="b">${esc(lnName(l))}</div><div class="xs mut">${A.length} Serien · ${esc(zeit)}${h ? ' · ' + h + ' hast du' : ''}</div>${on ? '<div class="xs" style="color:var(--acc);font-weight:700;margin-top:2px">Läuft</div>' : ''}</div>${ico('chev', 16)}</button>`;
+}
+VIEWS.lns = () => {
+  const f = U.lnf || '', L = LINF.filter(x => lnSer(x[0]).length && (!f || (f === 'x' ? !['marvel', 'dc'].includes(x[1]) : x[1] === f)));
+  const on = L.filter(x => x[3]), off = L.filter(x => !x[3]);
+  return `<h1 style="margin-top:4px">Linien und Universen</h1><div class="xs mut">Alle Serien, die zusammengehören</div>
+  <div class="chips" style="margin-top:14px">${[['', 'Alle'], ['marvel', 'Marvel'], ['dc', 'DC'], ['x', 'Weitere']].map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-a="lnf" data-v="${k}">${n}</button>`).join('')}</div>
+  ${on.length ? `<div class="sec"><h2>Laufen gerade</h2>${on.map(lnCard).join('')}</div>` : ''}
+  ${off.length ? `<div class="sec"><h2>Abgeschlossen</h2>${off.map(lnCard).join('')}</div>` : ''}`;
+};
+VIEWS.ln = v => {
+  const L = LINF.find(x => x[0] === v.id) || [v.id, '', '', 0, ''], A = lnSer(v.id), own = ownSer(), h = A.filter(s => own.has(s.id)).length;
+  const fol = S.set.fol || [], allF = A.every(s => fol.includes(s.id));
+  // Einstieg zuerst, dann laufende Serien, Einzelbände und Abgeschlossenes zum Schluss
+  const run = A.filter(s => !s.f.includes('1')), one = A.filter(s => s.f.includes('1'));
+  return `<div class="kick" style="margin-top:6px">${esc(pubName(L[1] || (A[0] || {}).pub || ''))} · ${esc(L[2])}${L[3] ? ' · <span style="color:var(--acc);font-weight:700">Läuft</span>' : ''}</div>
+  <h1 style="margin:4px 0 6px">${esc(lnName(v.id))}</h1><div class="sm mut">${esc(L[4])}</div>
+  <div class="row" style="gap:10px;margin-top:12px;align-items:center"><span class="xs b">${A.length} Serien · ${h} hast du</span><span class="grow"></span><button class="btn ${allF ? 'w on' : ''}" style="padding:8px 14px;height:38px;font-size:14px" data-a="lnfol" data-v="${v.id}">${allF ? 'Alle verfolgt' : 'Alle verfolgen'}</button></div>
+  ${run.length ? `<div class="sec"><h2>${one.length ? 'Serien' : 'Alle Serien'}</h2><div class="cgrid">${run.map(lnTile).join('')}</div></div>` : ''}
+  ${one.length ? `<div class="sec"><h2>Einzelbände und Events</h2><div class="cgrid">${one.map(lnTile).join('')}</div></div>` : ''}`;
+};
+function lnRow() {
+  const L = LINF.filter(x => x[3] && lnSer(x[0]).length);
+  return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">Linien und Universen</h2><button class="lk" data-a="lns">Alle ansehen</button></div><div class="sub">Alle Serien, die zusammengehören</div><div class="hs">${L.map(x => { const A = lnSer(x[0]); return `<button class="tile" data-a="ln" data-v="${x[0]}">${cov({ t: A[0].n.replace(/\s*\(.*\)/, ''), pub: A[0].pub, sid: A[0].id }, 104, 156)}<div class="tn">${esc(lnName(x[0]))}</div><div class="tr">${A.length} Serien</div></button>`; }).join('')}</div></div>`;
+}
+const lnLink = s => s && (s.line && LINF.some(x => x[0] === s.line) || s.pub === 'ghost') ? `<div style="text-align:center;margin-top:10px"><button class="lk" data-a="ln" data-v="${s.line || 'pub:ghost'}">Alle Serien: ${esc(lnName(s.line || 'pub:ghost'))}</button></div>` : '';
 /* ---------- Klassiker: Must-Read-Comics je Figur bzw. Franchise (Merkmal k im Katalog) ---------- */
 function klaGroups() {
   const L = K.SER.filter(s => s.f.includes('k')), G = {}, order = Object.keys(K.CH);
@@ -1245,6 +1305,7 @@ VIEWS.ent = () => {
   ${(S.set.fol || []).length ? (setTimeout(relRun, 50), relL.length ? `<div class="sec"><h2>Kommt bald</h2><div class="sub">Angekündigte Bände aus Reihen, die du verfolgst</div><div class="hs">${relL.slice(0, 14).map(relTile).join('')}</div></div>` : `<div class="sec"><h2>Kommt bald</h2><div class="sub">Für deine verfolgten Reihen ist gerade nichts angekündigt.</div></div>`) : Object.keys(groups()).length ? `<div class="soft" style="margin-top:16px"><b>Neue Bände nicht verpassen</b><p class="sm" style="margin:4px 0 0">Öffne eine Reihe und tippe auf „Neue Bände verfolgen“. Dann siehst du hier, was bald erscheint und wann es auf Deutsch kommt.</p></div>` : ''}
   ${nx.length ? `<div class="sec"><h2>Nächste Bände</h2><div class="sub">Was in deinen Reihen als Nächstes kommt oder fehlt</div><div class="hs">${nx.map(x => `<button class="tile" data-a="ser" data-v="${esc(x.g.k)}">${cov({ t: x.g.n.replace(/\s*\(.*\)/, ''), n: x.n, pub: x.g.pub }, 104, 156, x.gap ? '' : '')}<div class="tn">${esc(x.g.n)} ${x.n}</div><div class="tr" style="${x.gap ? 'color:var(--red);font-weight:700' : ''}">${x.gap ? 'Lücke in deiner Reihe' : x.wished ? (x.wished.date ? 'Erscheint ' + fmtD(x.wished.date) : 'Auf der Wunschliste') : 'Als Nächstes'}</div></button>`).join('')}</div></div>` : ''}
   ${DEJ && DEJ.s ? `<button class="card row" data-a="dea" style="width:100%;margin-top:16px;gap:12px;text-align:left;border:none;color:inherit"><div class="grow"><div class="b">Alle deutschen Ausgaben</div><div class="xs mut">${DEJ.s.length} Reihen von Marvel, DC, Star Wars und mehr seit ${(+DEJ.at.slice(0, 4)) - 3}, Band für Band</div></div>${ico('chev', 16)}</button>` : ''}
+  ${lnRow()}
   ${klaRow()}
   ${loRow()}
   ${recRow(r, 'Könnte dir gefallen', ss.length ? 'Aus deiner Sammlung, deinen Sternen und deinen Filmen' : 'Aus den Filmen, die du gesehen hast')}
@@ -1382,23 +1443,61 @@ function sMatch(q, name, extra) {
   return n === j ? 4 : n.startsWith(j) ? 3 : (' ' + n).includes(' ' + W[0]) ? 2 : 1;
 }
 const sTop = (L, f, max) => L.map(x => [x, f(x)]).filter(a => a[1]).sort((a, b) => b[1] - a[1]).slice(0, max).map(a => a[0]);
+/* ---------- Suchfilter: Verlag, Linie, Autor oder Zeichner (Marvin) ---------- */
+// U.sf = {p: Verlag, l: Linie (K.LINE-Schlüssel), a: Person}; U.sfo = offenes Feld
+function persons() {
+  if (persons.m) return persons.m;
+  const m = {}; for (const s of K.SER) for (const a of s.au) { const k = a.trim(); if (k) (m[k] = m[k] || []).push(s.id); }
+  return persons.m = Object.entries(m).map(([n, ids]) => ({ n, ids })).sort((a, b) => b.ids.length - a.ids.length || a.n.localeCompare(b.n, 'de'));
+}
+const sfOn = () => { const f = U.sf || {}; return !!(f.p || f.l || f.a); };
+const sfSer = s => { const f = U.sf || {}; return (!f.p || s.pub === f.p) && (!f.l || s.line === f.l) && (!f.a || s.au.includes(f.a)); };
+function sfBar() {
+  const f = U.sf || {}, o = U.sfo || '';
+  const pubs = Object.keys(K.PUB).map(p => [p, K.SER.filter(s => s.pub === p).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const lines = Object.keys(K.LINE).filter(l => l !== 'roman').map(l => [l, K.SER.filter(s => s.line === l).length]).filter(x => x[1]);
+  const box = (k, lab, val) => `<button class="chip ${val ? 'on' : ''}" data-a="sfo" data-v="${k}" aria-expanded="${o === k}" style="display:flex;align-items:center;gap:4px">${esc(val || lab)}${ico('down', 12)}</button>`;
+  const opt = (k, v, t, n) => `<button class="li" data-a="sfs" data-v="${k}|${esc(v)}" style="padding:10px 4px"><div class="grow b">${esc(t)}</div>${n != null ? `<span class="xs mut">${n}</span>` : ''}${(f[k] || '') === v ? ico('check', 16) : ''}</button>`;
+  let pan = '';
+  if (o === 'p') pan = opt('p', '', 'Alle Verlage') + pubs.map(([p, n]) => opt('p', p, pubName(p), n)).join('');
+  if (o === 'l') pan = opt('l', '', 'Alle Linien') + lines.map(([l, n]) => opt('l', l, K.LINE[l], n)).join('');
+  if (o === 'a') pan = `<input class="in" id="sfq" type="search" placeholder="Name, z. B. Snyder" autocomplete="off" style="margin:6px 0"><div id="sfl">${sfPers('')}</div>`;
+  return `<div class="chips" style="margin-top:10px">${box('p', 'Verlag', f.p ? pubName(f.p) : '')}${box('l', 'Linie', f.l ? K.LINE[f.l] : '')}${box('a', 'Autor oder Zeichner', f.a || '')}${sfOn() ? `<button class="chip" data-a="sfx">Zurücksetzen</button>` : ''}</div>
+  ${pan ? `<div class="card" style="padding:4px 12px;margin-top:6px;max-height:340px;overflow-y:auto">${pan}</div>` : ''}`;
+}
+function sfPers(q) {
+  const f = U.sf || {}, n = norm(q);
+  const L = persons().filter(p => !n || norm(p.n).includes(n)).slice(0, 40);
+  return (f.a ? `<button class="li" data-a="sfs" data-v="a|" style="padding:10px 4px"><div class="grow b">Alle Personen</div></button>` : '') + (L.length ? L.map(p => `<button class="li" data-a="sfs" data-v="a|${esc(p.n)}" style="padding:10px 4px"><div class="grow b">${esc(p.n)}</div><span class="xs mut">${p.ids.length} ${p.ids.length === 1 ? 'Serie' : 'Serien'}</span>${f.a === p.n ? ico('check', 16) : ''}</button>`).join('') : '<p class="sm mut">Niemand gefunden.</p>');
+}
 function suchRes(q) {
   q = (q || '').trim();
+  if (sfOn()) {
+    // Mit Filter: nur Comics; ohne Suchwort alle passenden Katalog-Serien
+    const own = ownSer(), KS = norm(q).length < 2 ? K.SER.filter(sfSer) : sTop(K.SER.filter(sfSer), s => sMatch(q, s.n, [...s.al, ...s.au, ...s.ch.map(c => K.CH[c] ? K.CH[c][0] : '')].join(' ')), 200);
+    const C = Object.values(S.c).filter(c => c.s && SERM[c.s] && sfSer(SERM[c.s]) && (norm(q).length < 2 || sMatch(q, serName(c) + (c.n ? ' ' + c.n : ''), [c.t, c.au].join(' '))));
+    const f = U.sf, pe = f.a ? persons().find(p => p.n === f.a) : null;
+    return `<div class="sub" style="margin:12px 0 0">${KS.length} ${KS.length === 1 ? 'Serie' : 'Serien'}${f.a ? ' mit ' + esc(f.a) : ''}${f.p ? ' von ' + esc(pubName(f.p)) : ''}${f.l ? ' aus ' + esc(K.LINE[f.l]) : ''}${C.length ? ' · ' + C.length + ' davon in deiner Sammlung' : ''}</div>
+    ${f.l && LINF.some(x => x[0] === f.l) ? `<button class="lk" data-a="ln" data-v="${f.l}" style="margin-top:6px">${esc(K.LINE[f.l])}: Übersicht ansehen</button>` : ''}
+    ${KS.length ? `<div class="sec">${catList(KS, own, 300)}</div>` : '<p class="sm mut" style="margin-top:14px">Keine Serie passt zu diesen Filtern.</p>'}`;
+  }
   if (norm(q).length < 2) return `<p class="sm mut" style="margin-top:14px">Tippe einen Titel, eine Figur, einen Autor, einen Film oder ein Spiel. Gesucht wird in deiner Sammlung, im Katalog, bei Filmen, Spielen, Wünschen und Karten.</p>`;
   const own = ownSer(), sec = (t, n, body) => n ? `<div class="sec"><h2>${t}</h2>${body}</div>` : '';
   const C = sTop(Object.values(S.c), c => sMatch(q, serName(c) + (c.n ? ' ' + c.n : ''), [c.t, c.au, c.verlag, c.var, c.isbn, c.note, pubName(cPub(c))].join(' ')), 20);
   const KS = sTop(K.SER, s => sMatch(q, s.n, [...s.al, ...s.au, ...s.ch.map(c => K.CH[c] ? K.CH[c][0] : ''), pubName(s.pub), s.line ? K.LINE[s.line] : ''].join(' ')), 20);
   const CH = sTop(Object.entries(K.CH), ([, c]) => sMatch(q, c[0], pubName(c[1])), 8);
+  const PE = norm(q).length >= 3 ? persons().filter(p => norm(p.n).split(' ').some(w => w.startsWith(norm(q))) || norm(p.n).includes(norm(q))).slice(0, 6) : [];
   const F = sTop(allFilms(), f => sMatch(q, f.n, [FEN[f.id], WPT[f.id], f.d.slice(0, 4), K.WORLD[f.u], f.t === 's' ? 'serie' : 'film'].join(' ')), 20);
   const GM = sTop(K.GAME, g => sMatch(q, g.n, [g.y, g.pf, ...g.ch.map(c => K.CH[c] ? K.CH[c][0] : '')].join(' ')), 8);
   const WL = sTop(S.w.filter(w => !w.got), w => sMatch(q, wTitle(w) + (w.n ? ' ' + w.n : ''), w.note), 8);
   const KA = sTop(Object.values(S.k || {}), k => sMatch(q, k.n, [k.en, k.set, k.nr, KG[k.g] ? KG[k.g][0] : ''].join(' ')), 12);
   deIdx();
   const DE = sTop(((DEJ && DEJ.s) || []).filter(x => !x.sid || !KS.some(s => s.id === x.sid)), x => sMatch(q, x.t, pubName(x.p)), 12);
-  const n = C.length + KS.length + CH.length + F.length + GM.length + WL.length + KA.length + DE.length;
+  const n = PE.length + C.length + KS.length + CH.length + F.length + GM.length + WL.length + KA.length + DE.length;
   const li = (a, v, img, t, sub, end) => `<button class="li" data-a="${a}" data-v="${esc(v)}">${img}<div class="grow"><div class="b" style="line-height:1.25">${t}</div><div class="xs mut">${sub}</div></div>${end || ''}</button>`;
   return `<div class="sub" style="margin:12px 0 0">${n ? n + ' Treffer' : 'Nichts gefunden.'}</div>
   ${sec('In deiner Sammlung', C.length, C.map(c => li('cm', c.id, cCov(c, 40, 60), esc(serName(c)) + (c.n ? ' ' + c.n : ''), esc([pubName(cPub(c)), STL[c.st], c.lang === 'en' ? 'Englisch' : ''].filter(Boolean).join(' · ')))).join(''))}
+  ${sec('Autoren und Zeichner', PE.length, PE.map(p => li('sfs', 'a|' + p.n, `<div class="cov" style="width:40px;height:40px;border-radius:20px;background:var(--gry);display:flex;align-items:center;justify-content:center;font-weight:800">${esc(p.n.split(' ').map(w => w[0]).slice(0, 2).join(''))}</div>`, esc(p.n), p.ids.length + (p.ids.length === 1 ? ' Serie' : ' Serien') + ' · alle zeigen')).join(''))}
   ${sec('Comics', KS.length, catList(KS, own))}
   ${sec('Deutsche Ausgaben', DE.length, DE.map(x => { deIdx(); const la = deLast(x), nx = deNext(x); return li('des', x.k, cov(Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), pub: x.p }, deImg(x, x.b[0])), 40, 60), esc(x.t), esc(pubName(x.p)) + ' · ' + x.b.length + (x.b.length === 1 ? ' Band' : ' Bände') + (la !== '0' ? ' · zuletzt ' + esc(deWhen(la)) : '') + (nx ? ' · nächster ' + esc(deWhen(nx.d)) : '')); }).join(''))}
   ${sec('Figuren', CH.length, CH.map(([id, c]) => li('ch', id, `<div class="cov" style="width:40px;height:40px;border-radius:20px;background:${pubCol(c[1])}"></div>`, esc(c[0]), 'Wo fange ich an · ' + esc(pubName(c[1])))).join(''))}
@@ -1413,7 +1512,8 @@ function suchRes(q) {
 }
 VIEWS.such = () => {
   const d = U.sdnb && U.sdnb.q === (U.sq || '').trim() ? U.sdnb : null;
-  return `<h1 style="margin:6px 0 12px">Suche</h1><input class="in" id="sq" type="search" placeholder="Comic, Film, Figur, Autor …" value="${esc(U.sq || '')}" autocomplete="off" enterkeyhint="search">
+  return `<h1 style="margin:6px 0 12px">Suche</h1><input class="in" id="sq" type="search" placeholder="Comic, Film, Figur, Autor, Zeichner …" value="${esc(U.sq || '')}" autocomplete="off" enterkeyhint="search">
+  ${sfBar()}
   <div id="sr">${suchRes(U.sq)}</div>
   ${d ? `<div class="sec" id="sdr"><h2>Deutsche Ausgaben</h2>${d.busy ? '<p class="sm mut">Einen Moment …</p>' : d.err ? `<p class="sm mut">${esc(d.err)}</p>` : d.res.length ? d.res.map((b, i) => `<button class="li" data-a="sdadd" data-v="${i}">${cov({ t: b.t, pub: 'andere', img: 'https://portal.dnb.de/opac/mvb/cover?isbn=' + b.isbn }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(b.t)}</div><div class="xs mut">${esc([b.v, b.y, b.au].filter(Boolean).join(' · '))}</div></div>${Object.values(S.c).some(c => c.isbn === b.isbn) ? '<span class="pill y">Hast du</span>' : ''}</button>`).join('') + '<div class="sub" style="margin-top:8px">Tippe einen Band an, um ihn in deine Sammlung einzutragen.</div>' : '<p class="sm mut">Keine deutsche Ausgabe gefunden. Prüf die Schreibweise oder trag den Comic selbst ein.</p>'}</div>` : ''}`;
 };
@@ -1443,7 +1543,7 @@ VIEWS.cat = () => {
   <div id="cl">${catList(L, own)}</div>
   <p class="sm mut">Nicht dabei? <button class="lk" data-a="addman">Selbst eintragen</button></p>`;
 };
-const catList = (L, own) => L.slice(0, 60).map(s => `<button class="li" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(s.n)}</div><div class="xs mut">${esc(pubName(s.pub))} · ${esc(s.au.slice(0, 2).join(', '))}</div></div>${own.has(s.id) ? '<span class="pill y">Hast du</span>' : ''}</button>`).join('');
+const catList = (L, own, max = 60) => L.slice(0, max).map(s => `<button class="li" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 40, 60)}<div class="grow"><div class="b" style="line-height:1.25">${esc(s.n)}</div><div class="xs mut">${esc(pubName(s.pub))} · ${esc(s.au.slice(0, 2).join(', '))}</div></div>${own.has(s.id) ? '<span class="pill y">Hast du</span>' : ''}</button>`).join('');
 VIEWS.form = () => {
   const f = U.f, s = f.s ? SERM[f.s] : null, isNew = !S.c[f.id];
   return `<h1 style="margin:6px 0 12px">${isNew ? 'Neuer Comic' : 'Bearbeiten'}</h1>
@@ -2047,6 +2147,17 @@ const H = {
   kat(v) { go({ k: 'kat', id: v }); },
   ch(v) { go({ k: 'ch', id: v }); },
   kla() { go({ k: 'kla' }); },
+  lns() { go({ k: 'lns' }); },
+  sfo(v) { U.sfo = U.sfo === v ? '' : v; U.keep = 1; render(); if (U.sfo === 'a') setTimeout(() => { const n = $('#sfq'); if (n) n.focus(); }, 30); },
+  sfs(v) { const i = v.indexOf('|'), k = v.slice(0, i), x = v.slice(i + 1); U.sf = Object.assign({}, U.sf, { [k]: x }); U.sfo = ''; if ((cur() || {}).k !== 'such') go({ k: 'such' }); else { U.keep = 1; render(); } },
+  sfx() { U.sf = {}; U.sfo = ''; U.keep = 1; render(); },
+  ln(v) { go({ k: 'ln', id: v }); },
+  lnf(v) { U.lnf = v; U.keep = 1; render(); },
+  lnfol(v) {
+    const A = lnSer(v).map(s => s.id), f = S.set.fol = S.set.fol || [], all = A.every(i => f.includes(i));
+    if (all) S.set.fol = f.filter(i => !A.includes(i)); else A.forEach(i => { if (!f.includes(i)) f.push(i); });
+    save(); U.keep = 1; render(); toast(all ? 'Nicht mehr verfolgt' : 'Neue Bände aller ' + A.length + ' Serien werden verfolgt');
+  },
   rmix() { RSEED = String(Date.now()); U.keep = 1; render(); },
   lo() { go({ k: 'lo' }); },
   ev(v) { U.ev = v; render(); scrollTo(0, 0); },
@@ -2229,6 +2340,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { U.q = t.value; const n = $('#sl'); if (n) { const G = Object.values(groups()), q = norm(U.q); const L = G.filter(g => (!U.pub || g.pub === U.pub) && (!q || norm(g.n + ' ' + g.items.map(c => (c.t || '') + ' ' + (c.au || '')).join(' ')).includes(q))).sort((a, b) => b.added - a.added); n.innerHTML = S.set.shelf && S.set.view === 'shelf' ? shelfHTML(L) : listHTML(L); } }
   if (t.id === 'daq') { U.daq = t.value; const n = $('#dal'); if (n) n.innerHTML = deaRows(deaList()); }
+  if (t.id === 'sfq') { const n = $('#sfl'); if (n) n.innerHTML = sfPers(t.value); }
   if (t.id === 'sq') { U.sq = t.value; const n = $('#sr'); if (n) n.innerHTML = suchRes(U.sq); const d = $('#sdr'); if (d && (!U.sdnb || U.sdnb.q !== U.sq.trim())) d.remove(); }
   if (t.id === 'cq') { U.cq = t.value; const q = norm(U.cq); const L = q ? K.SER.filter(s => norm([s.n, ...s.al, ...s.au, ...s.ch.map(c => K.CH[c] ? K.CH[c][0] : '')].join(' ')).includes(q)) : K.SER.filter(s => s.f.includes('e')); const n = $('#cl'); if (n) n.innerHTML = catList(L, ownSer()); }
   if (t.id === 'fsn' && U.f) { const g = $('#fss'); if (g) g.innerHTML = fSugg(t.value); } if (t.id === 'fsn' && U.f) { const m = serMatch(t.value); const n = $('#fsm'); if (n) n.innerHTML = m && norm(t.value).length >= norm(m.n.replace(/\(.*?\)/, '')).length - 2 ? `Erkannt: <b>${esc(m.n)}</b> (${esc(pubName(m.pub))})` : ''; if (m) { const p = document.querySelector('[data-f="pub"]'); if (p) p.value = m.pub; } }
