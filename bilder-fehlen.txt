@@ -1,40 +1,29 @@
-Filme fertig nach 13 s
-Spiele fertig nach 13 s
-Aus de.json übernommen: 0 deutsche Cover
-Comics fertig nach 1136 s
+Filme fertig nach 14 s
+Spiele fertig nach 14 s
+Aus de.json übernommen: 15 deutsche Cover
+Comics fertig nach 879 s
 
 Ohne Bild (Stand 2026-12-23):
 abs-ev (US) Absolute Evil
 abs-ga (deutsch Band 1) Absolute Green Arrow
 alien-marvel (deutsch Band 1) Alien (Marvel)
-antman-spencer (deutsch Band 1) Ant-Man (Nick Spencer)
 avengers-busiek (deutsch Band 1) Avengers (Kurt Busiek, George Pérez)
-avengers-hickman (deutsch Band 1) Avengers (Jonathan Hickman)
 avengers-korvac (deutsch Band 1) Avengers: Die Korvac-Saga
 avp-marvel (deutsch Band 1) Alien vs. Predator: Thicker Than Blood
 blue-beetle (deutsch Band 1) Blue Beetle
-bm-death-family (deutsch Band 1) Batman: Der Tod der Familie
 bm-earth-one (deutsch Band 1) Batman: Earth One
 bm-ego (deutsch Band 1) Batman: Ego
-bm-gaslight (deutsch Band 1) Batman: Gotham by Gaslight
 bm-imposter (deutsch Band 1) Batman: The Imposter
 bm-last-knight (deutsch Band 1) Batman: Last Knight on Earth
-bm-nml (deutsch Band 1) Batman: Niemandsland
 bm-three-jokers (deutsch Band 1) Batman: Three Jokers
 bm-white-knight (deutsch Band 1) Batman: White Knight
-bm-who-laughs (deutsch Band 1) Der Batman, der lacht
 bm-zero-year (deutsch Band 1) Batman: Zero Year
-bp-coates (deutsch Band 1) Black Panther (Ta-Nehisi Coates)
 bp-hudlin (deutsch Band 1) Black Panther: Wer ist Black Panther?
-bw-waid (deutsch Band 1) Black Widow (Mark Waid)
-cap-winter-soldier (deutsch Band 1) Captain America: Der Winter-Soldat
 clayface-sl (US) Batman: Clayface
 clayface-sl (deutsch Band 1) Batman: Clayface
-cm-deconnick (deutsch Band 1) Captain Marvel (Kelly Sue DeConnick)
 dceased (deutsch Band 1) DCeased
 dd-bendis (deutsch Band 1) Daredevil (Bendis/Maleev)
 dd-guardian (deutsch Band 1) Daredevil: Guardian Devil
-dd-waid (deutsch Band 1) Daredevil (Mark Waid)
 dd-yellow (deutsch Band 1) Daredevil: Gelb
 dd-zdarsky (deutsch Band 1) Daredevil (Chip Zdarsky)
 deadpool-kelly (deutsch Band 1) Deadpool (Joe Kelly)
@@ -47,59 +36,34 @@ f:mcu-xmen-2028 X-Men
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
 ff-byrne (deutsch Band 1) Fantastic Four (John Byrne)
 ff-hickman (deutsch Band 1) Fantastic Four (Jonathan Hickman)
-ff-north (deutsch Band 1) Fantastic Four (Ryan North)
 ff-waid (deutsch Band 1) Fantastic Four (Mark Waid)
-flash-rebirth (deutsch Band 1) The Flash: Rebirth
 flash-waid (deutsch Band 1) The Flash (Mark Waid)
 flash-williamson (deutsch Band 1) The Flash (Joshua Williamson)
-ga-year-one (deutsch Band 1) Green Arrow: Das erste Jahr
 ghost-rider-aaron (deutsch Band 1) Ghost Rider (Jason Aaron)
 gij-duke (deutsch Band 1) Duke
 gl-johns (deutsch Band 1) Green Lantern (Geoff Johns)
-gotg-abnett (deutsch Band 1) Guardians of the Galaxy (Abnett/Lanning)
-harley (deutsch Band 1) Harley Quinn
-hawkeye-fraction (deutsch Band 1) Hawkeye (Matt Fraction)
-house-of-m (deutsch Band 1) House of M
 hulk-gray (deutsch Band 1) Hulk: Grau
-im-extremis (deutsch Band 1) Iron Man: Extremis
 infinity-gauntlet (deutsch Band 1) Der Infinity-Handschuh
-injustice (deutsch Band 1) Injustice: Götter unter uns
 ironheart (deutsch Band 1) Ironheart
-jl-doomsday-clock (deutsch Band 1) Doomsday Clock
-jl-identity (deutsch Band 1) Identity Crisis
 jl-origin (deutsch Band 1) Justice League: Der Ursprung
 jl-tower-babel (deutsch Band 1) JLA: Der Turm zu Babel
 joker-azzarello (deutsch Band 1) Joker (Brian Azzarello)
-jurassic-league (deutsch Band 1) The Jurassic League
-kingdom-come (deutsch Band 1) Kingdom Come
 league-eg (deutsch Band 1) Die Liga der außergewöhnlichen Gentlemen
 mid-ff (deutsch Band 1) Midnight Fantastic Four
 mid-spider (deutsch Band 1) Midnight Spider-Man
 mid-xmen (deutsch Band 1) Midnight X-Men
 miracleman (deutsch Band 1) Miracleman
 mk-ellis (deutsch Band 1) Moon Knight (Warren Ellis)
-ms-marvel (deutsch Band 1) Ms. Marvel (G. Willow Wilson)
-nightwing-taylor (deutsch Band 1) Nightwing (Tom Taylor)
-old-man-logan (deutsch Band 1) Old Man Logan
 penguin-king (deutsch Band 1) The Penguin (Tom King)
-predator-marvel (deutsch Band 1) Predator (Marvel)
 punisher-ennis (deutsch Band 1) Punisher (Garth Ennis)
 redcoat (deutsch Band 1) Redcoat
-shang-chi (deutsch Band 1) Shang-Chi (Gene Luen Yang)
-sm-birthright (deutsch Band 1) Superman: Birthright
-sm-brainiac (deutsch Band 1) Superman: Brainiac
 sm-for-all-seasons (deutsch Band 1) Superman: For All Seasons
-sm-red-son (deutsch Band 1) Superman: Red Son
-sm-secret-origin (deutsch Band 1) Superman: Secret Origin
 sm-up-in-the-sky (deutsch Band 1) Superman: Up in the Sky
 sm-whatever (deutsch Band 1) Superman: Was geschah mit dem Mann von Morgen?
-sp-jms (deutsch Band 1) Amazing Spider-Man (J. Michael Straczynski)
 sp-life-story (deutsch Band 1) Spider-Man: Die Geschichte eines Lebens
-sp-superior (deutsch Band 1) Superior Spider-Man
 sp-ultimate-bendis (deutsch Band 1) Ultimate Spider-Man (Bendis)
 spawn (deutsch Band 1) Spawn
 spider-verse (deutsch Band 1) Spider-Verse
-ss-black (deutsch Band 1) Silver Surfer: Black
 sw-aphra (deutsch Band 1) Doctor Aphra
 sw-bounty (deutsch Band 1) Krieg der Kopfgeldjäger
 sw-dark-empire (deutsch Band 1) Star Wars: Das dunkle Imperium
@@ -107,10 +71,8 @@ sw-hr-comic (deutsch Band 1) Die Hohe Republik (Comic)
 sw-mando-comic (deutsch Band 1) The Mandalorian (Comic)
 sw-thrawn (deutsch Band 1) Thrawn (Roman)
 sw-vader-gillen (deutsch Band 1) Darth Vader (Kieron Gillen)
-swamp-thing (deutsch Band 1) Swamp Thing (Alan Moore)
 thanos-quest (US) Thanos: Die Jagd nach den Infinity-Steinen
 the-boys (deutsch Band 1) The Boys
-thor-aaron (deutsch Band 1) Thor: Gott des Donners
 thunderbolts (deutsch Band 1) Thunderbolts
 tmnt-coll (deutsch Band 1) Teenage Mutant Ninja Turtles Splitter Collection
 ult-invasion (deutsch Band 1) Ultimate Invasion
@@ -118,10 +80,7 @@ ultimates-millar (deutsch Band 1) The Ultimates (Mark Millar)
 usagi (deutsch Band 1) Usagi Yojimbo
 venom-cates (deutsch Band 1) Venom (Donny Cates)
 venom-lp (deutsch Band 1) Venom: Lethal Protector
-void-rivals (deutsch Band 1) Void Rivals
 ww-earth-one (deutsch Band 1) Wonder Woman: Earth One
-ww-historia (deutsch Band 1) Wonder Woman Historia
 ww-perez (deutsch Band 1) Wonder Woman: Götter und Sterbliche
 xmen-astonishing (deutsch Band 1) Astonishing X-Men (Joss Whedon)
-xmen-dofp (deutsch Band 1) X-Men: Zukunft ist Vergangenheit
 xmen-gl (deutsch Band 1) X-Men: God Loves, Man Kills
