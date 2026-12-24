@@ -1069,6 +1069,15 @@ try { DEJ = JSON.parse(localStorage.getItem('longbox-de')); } catch (e) { }
 function deIdx() {
   if (DEX && DEX.j === DEJ) return DEX;
   DEX = { j: DEJ, k: {}, sid: {}, isbn: {} };
+  // Fest zugeordnete Bände (Server-Gruppe "katalog <reihe>" aus K.DEI) in die Hauptgruppe derselben Reihe legen, sonst stehen Band 1 und 2 doppelt da
+  if (DEJ && DEJ.s && !DEJ.mg) {
+    DEJ.mg = 1;
+    for (const x of DEJ.s.filter(x => x.sid && /^katalog /.test(x.k))) {
+      const m = DEJ.s.filter(y => y !== x && y.sid === x.sid && !/^katalog /.test(y.k)).sort((a, b) => b.b.length - a.b.length)[0];
+      if (!m) continue; const have = new Set(m.b.map(b => b.isbn)); for (const b of x.b) if (!have.has(b.isbn)) m.b.push(b); x.drop = 1;
+    }
+    DEJ.s = DEJ.s.filter(x => !x.drop);
+  }
   for (const x of (DEJ && DEJ.s) || []) {
     DEX.k[x.k] = x; if (x.sid) (DEX.sid[x.sid] = DEX.sid[x.sid] || []).push(x);
     // Ohne Bandnummern: nach Erscheinen zählen (nur wenn keiner der Bände eine Nummer hat)

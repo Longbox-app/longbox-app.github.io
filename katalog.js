@@ -750,7 +750,7 @@ window.KAT = (function () {
     'bm-nml': '9781779513229', 'sp-life-story': '9781302917333', 'sm-whatever': '9781779504890', 'ss-black': '9781302927844',
     'ww-perez': '9781779511553', 'punisher-wbf': '9781302964795',
     // 23.12.2026 per Websuche geprüft
-    'gij-destro': '9781534357686', 'echo': '9781302930264', 'wonder-man': '9781302954543', 'ds-tt': '9780785184546',
+    'gij-destro': '9781534357686', 'echo': '9781302930264', 'wonder-man': '9781302954543', 'ds-tt': '9780785184546', 'penguin-king': '9781779525246', 'sw-marvel-aaron': '9780785192138', 'thanos-quest': '9781302911867',
     'tmnt-coll': '9781631401114', 'tmnt-coll#2@de': '9783987212017', 'tmnt-coll#3@de': '9783987212024', 'tmnt-coll#4@de': '9783987212031', 'tmnt-coll#6@de': '9783987212055', 'tmnt-coll#8@de': '9783987212079',
     'cap-zdarsky#2@de': '9783741646577', 'cap-zdarsky#3@de': '9783741649806', 'cap-zdarsky#4@de': '9783741649813', 'cap-zdarsky#5@de': '9783741653230', 'cap-zdarsky#6@de': '9783741653247'
   };
