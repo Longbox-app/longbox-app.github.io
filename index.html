@@ -743,6 +743,19 @@ function relRows(k) {
   }).join('')}</div>`;
 }
 const folBtn = k => `<button class="btn w${folOn(k) ? ' on' : ''}" data-a="fol" data-v="${esc(k)}" aria-pressed="${folOn(k)}" style="width:100%;margin-top:10px;height:40px;font-size:14px">${folOn(k) ? ico('check', 16) + ' Du verfolgst neue Bände' : 'Neue Bände verfolgen'}</button>`;
+// Cover für "Nächste Bände": echtes Cover dieses Bandes (deutsch, wenn die Reihe deutsch gesammelt wird), sonst Reihen-Cover
+function nxCov(x) {
+  const g = x.g, o = { t: g.n.replace(/\s*\(.*\)/, ''), n: x.n, pub: g.pub };
+  if (g.s && SERM[g.s]) {
+    const de = g.items.some(c => c.lang === 'de') || (!g.items.some(c => c.lang === 'en') && edDe());
+    o.sid = g.s + '#' + x.n + (de ? '@de' : '');
+    const v = (de && bixGet(g.s + '#1@de')) || bixGet(g.s);
+    // Nur vom Server geprüfte Band-Cover nehmen (angekündigte Bände haben oft noch kein Bild), sonst gleich das Reihen-Cover
+    if (BIX[o.sid] || (de && deIdx().isbn && Object.values(deIdx().isbn).some(e => e.s.sid === g.s && e.b.n === x.n && e.b.c && !e.v))) { if (v) o.img2 = v; }
+    else if (v) { o.img = v; delete o.sid; }
+  }
+  return cov(o, 104, 156);
+}
 function nextUp() {
   // Weiter lesen bzw. kaufen: in jeder Reihe der nächste Band oder eine Lücke
   const out = [];
@@ -1312,7 +1325,7 @@ VIEWS.ent = () => {
   return `<h1 style="margin-top:4px">Entdecken</h1>${seg}
   ${empty ? `<div class="soft" style="margin-top:14px"><b>So lernt Longbox dich kennen</b><p class="sm" style="margin:4px 0 0">Trag deine Comics ein, bewerte sie mit Sternen und markiere Filme als gesehen. Je mehr du bewertest, desto besser passen die Vorschläge.</p></div>` : ''}
   ${(S.set.fol || []).length ? (setTimeout(relRun, 50), relL.length ? `<div class="sec"><h2>Kommt bald</h2><div class="sub">Angekündigte Bände aus Reihen, die du verfolgst</div><div class="hs">${relL.slice(0, 14).map(relTile).join('')}</div></div>` : `<div class="sec"><h2>Kommt bald</h2><div class="sub">Für deine verfolgten Reihen ist gerade nichts angekündigt.</div></div>`) : Object.keys(groups()).length ? `<div class="soft" style="margin-top:16px"><b>Neue Bände nicht verpassen</b><p class="sm" style="margin:4px 0 0">Öffne eine Reihe und tippe auf „Neue Bände verfolgen“. Dann siehst du hier, was bald erscheint und wann es auf Deutsch kommt.</p></div>` : ''}
-  ${nx.length ? `<div class="sec"><h2>Nächste Bände</h2><div class="sub">Was in deinen Reihen als Nächstes kommt oder fehlt</div><div class="hs">${nx.map(x => `<button class="tile" data-a="ser" data-v="${esc(x.g.k)}">${cov({ t: x.g.n.replace(/\s*\(.*\)/, ''), n: x.n, pub: x.g.pub }, 104, 156, x.gap ? '' : '')}<div class="tn">${esc(x.g.n)} ${x.n}</div><div class="tr" style="${x.gap ? 'color:var(--red);font-weight:700' : ''}">${x.gap ? 'Lücke in deiner Reihe' : x.wished ? (x.wished.date ? 'Erscheint ' + fmtD(x.wished.date) : 'Auf der Wunschliste') : 'Als Nächstes'}</div></button>`).join('')}</div></div>` : ''}
+  ${nx.length ? `<div class="sec"><h2>Nächste Bände</h2><div class="sub">Was in deinen Reihen als Nächstes kommt oder fehlt</div><div class="hs">${nx.map(x => `<button class="tile" data-a="ser" data-v="${esc(x.g.k)}">${nxCov(x)}<div class="tn">${esc(x.g.n)} ${x.n}</div><div class="tr" style="${x.gap ? 'color:var(--red);font-weight:700' : ''}">${x.gap ? 'Lücke in deiner Reihe' : x.wished ? (x.wished.date ? 'Erscheint ' + fmtD(x.wished.date) : 'Auf der Wunschliste') : 'Als Nächstes'}</div></button>`).join('')}</div></div>` : ''}
   ${DEJ && DEJ.s ? `<button class="card row" data-a="dea" style="width:100%;margin-top:16px;gap:12px;text-align:left;border:none;color:inherit"><div class="grow"><div class="b">Alle deutschen Ausgaben</div><div class="xs mut">${DEJ.s.length} Reihen von Marvel, DC, Star Wars und mehr seit ${(+DEJ.at.slice(0, 4)) - 3}, Band für Band</div></div>${ico('chev', 16)}</button>` : ''}
   ${lnRow()}
   ${klaRow()}
