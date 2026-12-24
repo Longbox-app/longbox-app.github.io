@@ -3,109 +3,12 @@ Spiele fertig nach 13 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
 Aus de.json übernommen: 284 deutsche Cover
-Comic-Reihen zu suchen: 184 (fertig 138, kürzlich ohne Treffer 0)
-Comics fertig nach 1214 s
+Comic-Reihen zu suchen: 0 (fertig 226, kürzlich ohne Treffer 96)
+Comics fertig nach 21 s
 
 Ohne Bild (Stand 2026-12-24):
-abs-catwoman (deutsch Band 1) Absolute Catwoman
-abs-ev (US) Absolute Evil
-abs-ga (deutsch Band 1) Absolute Green Arrow
-akira (deutsch Band 1) Akira
-alien-marvel (deutsch Band 1) Alien (Marvel)
-annihilation (deutsch Band 1) Annihilation
-avengers-busiek (deutsch Band 1) Avengers (Kurt Busiek, George Pérez)
-avengers-korvac (deutsch Band 1) Avengers: Die Korvac-Saga
-avp-marvel (deutsch Band 1) Alien vs. Predator: Thicker Than Blood
-blue-beetle (deutsch Band 1) Blue Beetle
-bm-cult (deutsch Band 1) Batman: Der Kult
-bm-earth-one (deutsch Band 1) Batman: Earth One
-bm-ego (deutsch Band 1) Batman: Ego
-bm-endgame (deutsch Band 1) Batman: Endgame
-bm-imposter (deutsch Band 1) Batman: The Imposter
-bm-last-knight (deutsch Band 1) Batman: Last Knight on Earth
-bm-long-halloween (deutsch Band 1) Batman: The Long Halloween
-bm-metal (deutsch Band 1) Dark Nights: Metal
-bm-three-jokers (deutsch Band 1) Batman: Three Jokers
-bm-white-knight (deutsch Band 1) Batman: White Knight
-bm-zero-year (deutsch Band 1) Batman: Zero Year
-bone (deutsch Band 1) Bone
-bp-hudlin (deutsch Band 1) Black Panther: Wer ist Black Panther?
-civil-war (deutsch Band 1) Civil War
-clayface-sl (US) Batman: Clayface
-clayface-sl (deutsch Band 1) Batman: Clayface
-dceased (deutsch Band 1) DCeased
-dd-bendis (deutsch Band 1) Daredevil (Bendis/Maleev)
-dd-guardian (deutsch Band 1) Daredevil: Guardian Devil
-dd-miller (deutsch Band 1) Daredevil (Frank Miller)
-dd-zdarsky (deutsch Band 1) Daredevil (Chip Zdarsky)
-deadpool-kelly (deutsch Band 1) Deadpool (Joe Kelly)
-deadpool-kills (US) Deadpool killt das Marvel-Universum
-deadpool-posehn (deutsch Band 1) Deadpool (Posehn/Duggan)
-doom-patrol (deutsch Band 1) Doom Patrol (Grant Morrison)
-ds-oath (deutsch Band 1) Doctor Strange: The Oath
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
-ff-byrne (deutsch Band 1) Fantastic Four (John Byrne)
-ff-hickman (deutsch Band 1) Fantastic Four (Jonathan Hickman)
-ff-waid (deutsch Band 1) Fantastic Four (Mark Waid)
-flash-waid (deutsch Band 1) The Flash (Mark Waid)
-flash-williamson (deutsch Band 1) The Flash (Joshua Williamson)
-ga-quiver (deutsch Band 1) Green Arrow: Quiver
-ghost-rider-aaron (deutsch Band 1) Ghost Rider (Jason Aaron)
-gl-johns (deutsch Band 1) Green Lantern (Geoff Johns)
-hulk-gray (deutsch Band 1) Hulk: Grau
-im-demon (US) Iron Man: Der Dämon in der Flasche
-infinity-gauntlet (deutsch Band 1) Der Infinity-Handschuh
-ironheart (deutsch Band 1) Ironheart
-jl-origin (deutsch Band 1) Justice League: Der Ursprung
-jl-tower-babel (deutsch Band 1) JLA: Der Turm zu Babel
-joker-azzarello (deutsch Band 1) Joker (Brian Azzarello)
-judge-dredd (deutsch Band 1) Judge Dredd: The Complete Case Files
-kingsman (deutsch Band 1) Kingsman: The Secret Service
-league-eg (deutsch Band 1) Die Liga der außergewöhnlichen Gentlemen
-marvels (deutsch Band 1) Marvels
-maus (deutsch Band 1) Maus
-mid-ff (deutsch Band 1) Midnight Fantastic Four
-mid-spider (deutsch Band 1) Midnight Spider-Man
-mid-xmen (deutsch Band 1) Midnight X-Men
-miracleman (deutsch Band 1) Miracleman
-mk-ellis (deutsch Band 1) Moon Knight (Warren Ellis)
-penguin-king (US) The Penguin (Tom King)
-penguin-king (deutsch Band 1) The Penguin (Tom King)
-punisher-ennis (deutsch Band 1) Punisher (Garth Ennis)
-sm-death (deutsch Band 1) Der Tod von Superman
-sm-for-all-seasons (deutsch Band 1) Superman: For All Seasons
-sm-up-in-the-sky (deutsch Band 1) Superman: Up in the Sky
-sm-whatever (deutsch Band 1) Superman: Was geschah mit dem Mann von Morgen?
-sp-gwen (US) Spider-Man: Die Nacht, in der Gwen Stacy starb
-sp-life-story (deutsch Band 1) Spider-Man: Die Geschichte eines Lebens
-sp-ultimate-bendis (deutsch Band 1) Ultimate Spider-Man (Bendis)
-spawn (deutsch Band 1) Spawn
-spider-verse (deutsch Band 1) Spider-Verse
-supergirl-wot (deutsch Band 1) Supergirl: Woman of Tomorrow
-sw-aphra (deutsch Band 1) Doctor Aphra
-sw-bounty (deutsch Band 1) Krieg der Kopfgeldjäger
-sw-hr-comic (deutsch Band 1) Die Hohe Republik (Comic)
-sw-mando-comic (deutsch Band 1) The Mandalorian (Comic)
-sw-marvel-aaron (US) Star Wars (Jason Aaron)
-sw-thrawn (deutsch Band 1) Thrawn (Roman)
-sw-vader-gillen (deutsch Band 1) Darth Vader (Kieron Gillen)
-thanos-quest (US) Thanos: Die Jagd nach den Infinity-Steinen
-the-crow (deutsch Band 1) The Crow
-thunderbolts (deutsch Band 1) Thunderbolts
-tmnt-coll (deutsch Band 1) Teenage Mutant Ninja Turtles Splitter Collection
-ult-hawkeye (US) Ultimate Hawkeye
-ult-invasion (deutsch Band 1) Ultimate Invasion
-ultimates-millar (deutsch Band 1) The Ultimates (Mark Millar)
-usagi (deutsch Band 1) Usagi Yojimbo
-venom-cates (deutsch Band 1) Venom (Donny Cates)
-venom-lp (deutsch Band 1) Venom: Lethal Protector
-walking-dead (deutsch Band 1) The Walking Dead
-wolverine-miller (deutsch Band 1) Wolverine (Claremont/Miller)
-ww-earth-one (deutsch Band 1) Wonder Woman: Earth One
-xmen-astonishing (deutsch Band 1) Astonishing X-Men (Joss Whedon)
-xmen-gl (deutsch Band 1) X-Men: God Loves, Man Kills
-xmen-phoenix (US) X-Men: Die Dark-Phoenix-Saga
