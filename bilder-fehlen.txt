@@ -4,7 +4,7 @@ Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
 Aus de.json übernommen: 284 deutsche Cover
 Comic-Reihen zu suchen: 0 (fertig 235, kürzlich ohne Treffer 87)
-Comics fertig nach 22 s
+Comics fertig nach 19 s
 
 Ohne Bild (Stand 2026-12-24):
 f:dcu-man-tomorrow Man of Tomorrow
