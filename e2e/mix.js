@@ -28,7 +28,7 @@ const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER:', m); } };
   await p.evaluate(() => { U.st = [{ k: 'kla' }]; render(); });
   const txt = await p.evaluate(() => document.body.innerText);
   for (const n of ['Old Man Logan', 'Marvels', 'Batman: Unter der roten Haube', 'Identity Crisis', 'Preacher', 'Maus', 'Punisher: Willkommen zurück, Frank', 'Green Arrow: Das erste Jahr']) t(txt.includes(n), 'Klassiker ' + n);
-  t(/von 2\d\d hast du/.test(txt), 'über 200 Klassiker');
+  t(/von [2-9]\d\d hast du/.test(txt), 'über 200 Klassiker');
   t(!errs.length, 'keine JS-Fehler ' + errs.join(' | '));
   console.log(ok + ' ok, ' + bad + ' Fehler'); await br.close(); process.exit(bad ? 1 : 0);
 })();
