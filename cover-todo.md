@@ -6,86 +6,31 @@ Oben: offene Punkte, die noch nicht lösbar waren, mit Grund und wann erneut ver
 ## Offen
 - Ultimate Hawkeye, Absolute Evil, Batman: Clayface: noch kein Sammelband, kein Cover möglich. Erneut prüfen, sobald ein Sammelband angekündigt ist.
 - Captain America (Zdarsky) Band 5 und 6 (9783741653230, 9783741653247): erscheinen 2027, Nationalbibliothek hat noch kein Bild. Prüfen ab März 2027.
-- Deutsche Band-1-Cover, die am 25.12.2026 fehlten (Server sucht mit neuen Regeln für deutsche Untertitel und Figuren-Präfixe neu; danach hier abhaken, was noch fehlt, und von Hand nachschlagen):
+- Noch fehlend nach dem Server-Lauf am 25.12.2026 (morgen von Hand nachschlagen; Midnight und Absolute Catwoman/Green Arrow sind auf Deutsch noch nicht erschienen):
+  - abs-ev | Absolute Evil | US fehlt
   - abs-ga | Absolute Green Arrow | DE Band 1 fehlt
   - abs-catwoman | Absolute Catwoman | DE Band 1 fehlt
-  - bm-zero-year | Batman: Zero Year | DE Band 1 fehlt
-  - bm-endgame | Batman: Endgame | DE Band 1 fehlt
-  - bm-white-knight | Batman: White Knight | DE Band 1 fehlt
-  - bm-three-jokers | Batman: Three Jokers | DE Band 1 fehlt
-  - bm-imposter | Batman: The Imposter | DE Band 1 fehlt
-  - bm-ego | Batman: Ego | DE Band 1 fehlt
-  - bm-earth-one | Batman: Earth One | DE Band 1 fehlt
-  - bm-metal | Dark Nights: Metal | DE Band 1 fehlt
-  - joker-azzarello | Joker (Brian Azzarello) | DE Band 1 fehlt
+  - bm-arkham | Batman: Arkham Asylum | US fehlt
   - penguin-king | The Penguin (Tom King) | DE Band 1 fehlt
-  - sm-death | Der Tod von Superman | DE Band 1 fehlt
-  - sm-for-all-seasons | Superman: For All Seasons | DE Band 1 fehlt
-  - sm-up-in-the-sky | Superman: Up in the Sky | DE Band 1 fehlt
-  - supergirl-wot | Supergirl: Woman of Tomorrow | DE Band 1 fehlt
+  - clayface-sl | Batman: Clayface | US fehlt
   - ww-historia | Wonder Woman Historia | DE Band 1 fehlt
   - ww-earth-one | Wonder Woman: Earth One | DE Band 1 fehlt
-  - flash-williamson | The Flash (Joshua Williamson) | DE Band 1 fehlt
-  - gl-johns | Green Lantern (Geoff Johns) | DE Band 1 fehlt
-  - jl-tower-babel | JLA: Der Turm zu Babel | DE Band 1 fehlt
-  - jl-origin | Justice League: Der Ursprung | DE Band 1 fehlt
-  - dceased | DCeased | DE Band 1 fehlt
+  - ult-hawkeye | Ultimate Hawkeye | US fehlt
   - mid-xmen | Midnight X-Men | DE Band 1 fehlt
   - mid-spider | Midnight Spider-Man | DE Band 1 fehlt
   - mid-ff | Midnight Fantastic Four | DE Band 1 fehlt
-  - civil-war | Civil War | DE Band 1 fehlt
-  - ultimates-millar | The Ultimates (Mark Millar) | DE Band 1 fehlt
-  - ds-oath | Doctor Strange: The Oath | DE Band 1 fehlt
-  - mk-ellis | Moon Knight (Warren Ellis) | DE Band 1 fehlt
-  - ff-hickman | Fantastic Four (Jonathan Hickman) | DE Band 1 fehlt
-  - ff-waid | Fantastic Four (Mark Waid) | DE Band 1 fehlt
-  - annihilation | Annihilation | DE Band 1 fehlt
-  - ironheart | Ironheart | DE Band 1 fehlt
   - echo | Echo | DE Band 1 fehlt
-  - sp-ultimate-bendis | Ultimate Spider-Man (Bendis) | DE Band 1 fehlt
-  - venom-cates | Venom (Donny Cates) | DE Band 1 fehlt
   - dd-bendis | Daredevil (Bendis/Maleev) | DE Band 1 fehlt
   - dd-zdarsky | Daredevil (Chip Zdarsky) | DE Band 1 fehlt
-  - punisher-ennis | Punisher (Garth Ennis) | DE Band 1 fehlt
-  - xmen-astonishing | Astonishing X-Men (Joss Whedon) | DE Band 1 fehlt
-  - wolverine-miller | Wolverine (Claremont/Miller) | DE Band 1 fehlt
-  - xmen-gl | X-Men: God Loves, Man Kills | DE Band 1 fehlt
-  - dd-miller | Daredevil (Frank Miller) | DE Band 1 fehlt
-  - deadpool-posehn | Deadpool (Posehn/Duggan) | DE Band 1 fehlt
-  - ghost-rider-aaron | Ghost Rider (Jason Aaron) | DE Band 1 fehlt
-  - bp-hudlin | Black Panther: Wer ist Black Panther? | DE Band 1 fehlt
-  - sw-vader-gillen | Darth Vader (Kieron Gillen) | DE Band 1 fehlt
-  - sw-aphra | Doctor Aphra | DE Band 1 fehlt
-  - sw-bounty | Krieg der Kopfgeldjäger | DE Band 1 fehlt
   - sw-mando-comic | The Mandalorian (Comic) | DE Band 1 fehlt
-  - sw-hr-comic | Die Hohe Republik (Comic) | DE Band 1 fehlt
-  - sw-thrawn | Thrawn (Roman) | DE Band 1 fehlt
-  - spawn | Spawn | DE Band 1 fehlt
   - tmnt-coll | Teenage Mutant Ninja Turtles Splitter Collection | DE Band 1 fehlt
-  - alien-marvel | Alien (Marvel) | DE Band 1 fehlt
   - predator-marvel | Predator (Marvel) | DE Band 1 fehlt
-  - avp-marvel | Alien vs. Predator: Thicker Than Blood | DE Band 1 fehlt
-  - the-crow | The Crow | DE Band 1 fehlt
-  - kingsman | Kingsman: The Secret Service | DE Band 1 fehlt
   - judge-dredd | Judge Dredd: The Complete Case Files | DE Band 1 fehlt
-  - avengers-korvac | Avengers: Die Korvac-Saga | US fehlt DE Band 1 fehlt
-  - avengers-busiek | Avengers (Kurt Busiek, George Pérez) | DE Band 1 fehlt
-  - sp-life-story | Spider-Man: Die Geschichte eines Lebens | DE Band 1 fehlt
-  - venom-lp | Venom: Lethal Protector | DE Band 1 fehlt
-  - dd-guardian | Daredevil: Guardian Devil | DE Band 1 fehlt
-  - hulk-gray | Hulk: Grau | DE Band 1 fehlt
+  - avengers-korvac | Avengers: Die Korvac-Saga | US fehlt
   - hulk-fi | Hulk: Future Imperfect | DE Band 1 fehlt
-  - ff-byrne | Fantastic Four (John Byrne) | DE Band 1 fehlt
-  - deadpool-kelly | Deadpool (Joe Kelly) | DE Band 1 fehlt
-  - bm-cult | Batman: Der Kult | DE Band 1 fehlt
-  - bm-last-knight | Batman: Last Knight on Earth | DE Band 1 fehlt
-  - sm-whatever | Superman: Was geschah mit dem Mann von Morgen? | DE Band 1 fehlt
-  - ga-quiver | Green Arrow: Quiver | DE Band 1 fehlt
   - flash-waid | The Flash (Mark Waid) | DE Band 1 fehlt
   - miracleman | Miracleman | DE Band 1 fehlt
-  - league-eg | Die Liga der außergewöhnlichen Gentlemen | DE Band 1 fehlt
-  - bone | Bone | DE Band 1 fehlt
-  - usagi | Usagi Yojimbo | DE Band 1 fehlt
 
 ## Protokoll
+- 25.12.2026 abends: Server-Lauf mit neuen Regeln: 104 Cover neu, 9 weitere Platzhalter erkannt und entfernt. Fehlend von 78 auf 23 gesunken.
 - 25.12.2026: Deutsche Cover von Hand: White Knight (9783741609848), DCeased = "DC-Horror: Der Zombie-Virus" (9783741618000). 22 leere Platzhalter (Google "kein Bild") entfernt und gesperrt, 4 falsche Cover gesperrt (Arkham Asylum, Korvac-Saga, Echo deutsch, Hulk: Future Imperfect deutsch), 2 deutsche Cover von Hand (Das lange Halloween, Infinity Gauntlet).
