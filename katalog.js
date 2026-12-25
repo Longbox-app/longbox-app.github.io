@@ -64,7 +64,7 @@ window.KAT = (function () {
     ['sm-birthright', 'Superman: Birthright', 'dc', '', 'superman', 'Mark Waid,Leinil Francis Yu', 'Birthright,Geburtsrecht', 'e,k'],
     ['sm-red-son', 'Superman: Red Son', 'dc', 'elseworlds', 'superman,batman', 'Mark Millar', 'Red Son', '1,k'],
     ['sm-death', 'Der Tod von Superman', 'dc', '', 'superman,doomsday', 'Dan Jurgens', 'The Death of Superman,Death of Superman,Tod von Superman', 'k'],
-    ['sm-for-all-seasons', 'Superman: For All Seasons', 'dc', '', 'superman', 'Jeph Loeb,Tim Sale', 'For All Seasons,Superman: Für alle Jahreszeiten', '1,k'],
+    ['sm-for-all-seasons', 'Superman: For All Seasons', 'dc', '', 'superman', 'Jeph Loeb,Tim Sale', 'For All Seasons,Superman: Ein Held fürs ganze Jahr', '1,k'],
     ['sm-up-in-the-sky', 'Superman: Up in the Sky', 'dc', '', 'superman', 'Tom King,Andy Kubert', 'Up in the Sky', '1,k'],
     ['supergirl-wot', 'Supergirl: Woman of Tomorrow', 'dc', '', 'supergirl', 'Tom King,Bilquis Evely', 'Woman of Tomorrow', '1'],
     ['ww-historia', 'Wonder Woman Historia', 'dc', 'blacklabel', 'wonderwoman', 'Kelly Sue DeConnick,Phil Jimenez', 'Historia', ''],
@@ -81,7 +81,7 @@ window.KAT = (function () {
     ['kingdom-come', 'Kingdom Come', 'dc', 'elseworlds', 'superman,batman,wonderwoman', 'Mark Waid,Alex Ross', '', 'k,1'],
     ['crisis', 'Crisis on Infinite Earths', 'dc', '', 'justiceleague,flash', 'Marv Wolfman,George Pérez', 'Krise der Parallelerden', 'k'],
     ['injustice', 'Injustice: Götter unter uns', 'dc', '', 'superman,batman', 'Tom Taylor', 'Injustice,Gods Among Us', 'k'],
-    ['dceased', 'DCeased', 'dc', '', 'justiceleague', 'Tom Taylor', '', 'k'],
+    ['dceased', 'DCeased', 'dc', '', 'justiceleague', 'Tom Taylor', 'DC-Horror: Der Zombie-Virus,Der Zombie-Virus', 'k'],
     ['suicide-squad', 'Suicide Squad', 'dc', '', 'suicidesquad,harley,peacemaker', 'John Ostrander', '', 'k'],
     ['peacemaker-ry', 'Peacemaker Tries Hard', 'dc', '', 'peacemaker', 'Kyle Starks', 'Peacemaker', ''],
     ['creature-commandos', 'Creature Commandos', 'dc', '', 'creaturecommandos', 'Ram V', '', ''],
@@ -750,7 +750,7 @@ window.KAT = (function () {
     'bm-nml': '9781779513229', 'sp-life-story': '9781302917333', 'sm-whatever': '9781779504890', 'ss-black': '9781302927844',
     'ww-perez': '9781779511553', 'punisher-wbf': '9781302964795',
     // 23.12.2026 per Websuche geprüft
-    'gij-destro': '9781534357686', 'echo': '9781302930264', 'wonder-man': '9781302954543', 'ds-tt': '9780785184546', 'penguin-king': '9781779525246', 'sw-marvel-aaron': '9780785192138', 'thanos-quest': '9781302911867', 'bm-long-halloween#1@de': '9783741645747', 'infinity-gauntlet#1@de': '9783741618987',
+    'gij-destro': '9781534357686', 'echo': '9781302930264', 'wonder-man': '9781302954543', 'ds-tt': '9780785184546', 'penguin-king': '9781779525246', 'sw-marvel-aaron': '9780785192138', 'thanos-quest': '9781302911867', 'bm-long-halloween#1@de': '9783741645747', 'infinity-gauntlet#1@de': '9783741618987', 'bm-white-knight#1@de': '9783741609848', 'dceased#1@de': '9783741618000',
     'tmnt-coll': '9781631401114', 'tmnt-coll#2@de': '9783987212017', 'tmnt-coll#3@de': '9783987212024', 'tmnt-coll#4@de': '9783987212031', 'tmnt-coll#6@de': '9783987212055', 'tmnt-coll#8@de': '9783987212079',
     'cap-zdarsky#2@de': '9783741646577', 'cap-zdarsky#3@de': '9783741649806', 'cap-zdarsky#4@de': '9783741649813', 'cap-zdarsky#5@de': '9783741653230', 'cap-zdarsky#6@de': '9783741653247'
   };

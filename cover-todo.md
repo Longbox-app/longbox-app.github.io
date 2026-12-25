@@ -88,4 +88,4 @@ Oben: offene Punkte, die noch nicht lösbar waren, mit Grund und wann erneut ver
   - usagi | Usagi Yojimbo | DE Band 1 fehlt
 
 ## Protokoll
-- 25.12.2026: 22 leere Platzhalter (Google "kein Bild") entfernt und gesperrt, 4 falsche Cover gesperrt (Arkham Asylum, Korvac-Saga, Echo deutsch, Hulk: Future Imperfect deutsch), 2 deutsche Cover von Hand (Das lange Halloween, Infinity Gauntlet).
+- 25.12.2026: Deutsche Cover von Hand: White Knight (9783741609848), DCeased = "DC-Horror: Der Zombie-Virus" (9783741618000). 22 leere Platzhalter (Google "kein Bild") entfernt und gesperrt, 4 falsche Cover gesperrt (Arkham Asylum, Korvac-Saga, Echo deutsch, Hulk: Future Imperfect deutsch), 2 deutsche Cover von Hand (Das lange Halloween, Infinity Gauntlet).
