@@ -1,14 +1,73 @@
-Filme fertig nach 13 s
-Spiele fertig nach 13 s
+Filme fertig nach 16 s
+Spiele fertig nach 16 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
-Aus de.json übernommen: 326 deutsche Cover
-Comic-Reihen zu suchen: 2 (fertig 299, kürzlich ohne Treffer 21)
-Comics fertig nach 36 s
+Aus de.json übernommen: 343 deutsche Cover
+Comic-Reihen zu suchen: 60 (fertig 301, kürzlich ohne Treffer 21)
+Comics fertig nach 316 s
 
 Ohne Bild (Stand 2026-12-25):
+bm-red-rain (deutsch Band 1) Batman & Dracula: Red Rain
+dracula-tomb (deutsch Band 1) Die Gruft von Dracula
+f:dc-bm92 Batmans Rückkehr
+f:dc-bm95 Batman Forever
+f:dc-bm97 Batman & Robin
+f:dc-cat Catwoman
+f:dc-const Constantine
+f:dc-gl Green Lantern
+f:dc-hex Jonah Hex
+f:dc-sg84 Supergirl (1984)
+f:dc-sm2 Superman II – Allein gegen alle
+f:dc-sm78 Superman – Der Film
+f:dc-smr Superman Returns
+f:dc-swamp Das Ding aus dem Sumpf
+f:dceu-blackadam Black Adam
+f:dceu-shazam2 Shazam! Fury of the Gods
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
+f:oth-300 300
+f:oth-30days 30 Days of Night
+f:oth-akira Akira
+f:oth-alita Alita: Battle Angel
+f:oth-asterix Asterix & Obelix: Mission Kleopatra
+f:oth-atomic Atomic Blonde
+f:oth-barbarella Barbarella
+f:oth-cowboys Cowboys & Aliens
+f:oth-ghostworld Ghost World
+f:oth-gits Ghost in the Shell
+f:oth-heartstopper Heartstopper
+f:oth-kickass2 Kick-Ass 2
+f:oth-locke Locke & Key
+f:oth-mask Die Maske
+f:oth-mib Men in Black
+f:oth-nimona Nimona
+f:oth-oldboy Oldboy
+f:oth-oldguard The Old Guard
+f:oth-oldguard2 The Old Guard 2
+f:oth-perdition Road to Perdition
+f:oth-persepolis Persepolis
+f:oth-polar Polar
+f:oth-preacher Preacher
+f:oth-red R.E.D. – Älter, Härter, Besser
+f:oth-rocketeer Rocketeer
+f:oth-sincity2 Sin City 2: A Dame to Kill For
+f:oth-snowpiercer Snowpiercer
+f:oth-sweettooth Sweet Tooth
+f:oth-tintin Die Abenteuer von Tim und Struppi – Das Geheimnis der Einhorn
+f:oth-tracy Dick Tracy
+f:oth-valerian Valerian – Die Stadt der tausend Planeten
+f:oth-violence A History of Violence
+f:oth-wanted Wanted
+f:oth-ylm Y: The Last Man
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
+godzilla-dominion (US) Godzilla Dominion
+godzilla-marvel (US) Godzilla (Marvel 1977)
+godzilla-vs-marvel (US) Godzilla vs. Marvel
+kingdom-kong (US) Kingdom Kong
+kong-birth (US) Skull Island: The Birth of Kong
+predator-dh (US) Predator: Concrete Jungle
+red-ellis (US) RED
+spirit-eisner (US) The Spirit
+tintin (US) Tim und Struppi
