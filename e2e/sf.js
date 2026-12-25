@@ -35,8 +35,9 @@ const R = __dirname + '/../';
   t(/Absolute Batman/.test(tx) && !/Batman: Endgame/.test(tx), 'Suchwort plus Person');
   await p.screenshot({ path: '/tmp/sf.png' });
   await p.click('button[data-a="sfx"]'); await p.fill('#sq', 'hickman'); await p.waitForTimeout(150);
-  t(await p.locator('#sr button[data-a="sfs"][data-v="a|Jonathan Hickman"]').count() === 1, 'Normale Suche zeigt Person');
-  await p.click('#sr button[data-a="sfs"][data-v="a|Jonathan Hickman"]'); await p.waitForTimeout(150);
+  t(await p.locator('#sr button[data-a="aup"][data-v="Jonathan Hickman"]').count() === 1, 'Normale Suche zeigt Person');
+  await p.click('#sr button[data-a="aup"][data-v="Jonathan Hickman"]'); await p.waitForTimeout(250);
+  await p.click('main button[data-a="sfs"][data-v="a|Jonathan Hickman"]'); await p.waitForTimeout(150);
   t(await p.evaluate(() => U.sf.a === 'Jonathan Hickman') && /Midnight X-Men/.test(await p.locator('#sr').innerText()), 'Person antippen filtert');
   for (const w of [320, 390]) { await p.setViewportSize({ width: w, height: 800 }); await p.click('button[data-a="sfo"][data-v="l"]'); t(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'kein Querscrollen ' + w); await p.click('button[data-a="sfo"][data-v="l"]'); }
   t(!errs.length, 'keine JS-Fehler ' + errs.join(' | '));

@@ -112,6 +112,8 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 .tile.gt{width:150px}
 .pips{display:inline-flex;gap:3px;flex:none}.pips i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .chip.mcol{display:inline-flex;align-items:center;gap:6px}.chip.mcol i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.tcv{display:block;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit}
+.tile.vcur>.cov{outline:2px solid var(--acc);outline-offset:2px}
 .mdk{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card,#f4f4f6);border:0;border-radius:14px;padding:12px;font:inherit;color:inherit}
 .mdc{width:64px;height:89px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center}
 .mbar{height:5px;border-radius:3px;background:rgba(0,0,0,.08);margin:7px 0 5px;overflow:hidden}.mbar i{display:block;height:100%;background:#111;border-radius:3px}
@@ -534,7 +536,7 @@ async function itJ(url, ms = 9000) {
 // Filmplakat: iTunes-Suche (frei, ohne Schlüssel), deutscher Store, englischer Titel als zweiter Versuch
 // Filmplakate über die englische Wikipedia (erlaubt Abrufe aus dem Browser mit origin=*, ohne Schlüssel).
 // WPT: Film-id → Artikeltitel; alle bekannten Titel in 50er-Blöcken auf einmal, neue Filme über die Suche.
-const WPT = {'tf-1986': "The Transformers: The Movie", 'tf-rotf': "Transformers: Revenge of the Fallen", 'tf-dotm': "Transformers: Dark of the Moon", 'tf-aoe': "Transformers: Age of Extinction", 'tf-tlk': "Transformers: The Last Knight", 'tmnt-1991': "Teenage Mutant Ninja Turtles II: The Secret of the Ooze", 'tmnt-1993': "Teenage Mutant Ninja Turtles III", 'tmnt-2007': "TMNT (film)", 'tmnt-2014': "Teenage Mutant Ninja Turtles (2014 film)", 'tmnt-2016': "Teenage Mutant Ninja Turtles: Out of the Shadows", 'tmnt-tales': "Tales of the Teenage Mutant Ninja Turtles", 'hb-2': "Hellboy II: The Golden Army", 'hb-2019': "Hellboy (2019 film)", 'hb-crooked': "Hellboy: The Crooked Man", 'alien-1': "Alien (film)", 'alien-2': "Aliens (film)", 'alien-3': "Alien 3", 'alien-4': "Alien Resurrection", 'alien-prom': "Prometheus (2012 film)", 'alien-cov': "Alien: Covenant", 'alien-rom': "Alien: Romulus", 'alien-earth': "Alien: Earth", 'pred-1': "Predator (film)", 'pred-2': "Predator 2", 'avp-1': "Alien vs. Predator (film)", 'pred-3': "Predators (film)", 'pred-4': "The Predator (film)", 'pred-prey': "Prey (2022 film)", 'pred-kok': "Predator: Killer of Killers", 'pred-bad': "Predator: Badlands", 'gz-2014': "Godzilla (2014 film)", 'gz-kong': "Kong: Skull Island", 'gz-kotm': "Godzilla: King of the Monsters (2019 film)", 'gz-gvk': "Godzilla vs. Kong", 'gz-monarch': "Monarch: Legacy of Monsters", 'gz-minus': "Godzilla Minus One", 'gz-gxk': "Godzilla x Kong: The New Empire", 'gz-super': "Godzilla x Kong: Supernova", 'gb-1984': "Ghostbusters", 'gb-1989': "Ghostbusters II", 'gb-2016': "Ghostbusters (2016 film)", 'gb-legacy': "Ghostbusters: Afterlife", 'gb-frozen': "Ghostbusters: Frozen Empire", 'motu-rev-s': "Masters of the Universe: Revelation", 'motu-2026': "Masters of the Universe (2026 film)", 'crow-1994': "The Crow (1994 film)", 'crow-2024': "The Crow (2024 film)", 'km-1': "Kingsman: The Secret Service", 'km-2': "Kingsman: The Golden Circle", 'km-3': "The King's Man", 'sp-film': "Scott Pilgrim vs. the World", 'sp-anime': "Scott Pilgrim Takes Off", 'jd-1995': "Judge Dredd (film)", 'jd-dredd': "Dredd", 'spawn-f': "Spawn (1997 film)", 'am-genv': "Gen V", 'mcu-iron-man': "Iron Man (2008 film)", 'mcu-hulk': "The Incredible Hulk (film)", 'mcu-iron-man-2': "Iron Man 2", 'mcu-thor': "Thor (film)", 'mcu-cap': "Captain America: The First Avenger", 'mcu-avengers': "The Avengers (2012 film)", 'mcu-iron-man-3': "Iron Man 3", 'mcu-thor-2': "Thor: The Dark World", 'mcu-cap-2': "Captain America: The Winter Soldier", 'mcu-gotg': "Guardians of the Galaxy (film)", 'mcu-gotg-2': "Guardians of the Galaxy Vol. 2", 'mcu-aou': "Avengers: Age of Ultron", 'mcu-antman': "Ant-Man (film)", 'mcu-civil-war': "Captain America: Civil War", 'mcu-bw': "Black Widow (2021 film)", 'mcu-bp': "Black Panther (film)", 'mcu-spider-hc': "Spider-Man: Homecoming", 'mcu-ds': "Doctor Strange (2016 film)", 'mcu-ragnarok': "Thor: Ragnarok", 'mcu-antman-2': "Ant-Man and the Wasp", 'mcu-iw': "Avengers: Infinity War", 'mcu-cm': "Captain Marvel (film)", 'mcu-endgame': "Avengers: Endgame", 'mcu-ffh': "Spider-Man: Far From Home", 'mcu-wandavision': "WandaVision", 'mcu-fws': "The Falcon and the Winter Soldier", 'mcu-loki': "Loki (TV series)", 'mcu-shang': "Shang-Chi and the Legend of the Ten Rings", 'mcu-eternals': "Eternals (film)", 'mcu-hawkeye': "Hawkeye (2021 TV series)", 'mcu-nwh': "Spider-Man: No Way Home", 'mcu-moon-knight': "Moon Knight (TV series)", 'mcu-ds-2': "Doctor Strange in the Multiverse of Madness", 'mcu-ms-marvel': "Ms. Marvel (TV series)", 'mcu-thor-4': "Thor: Love and Thunder", 'mcu-she-hulk': "She-Hulk: Attorney at Law", 'mcu-bp-2': "Black Panther: Wakanda Forever", 'mcu-quantumania': "Ant-Man and the Wasp: Quantumania", 'mcu-gotg-3': "Guardians of the Galaxy Vol. 3", 'mcu-secret-invasion': "Secret Invasion (miniseries)", 'mcu-marvels': "The Marvels", 'mcu-echo': "Echo (miniseries)", 'mcu-dp-wolverine': "Deadpool & Wolverine", 'mcu-agatha': "Agatha All Along", 'mcu-cap-4': "Captain America: Brave New World", 'mcu-dd-ba': "Daredevil: Born Again", 'mcu-thunderbolts': "Thunderbolts*", 'mcu-ironheart': "Ironheart (miniseries)", 'mcu-ff': "The Fantastic Four: First Steps", 'mcu-wonder-man': "Wonder Man (miniseries)", 'mcu-spider-bnd': "Spider-Man: Brand New Day", 'mcu-doomsday': "Avengers: Doomsday", 'mcu-secret-wars': "Avengers: Secret Wars", 'mcu-yfnsm-2': "Your Friendly Neighborhood Spider-Man", 'mcu-xmen97': "X-Men '97", 'nf-daredevil': "Daredevil (TV series)", 'sony-spider-2002': "Spider-Man (2002 film)", 'sony-spider-2': "Spider-Man 2", 'sony-spiderverse': "Spider-Man: Into the Spider-Verse", 'sony-across': "Spider-Man: Across the Spider-Verse", 'sony-beyond': "Spider-Man: Beyond the Spider-Verse", 'sony-venom': "Venom (2018 film)", 'fox-xmen-dofp': "X-Men: Days of Future Past", 'fox-logan': "Logan (film)", 'fox-deadpool': "Deadpool (film)", 'fox-deadpool-2': "Deadpool 2", 'dcu-creature': "Creature Commandos (TV series)", 'dcu-superman': "Superman (2025 film)", 'dcu-peacemaker-2': "Peacemaker (TV series)", 'dceu-peacemaker': "Peacemaker (TV series)", 'mcu-dd-ba-3': "Daredevil: Born Again", 'tmnt-mm2': "Untitled Teenage Mutant Ninja Turtles: Mutant Mayhem sequel", 'dcu-supergirl': "Supergirl (2026 film)", 'dcu-lanterns': "Lanterns (TV series)", 'dcu-clayface': "Clayface (film)", 'dcu-man-tomorrow': "Man of Tomorrow (film)", 'dc-batman-89': "Batman (1989 film)", 'dc-begins': "Batman Begins", 'dc-dark-knight': "The Dark Knight", 'dc-dkr': "The Dark Knight Rises", 'dc-the-batman': "The Batman (film)", 'dc-penguin': "The Penguin (TV series)", 'dc-batman-2': "The Batman Part II", 'dc-joker': "Joker (2019 film)", 'dc-joker-2': "Joker: Folie à Deux", 'dceu-mos': "Man of Steel (film)", 'dceu-bvs': "Batman v Superman: Dawn of Justice", 'dceu-ss': "Suicide Squad (film)", 'dceu-ww': "Wonder Woman (2017 film)", 'dceu-jl': "Justice League (film)", 'dceu-aquaman': "Aquaman (film)", 'dceu-shazam': "Shazam! (film)", 'dceu-bop': "Birds of Prey (2020 film)", 'dceu-ww84': "Wonder Woman 1984", 'dceu-zsjl': "Zack Snyder's Justice League", 'dceu-tss': "The Suicide Squad (film)", 'dceu-flash': "The Flash (film)", 'dceu-blue-beetle': "Blue Beetle (film)", 'dceu-aquaman-2': "Aquaman and the Lost Kingdom", 'dc-watchmen': "Watchmen (film)", 'dc-sandman': "The Sandman (TV series)", 'dc-v': "V for Vendetta (film)", 'sw-1': "Star Wars: Episode I – The Phantom Menace", 'sw-2': "Star Wars: Episode II – Attack of the Clones", 'sw-cw': "Star Wars: The Clone Wars (2008 TV series)", 'sw-3': "Star Wars: Episode III – Revenge of the Sith", 'sw-solo': "Solo: A Star Wars Story", 'sw-kenobi': "Obi-Wan Kenobi (TV series)", 'sw-andor': "Andor (TV series)", 'sw-rogue': "Rogue One", 'sw-4': "Star Wars (film)", 'sw-5': "The Empire Strikes Back", 'sw-6': "Return of the Jedi", 'sw-mando': "The Mandalorian", 'sw-boba': "The Book of Boba Fett", 'sw-skeleton': "Skeleton Crew", 'sw-ahsoka': "Ahsoka (TV series)", 'sw-mando-grogu': "The Mandalorian and Grogu", 'sw-7': "Star Wars: The Force Awakens", 'sw-8': "Star Wars: The Last Jedi", 'sw-9': "Star Wars: The Rise of Skywalker", 'sw-starfighter': "Star Wars: Starfighter", 'sw-acolyte': "The Acolyte", 'am-invincible': "Invincible (TV series)", 'am-the-boys': "The Boys (TV series)", 'nf-umbrella': "The Umbrella Academy (TV series)", 'am-twd': "The Walking Dead (TV series)", 'hb-hellboy': "Hellboy (2004 film)", 'sin-city-f': "Sin City (film)", 'kick-ass-f': "Kick-Ass (film)", 'tf-one': "Transformers One", 'tmnt-mm': "Teenage Mutant Ninja Turtles: Mutant Mayhem", 'tmnt-1990': "Teenage Mutant Ninja Turtles (1990 film)", 'tf-2007': "Transformers (film)", 'tf-bb': "Bumblebee (film)", 'tf-rotb': "Transformers: Rise of the Beasts", 'gij-roc': "G.I. Joe: The Rise of Cobra", 'gij-ret': "G.I. Joe: Retaliation", 'gij-snake': "Snake Eyes (2021 film)"};
+const WPT = {'mv-blade': "Blade (1998 film)", 'mv-blade2': "Blade II", 'mv-blade3': "Blade: Trinity", 'mv-xmen': "X-Men (film)", 'mv-x2': "X2 (film)", 'mv-x3': "X-Men: The Last Stand", 'mv-xorigins': "X-Men Origins: Wolverine", 'mv-xfc': "X-Men: First Class", 'mv-wolverine2': "The Wolverine (film)", 'mv-xapoc': "X-Men: Apocalypse", 'mv-darkphoenix': "Dark Phoenix (film)", 'mv-newmutants': "The New Mutants (film)", 'mv-sp3': "Spider-Man 3", 'mv-tasm': "The Amazing Spider-Man (film)", 'mv-tasm2': "The Amazing Spider-Man 2", 'mv-ff': "Fantastic Four (2005 film)", 'mv-ff2': "Fantastic Four: Rise of the Silver Surfer", 'mv-ff15': "Fantastic Four (2015 film)", 'mv-dd': "Daredevil (film)", 'mv-elektra': "Elektra (2005 film)", 'mv-gr': "Ghost Rider (2007 film)", 'mv-gr2': "Ghost Rider: Spirit of Vengeance", 'mv-hulk': "Hulk (film)", 'mv-pun': "The Punisher (2004 film)", 'mv-punwz': "Punisher: War Zone", 'sony-venom2': "Venom: Let There Be Carnage", 'sony-venom3': "Venom: The Last Dance", 'sony-morbius': "Morbius (film)", 'sony-madame': "Madame Web (film)", 'sony-kraven': "Kraven the Hunter (film)", 'dc-sm78': "Superman (1978 film)", 'dc-sm2': "Superman II", 'dc-bm92': "Batman Returns", 'dc-bm95': "Batman Forever", 'dc-bm97': "Batman & Robin (film)", 'dc-smr': "Superman Returns", 'dc-gl': "Green Lantern (film)", 'dc-const': "Constantine (film)", 'dc-hex': "Jonah Hex (film)", 'dc-cat': "Catwoman (film)", 'dc-swamp': "Swamp Thing (1982 film)", 'dc-sg84': "Supergirl (1984 film)", 'dceu-blackadam': "Black Adam (film)", 'dceu-shazam2': "Shazam! Fury of the Gods", 'oth-300': "300 (film)", 'oth-300b': "300: Rise of an Empire", 'oth-sincity2': "Sin City: A Dame to Kill For", 'oth-kickass2': "Kick-Ass 2 (film)", 'oth-wanted': "Wanted (2008 film)", 'oth-red': "Red (2010 film)", 'oth-oldguard': "The Old Guard (2020 film)", 'oth-oldguard2': "The Old Guard 2", 'oth-perdition': "Road to Perdition", 'oth-violence': "A History of Violence", 'oth-ghostworld': "Ghost World (film)", 'oth-persepolis': "Persepolis (film)", 'oth-snowpiercer': "Snowpiercer", 'oth-oldboy': "Oldboy (2003 film)", 'oth-akira': "Akira (1988 film)", 'oth-gits': "Ghost in the Shell (1995 film)", 'oth-alita': "Alita: Battle Angel", 'oth-mib': "Men in Black (1997 film)", 'oth-mask': "The Mask (film)", 'oth-rocketeer': "The Rocketeer (film)", 'oth-tracy': "Dick Tracy (1990 film)", 'oth-barbarella': "Barbarella (film)", 'oth-tintin': "The Adventures of Tintin (film)", 'oth-asterix': "Asterix & Obelix: Mission Cleopatra", 'oth-valerian': "Valerian and the City of a Thousand Planets", 'oth-cowboys': "Cowboys & Aliens", 'oth-30days': "30 Days of Night (film)", 'oth-atomic': "Atomic Blonde", 'oth-polar': "Polar (film)", 'oth-nimona': "Nimona (film)", 'oth-heartstopper': "Heartstopper (TV series)", 'oth-onepiece': "One Piece (2023 TV series)", 'oth-locke': "Locke & Key (TV series)", 'oth-sweettooth': "Sweet Tooth (TV series)", 'oth-preacher': "Preacher (TV series)", 'oth-ylm': "Y: The Last Man (TV series)", 'oth-papergirls': "Paper Girls (TV series)", 'tf-1986': "The Transformers: The Movie", 'tf-rotf': "Transformers: Revenge of the Fallen", 'tf-dotm': "Transformers: Dark of the Moon", 'tf-aoe': "Transformers: Age of Extinction", 'tf-tlk': "Transformers: The Last Knight", 'tmnt-1991': "Teenage Mutant Ninja Turtles II: The Secret of the Ooze", 'tmnt-1993': "Teenage Mutant Ninja Turtles III", 'tmnt-2007': "TMNT (film)", 'tmnt-2014': "Teenage Mutant Ninja Turtles (2014 film)", 'tmnt-2016': "Teenage Mutant Ninja Turtles: Out of the Shadows", 'tmnt-tales': "Tales of the Teenage Mutant Ninja Turtles", 'hb-2': "Hellboy II: The Golden Army", 'hb-2019': "Hellboy (2019 film)", 'hb-crooked': "Hellboy: The Crooked Man", 'alien-1': "Alien (film)", 'alien-2': "Aliens (film)", 'alien-3': "Alien 3", 'alien-4': "Alien Resurrection", 'alien-prom': "Prometheus (2012 film)", 'alien-cov': "Alien: Covenant", 'alien-rom': "Alien: Romulus", 'alien-earth': "Alien: Earth", 'pred-1': "Predator (film)", 'pred-2': "Predator 2", 'avp-1': "Alien vs. Predator (film)", 'pred-3': "Predators (film)", 'pred-4': "The Predator (film)", 'pred-prey': "Prey (2022 film)", 'pred-kok': "Predator: Killer of Killers", 'pred-bad': "Predator: Badlands", 'gz-2014': "Godzilla (2014 film)", 'gz-kong': "Kong: Skull Island", 'gz-kotm': "Godzilla: King of the Monsters (2019 film)", 'gz-gvk': "Godzilla vs. Kong", 'gz-monarch': "Monarch: Legacy of Monsters", 'gz-minus': "Godzilla Minus One", 'gz-gxk': "Godzilla x Kong: The New Empire", 'gz-super': "Godzilla x Kong: Supernova", 'gb-1984': "Ghostbusters", 'gb-1989': "Ghostbusters II", 'gb-2016': "Ghostbusters (2016 film)", 'gb-legacy': "Ghostbusters: Afterlife", 'gb-frozen': "Ghostbusters: Frozen Empire", 'motu-rev-s': "Masters of the Universe: Revelation", 'motu-2026': "Masters of the Universe (2026 film)", 'crow-1994': "The Crow (1994 film)", 'crow-2024': "The Crow (2024 film)", 'km-1': "Kingsman: The Secret Service", 'km-2': "Kingsman: The Golden Circle", 'km-3': "The King's Man", 'sp-film': "Scott Pilgrim vs. the World", 'sp-anime': "Scott Pilgrim Takes Off", 'jd-1995': "Judge Dredd (film)", 'jd-dredd': "Dredd", 'spawn-f': "Spawn (1997 film)", 'am-genv': "Gen V", 'mcu-iron-man': "Iron Man (2008 film)", 'mcu-hulk': "The Incredible Hulk (film)", 'mcu-iron-man-2': "Iron Man 2", 'mcu-thor': "Thor (film)", 'mcu-cap': "Captain America: The First Avenger", 'mcu-avengers': "The Avengers (2012 film)", 'mcu-iron-man-3': "Iron Man 3", 'mcu-thor-2': "Thor: The Dark World", 'mcu-cap-2': "Captain America: The Winter Soldier", 'mcu-gotg': "Guardians of the Galaxy (film)", 'mcu-gotg-2': "Guardians of the Galaxy Vol. 2", 'mcu-aou': "Avengers: Age of Ultron", 'mcu-antman': "Ant-Man (film)", 'mcu-civil-war': "Captain America: Civil War", 'mcu-bw': "Black Widow (2021 film)", 'mcu-bp': "Black Panther (film)", 'mcu-spider-hc': "Spider-Man: Homecoming", 'mcu-ds': "Doctor Strange (2016 film)", 'mcu-ragnarok': "Thor: Ragnarok", 'mcu-antman-2': "Ant-Man and the Wasp", 'mcu-iw': "Avengers: Infinity War", 'mcu-cm': "Captain Marvel (film)", 'mcu-endgame': "Avengers: Endgame", 'mcu-ffh': "Spider-Man: Far From Home", 'mcu-wandavision': "WandaVision", 'mcu-fws': "The Falcon and the Winter Soldier", 'mcu-loki': "Loki (TV series)", 'mcu-shang': "Shang-Chi and the Legend of the Ten Rings", 'mcu-eternals': "Eternals (film)", 'mcu-hawkeye': "Hawkeye (2021 TV series)", 'mcu-nwh': "Spider-Man: No Way Home", 'mcu-moon-knight': "Moon Knight (TV series)", 'mcu-ds-2': "Doctor Strange in the Multiverse of Madness", 'mcu-ms-marvel': "Ms. Marvel (TV series)", 'mcu-thor-4': "Thor: Love and Thunder", 'mcu-she-hulk': "She-Hulk: Attorney at Law", 'mcu-bp-2': "Black Panther: Wakanda Forever", 'mcu-quantumania': "Ant-Man and the Wasp: Quantumania", 'mcu-gotg-3': "Guardians of the Galaxy Vol. 3", 'mcu-secret-invasion': "Secret Invasion (miniseries)", 'mcu-marvels': "The Marvels", 'mcu-echo': "Echo (miniseries)", 'mcu-dp-wolverine': "Deadpool & Wolverine", 'mcu-agatha': "Agatha All Along", 'mcu-cap-4': "Captain America: Brave New World", 'mcu-dd-ba': "Daredevil: Born Again", 'mcu-thunderbolts': "Thunderbolts*", 'mcu-ironheart': "Ironheart (miniseries)", 'mcu-ff': "The Fantastic Four: First Steps", 'mcu-wonder-man': "Wonder Man (miniseries)", 'mcu-spider-bnd': "Spider-Man: Brand New Day", 'mcu-doomsday': "Avengers: Doomsday", 'mcu-secret-wars': "Avengers: Secret Wars", 'mcu-yfnsm-2': "Your Friendly Neighborhood Spider-Man", 'mcu-xmen97': "X-Men '97", 'nf-daredevil': "Daredevil (TV series)", 'sony-spider-2002': "Spider-Man (2002 film)", 'sony-spider-2': "Spider-Man 2", 'sony-spiderverse': "Spider-Man: Into the Spider-Verse", 'sony-across': "Spider-Man: Across the Spider-Verse", 'sony-beyond': "Spider-Man: Beyond the Spider-Verse", 'sony-venom': "Venom (2018 film)", 'fox-xmen-dofp': "X-Men: Days of Future Past", 'fox-logan': "Logan (film)", 'fox-deadpool': "Deadpool (film)", 'fox-deadpool-2': "Deadpool 2", 'dcu-creature': "Creature Commandos (TV series)", 'dcu-superman': "Superman (2025 film)", 'dcu-peacemaker-2': "Peacemaker (TV series)", 'dceu-peacemaker': "Peacemaker (TV series)", 'mcu-dd-ba-3': "Daredevil: Born Again", 'tmnt-mm2': "Untitled Teenage Mutant Ninja Turtles: Mutant Mayhem sequel", 'dcu-supergirl': "Supergirl (2026 film)", 'dcu-lanterns': "Lanterns (TV series)", 'dcu-clayface': "Clayface (film)", 'dcu-man-tomorrow': "Man of Tomorrow (film)", 'dc-batman-89': "Batman (1989 film)", 'dc-begins': "Batman Begins", 'dc-dark-knight': "The Dark Knight", 'dc-dkr': "The Dark Knight Rises", 'dc-the-batman': "The Batman (film)", 'dc-penguin': "The Penguin (TV series)", 'dc-batman-2': "The Batman Part II", 'dc-joker': "Joker (2019 film)", 'dc-joker-2': "Joker: Folie à Deux", 'dceu-mos': "Man of Steel (film)", 'dceu-bvs': "Batman v Superman: Dawn of Justice", 'dceu-ss': "Suicide Squad (film)", 'dceu-ww': "Wonder Woman (2017 film)", 'dceu-jl': "Justice League (film)", 'dceu-aquaman': "Aquaman (film)", 'dceu-shazam': "Shazam! (film)", 'dceu-bop': "Birds of Prey (2020 film)", 'dceu-ww84': "Wonder Woman 1984", 'dceu-zsjl': "Zack Snyder's Justice League", 'dceu-tss': "The Suicide Squad (film)", 'dceu-flash': "The Flash (film)", 'dceu-blue-beetle': "Blue Beetle (film)", 'dceu-aquaman-2': "Aquaman and the Lost Kingdom", 'dc-watchmen': "Watchmen (film)", 'dc-sandman': "The Sandman (TV series)", 'dc-v': "V for Vendetta (film)", 'sw-1': "Star Wars: Episode I – The Phantom Menace", 'sw-2': "Star Wars: Episode II – Attack of the Clones", 'sw-cw': "Star Wars: The Clone Wars (2008 TV series)", 'sw-3': "Star Wars: Episode III – Revenge of the Sith", 'sw-solo': "Solo: A Star Wars Story", 'sw-kenobi': "Obi-Wan Kenobi (TV series)", 'sw-andor': "Andor (TV series)", 'sw-rogue': "Rogue One", 'sw-4': "Star Wars (film)", 'sw-5': "The Empire Strikes Back", 'sw-6': "Return of the Jedi", 'sw-mando': "The Mandalorian", 'sw-boba': "The Book of Boba Fett", 'sw-skeleton': "Skeleton Crew", 'sw-ahsoka': "Ahsoka (TV series)", 'sw-mando-grogu': "The Mandalorian and Grogu", 'sw-7': "Star Wars: The Force Awakens", 'sw-8': "Star Wars: The Last Jedi", 'sw-9': "Star Wars: The Rise of Skywalker", 'sw-starfighter': "Star Wars: Starfighter", 'sw-acolyte': "The Acolyte", 'am-invincible': "Invincible (TV series)", 'am-the-boys': "The Boys (TV series)", 'nf-umbrella': "The Umbrella Academy (TV series)", 'am-twd': "The Walking Dead (TV series)", 'hb-hellboy': "Hellboy (2004 film)", 'sin-city-f': "Sin City (film)", 'kick-ass-f': "Kick-Ass (film)", 'tf-one': "Transformers One", 'tmnt-mm': "Teenage Mutant Ninja Turtles: Mutant Mayhem", 'tmnt-1990': "Teenage Mutant Ninja Turtles (1990 film)", 'tf-2007': "Transformers (film)", 'tf-bb': "Bumblebee (film)", 'tf-rotb': "Transformers: Rise of the Beasts", 'gij-roc': "G.I. Joe: The Rise of Cobra", 'gij-ret': "G.I. Joe: Retaliation", 'gij-snake': "Snake Eyes (2021 film)"};
 const WPA = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any';
 let WPM = null;
 function wpMap() {
@@ -971,6 +973,7 @@ VIEWS.cm = v => {
    ${g.max > 1 ? `<div class="prog">${Array.from({ length: g.max }, (_, i) => `<i class="${g.miss.includes(i + 1) ? 'g' : ''}"></i>`).join('')}</div>` : ''}
    ${nx ? `<div class="row" style="margin-top:8px"><div class="grow"><div class="b">${nx.gap ? 'Dir fehlt Band ' + nx.n : 'Als Nächstes: Band ' + nx.n}</div><div class="xs mut">${nx.wished ? (nx.wished.date ? 'Erscheint am ' + fmtD(nx.wished.date) : 'Auf der Wunschliste') : 'Noch nicht in deiner Sammlung'}</div></div>${nx.wished ? '' : `<button class="btn" data-a="wquick" data-v="${esc(serKey(c))}|${nx.n}">Wunschliste</button>`}</div>` : ''}
    <button class="lk" data-a="ser" data-v="${esc(serKey(c))}">Ganze Reihe ansehen</button></div>` : ''}
+  ${volRow({ s: c.s, sn: c.sn, lang: c.lang === 'en' ? 'en' : 'de', n: c.n, key: c.isbn ? 'de:' + c.isbn : '' })}
   ${recRow(r, 'Könnte dir gefallen', s && s.line ? 'Aus der gleichen Linie, mit den gleichen Figuren oder vom gleichen Team' : '')}
   ${filmRow(fl, 'Auf dem Bildschirm')}
   <div class="sec" style="border-top:1px solid var(--line);padding-top:12px">
@@ -987,6 +990,58 @@ VIEWS.cm = v => {
   </div>`;
 };
 
+/* ---------- Alle Bände einer Reihe (25.12.2026, Marvin: auf der Comic-Seite direkt die anderen Bände mit Cover, jeder antippbar) ---------- */
+// r = {s, sn, lang, n}: Reihe, Sprache, aktueller Band. Deutsch: Bände aus de.json; Englisch: Band 1 bis zum höchsten bekannten (eigene, Server-Cover, Termine)
+function volList(r) {
+  const s = r.s && SERM[r.s], k = serKey(r), mine = Object.values(S.c).filter(x => serKey(x) === k && (x.lang === 'en') === (r.lang === 'en'));
+  if (r.lang !== 'en') {
+    const L = s ? deOf(s.id) : [deIdx().k[norm(r.sn || '').replace(/^(der|die|das|the) /, '')]].filter(Boolean);
+    const x = L.slice().sort((a, b) => b.b.length - a.b.length)[0];
+    if (x) return x.b.map(b => { const h = deHave(x, b), fut = b.d && b.d > today().slice(0, b.d.length); return { n: b.nn, lab: b.nn ? (b.est ? 'Nr. ' : 'Band ') + b.nn : (b.x || x.t), own: h, key: 'de:' + b.isbn, o: Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), n: b.nn || '', pub: x.p }, deImg(x, b)), sub: (fut ? 'Erscheint ' : '') + deWhen(b.d) }; });
+    if (!s) return [];
+  }
+  if (!s) return [];
+  let max = Math.max(0, ...mine.map(x => +x.n || 0));
+  for (const key of Object.keys(BIX)) { const m = key.match(/^(.+)#(\d+)$/); if (m && m[1] === s.id) max = Math.max(max, +m[2]); }
+  const rl = (K.REL || []).filter(x => x.s === s.id && x.l === 'us');
+  for (const x of rl) max = Math.max(max, +x.n || 0);
+  if (max < 2) return [];
+  return Array.from({ length: Math.min(max, 60) }, (_, i) => {
+    const n = i + 1, own = mine.find(x => +x.n === n), t = rl.find(x => +x.n === n);
+    return { n, lab: 'Band ' + n, own, key: 'us:' + s.id + '#' + n, o: { t: s.n.replace(/\s*\(.*\)/, ''), n, pub: s.pub, sid: s.id + '#' + n }, sub: t && t.d >= today() ? 'Erscheint ' + fmtD(t.d) : '' };
+  });
+}
+function volRow(r, title) {
+  const L = volList(r); if (L.length < 2) return '';
+  const h = L.filter(v => v.own).length, ci = Math.max(0, L.findIndex(v => (r.key && v.key === r.key) || (!r.key && r.n && v.n === +r.n)));
+  setTimeout(() => { const n = $('#vols'), t = n && n.children[ci]; if (n && t && !n.dataset.sc) { n.scrollLeft = Math.max(0, t.offsetLeft - n.offsetLeft - 24); n.dataset.sc = 1; } }, 30);
+  return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(title || 'Alle Bände')}</h2><span class="xs mut">${L.length} Bände · ${h} hast du</span></div><div class="sub" style="margin-top:6px">${r.lang === 'en' ? 'Englische Ausgabe' : 'Deutsche Ausgabe'} · antippen für Details</div><div class="hs" id="vols">${L.map((v, i) => `<button class="tile${i === ci ? ' vcur' : ''}" data-a="${v.own ? 'cm' : 'bd'}" data-v="${esc(v.own ? v.own.id : v.key)}">${v.own ? cCov(v.own, 104, 156) : cov(v.o, 104, 156)}<div class="tn">${esc(v.lab)}</div><div class="tr"${v.own ? ' style="color:var(--acc)"' : ''}>${v.own ? (i === ci ? 'Dieser Band' : 'Hast du') : esc(v.sub || 'Fehlt dir')}</div></button>`).join('')}</div></div>`;
+}
+// Bandseite für Bände, die man noch nicht hat: de:<isbn> oder us:<reihe>#<band>
+function bdOf(key) {
+  if (key.startsWith('de:')) {
+    const hit = deIdx().isbn[key.slice(3)]; if (!hit) return null;
+    const x = hit.s, b = hit.b, s0 = x.sid && SERM[x.sid];
+    return { de: 1, x, b, s: s0 ? x.sid : '', sn: s0 ? '' : x.t, n: b.nn || '', name: x.t, pub: x.p, o: Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), n: b.nn || '', pub: x.p }, deImg(x, b)), lab: b.nn ? (b.est ? 'Nr. ' : 'Band ') + b.nn : (b.x || ''), isbn: b.isbn, d: b.d, own: deHave(x, b) };
+  }
+  const m = key.match(/^us:(.+)#(\d+)$/), s = m && SERM[m[1]]; if (!s) return null;
+  const n = +m[2], t = (K.REL || []).find(x => x.s === s.id && x.l === 'us' && +x.n === n);
+  return { s: s.id, sn: '', n, name: s.n, pub: s.pub, o: { t: s.n.replace(/\s*\(.*\)/, ''), n, pub: s.pub, sid: s.id + '#' + n }, lab: 'Band ' + n, d: t ? t.d : '', own: Object.values(S.c).find(c => c.s === s.id && c.lang === 'en' && +c.n === n) };
+}
+VIEWS.bd = v => {
+  const B = bdOf(v.id); if (!B) return '<p class="sm mut" style="margin-top:20px">Diesen Band gibt es nicht mehr in der Liste.</p>';
+  const r = { s: B.s, sn: B.sn, lang: B.de ? 'de' : 'en', n: B.n, key: v.id }, L = volList(r), i = L.findIndex(x => x.key === v.id);
+  const pv = L[i - 1], nx = L[i + 1], fut = B.d && B.d > today().slice(0, B.d.length);
+  const ws = S.w.some(w => !w.got && (B.s ? w.s === B.s : w.sn === B.sn) && +w.n === +B.n);
+  const nav = x => x ? `<button class="btn w" style="height:38px;font-size:14px;padding:0 14px" data-a="${x.own ? 'cm' : 'bd'}" data-v="${esc(x.own ? x.own.id : x.key)}">${esc(x.lab)}</button>` : '<span></span>';
+  const k = B.s || ('own:' + norm(B.sn));
+  return `${hero(cov(B.o, 150, 225, 'big'), esc(pubName(B.pub)) + ' · ' + (B.de ? 'Deutsche Ausgabe' : 'Englische Ausgabe'), B.name + (B.lab && !/^(Band|Nr\.) /.test(B.lab) ? '' : ''), [B.lab, B.d ? (fut ? 'Erscheint ' : '') + (B.de ? deWhen(B.d) : fmtD(B.d)) : '', B.de ? (B.b.v || 'Panini') : ''].filter(Boolean).map(esc).join(' · '),
+    B.own ? `<button class="btn" data-a="cm" data-v="${B.own.id}">Hast du, ansehen</button>` : `<button class="btn" data-a="bdadd" data-v="${esc(v.id)}">Habe ich</button><button class="btn w ${ws ? 'on' : ''}" data-a="bdw" data-v="${esc(v.id)}">${ws ? 'Auf der Wunschliste' : 'Wunschliste'}</button>`)}
+  ${B.isbn ? `<div class="kv" style="margin-top:14px"><span>ISBN</span><span>${esc(B.isbn)}</span></div>` : ''}${B.de && (B.b.vars || []).length ? `<div class="xs mut" style="margin-top:6px">Auch als ${B.b.vars.map(x => esc(x.x || 'Variante')).join(', ')}</div>` : ''}
+  <div class="row" style="justify-content:space-between;margin-top:14px">${nav(pv)}${nav(nx)}</div>
+  ${volRow(r)}
+  <div style="text-align:center;margin-top:12px"><button class="lk" data-a="${groups()[k] ? 'ser' : B.s ? 'kat' : 'des'}" data-v="${esc(groups()[k] ? k : B.s || (B.x && B.x.k) || '')}">Zur Reihe</button></div>`;
+};
 /* ---------- Katalog-Reihe (nicht in der Sammlung) ---------- */
 VIEWS.kat = v => {
   const s = SERM[v.id]; if (!s) return '';
@@ -1053,9 +1108,12 @@ VIEWS.film = () => {
     body = !a.length && !owned.length ? '<p class="sm mut" style="margin-top:16px">Noch nichts eingetragen. Markiere Filme als gesehen oder merk sie dir.</p>'
       : `${want.length ? `<div class="sec"><h2>Will ich sehen</h2>${want.map(f => filmLine(f)).join('')}</div>` : ''}${sn.length ? `<div class="sec"><h2>Gesehen</h2>${sn.map(f => filmLine(f)).join('')}</div>` : ''}${owned.length ? `<div class="sec"><h2>In deiner Sammlung</h2>${owned.map(f => filmLine(f)).join('')}</div>` : ''}`;
   } else {
-    const ws = FW[U.fw];
-    const groupsF = ws.map(w => [w, L.filter(f => (f.u || 'eigen') === w)]).filter(x => x[1].length);
-    body = groupsF.map(([w, a]) => {
+    const ws = FW[U.fw], inW = L.filter(f => ws.includes(f.u || 'eigen'));
+    const GC = {}; for (const f of inW) for (const g of (f.g || [])) GC[g] = (GC[g] || 0) + 1;
+    const gl = Object.keys(GC).filter(g => GC[g] >= 2).sort((a, b) => GC[b] - GC[a]), fg = gl.includes(U.fg) ? U.fg : '';
+    const groupsF = ws.map(w => [w, inW.filter(f => (f.u || 'eigen') === w && (!fg || (f.g || []).includes(fg)))]).filter(x => x[1].length);
+    if (gl.length > 1) body += `<div class="chips" style="margin-top:10px">${[['', 'Alle Genres'], ...gl.map(g => [g, g])].map(([k, n]) => `<button class="chip ${fg === k ? 'on' : ''}" data-a="fg" data-v="${esc(k)}">${esc(n)}${k ? ' <span class="mut">' + GC[k] + '</span>' : ''}</button>`).join('')}</div>`;
+    body += groupsF.map(([w, a]) => {
       const chrono = (w === 'mcu' || w === 'sw') && U.fo === 'chr';
       a = a.slice().sort((x, y) => chrono ? (x.o || 99) - (y.o || 99) : x.d < y.d ? -1 : 1);
       const s = a.filter(f => fm(f.id).st === 'seen').length, rel = a.filter(f => !upcoming(f)).length;
@@ -1080,7 +1138,7 @@ VIEWS.fl = v => {
   const src = f.from.map(x => SERM[x]).filter(Boolean);
   const own = ownSer();
   const ch = f.ch.filter(x => K.CH[x]);
-  return `${hero(filmCov(f, 150, 218), esc(K.WORLD[f.u] || 'Eigener Eintrag'), f.n, (f.t === 's' ? 'Serie' : 'Film') + ' · ' + fmtF(f), up ? cdF(f) : '')}
+  return `${hero(filmCov(f, 150, 218), esc(K.WORLD[f.u] || 'Eigener Eintrag'), f.n, (f.t === 's' ? 'Serie' : 'Film') + ' · ' + fmtF(f) + ((f.g || []).length ? ' · ' + f.g.join(', ') : ''), up ? cdF(f) : '')}
   ${up ? '' : ratingHTML(f)}
   ${up ? `<div class="msg" style="margin-top:14px">${f.m ? 'Geplant für ' + fmtM(f.d) + ', der genaue Tag steht noch nicht fest.' : 'Erscheint am ' + fmtD(f.d) + '.'} Der Termin kann sich noch ändern (Stand ${fmtD(K.STAND)}).</div>` : ''}
   <div class="seg" style="margin-top:16px"><button class="${m.st === 'seen' ? 'on' : ''}" data-a="fst" data-v="seen" ${up ? 'disabled style="opacity:.4"' : ''}>Gesehen</button><button class="${m.st === 'want' ? 'on' : ''}" data-a="fst" data-v="want">${up ? 'Merken' : 'Will ich sehen'}</button></div>
@@ -1158,7 +1216,7 @@ const deWhen = d => !d ? '' : d.length === 4 ? d : fmtM(d.slice(0, 7) + '-01');
 const deHave = (x, b) => Object.values(S.c).find(c => c.isbn === b.isbn || (c.lang !== 'en' && (x.sid ? c.s === x.sid : norm(c.sn || '') === x.k) && b.nn && +c.n === b.nn));
 function deTile(x, b) {
   const h = deHave(x, b), im = deImg(x, b), nv = (b.vars || []).length, fut = b.d && b.d > today().slice(0, b.d.length);
-  return `<div class="tile">${cov(Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), n: b.nn || '', pub: x.p }, im), 104, 156)}<div class="tn">${b.nn ? (b.est ? 'Nr. ' : 'Band ') + b.nn : esc(b.x || x.t)}</div><div class="tr">${fut ? 'Erscheint ' : ''}${esc(deWhen(b.d))}${b.x && b.nn && !/^bd\.?\s*\d/i.test(b.x) ? ' · ' + esc(b.x) : ''}${nv ? ' · +' + nv + (nv === 1 ? ' Variante' : ' Varianten') : ''}</div>${h ? `<button class="btn w on" data-a="cm" data-v="${h.id}" style="height:34px;font-size:13px;margin-top:6px;width:104px">Hast du</button>` : `<button class="btn w" data-a="deadd" data-v="${b.isbn}" style="height:34px;font-size:13px;margin-top:6px;width:104px">Habe ich</button>`}</div>`;
+  return `<div class="tile"><button data-a="${h ? 'cm' : 'bd'}" data-v="${h ? h.id : 'de:' + b.isbn}" aria-label="Band ansehen" class="tcv">${cov(Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), n: b.nn || '', pub: x.p }, im), 104, 156)}</button><div class="tn">${b.nn ? (b.est ? 'Nr. ' : 'Band ') + b.nn : esc(b.x || x.t)}</div><div class="tr">${fut ? 'Erscheint ' : ''}${esc(deWhen(b.d))}${b.x && b.nn && !/^bd\.?\s*\d/i.test(b.x) ? ' · ' + esc(b.x) : ''}${nv ? ' · +' + nv + (nv === 1 ? ' Variante' : ' Varianten') : ''}</div>${h ? `<button class="btn w on" data-a="cm" data-v="${h.id}" style="height:34px;font-size:13px;margin-top:6px;width:104px">Hast du</button>` : `<button class="btn w" data-a="deadd" data-v="${b.isbn}" style="height:34px;font-size:13px;margin-top:6px;width:104px">Habe ich</button>`}</div>`;
 }
 function deSec(L, title) {
   if (!L.length) return '';
@@ -1309,6 +1367,63 @@ function lnRow() {
   return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">Linien und Universen</h2><button class="lk" data-a="lns">Alle ansehen</button></div><div class="sub">Alle Serien, die zusammengehören</div><div class="hs">${L.map(x => { const A = lnSer(x[0]); return `<button class="tile" data-a="ln" data-v="${x[0]}">${cov({ t: A[0].n.replace(/\s*\(.*\)/, ''), pub: A[0].pub, sid: A[0].id }, 104, 156)}<div class="tn">${esc(lnName(x[0]))}</div><div class="tr">${A.length} Serien</div></button>`; }).join('')}</div></div>`;
 }
 const lnLink = s => s && (s.line && LINF.some(x => x[0] === s.line) || s.pub === 'ghost') ? `<div style="text-align:center;margin-top:10px"><button class="lk" data-a="ln" data-v="${s.line || 'pub:ghost'}">Alle Serien: ${esc(lnName(s.line || 'pub:ghost'))}</button></div>` : '';
+/* ---------- Autoren und Zeichner (25.12.2026, Marvin: berühmteste, deine, Klassiker, aktuelle; suchen und folgen) ---------- */
+// K.AUR = [Name, Rolle a|z|b, Zeit k|m|h, Bekanntheit 1 bis 3, Text]; Werke aus persons(); gefolgt in S.set.auf (wird mit set abgeglichen)
+const AUM = (() => { const m = {}; for (const a of (K.AUR || [])) m[a[0]] = { r: a[1], z: a[2], f: a[3], d: a[4] }; return m; })();
+const AUROLE = { a: 'Autor', z: 'Zeichner', b: 'Schreibt und zeichnet' }, AUZEIT = { k: 'Klassiker', m: '1995 bis 2012', h: 'Heute' };
+const auFol = n => (S.set.auf || []).includes(n);
+function auMine() {
+  const m = {};
+  for (const c of Object.values(S.c)) {
+    const s = c.s && SERM[c.s]; if (!s) continue;
+    for (const a of s.au) m[a] = (m[a] || 0) + 1 + (c.st === 'd' ? 1 : 0) + ((c.stars || 0) >= 4 ? 1 : 0);
+  }
+  return m;
+}
+function auList(f, q) {
+  const own = ownSer(), mine = auMine();
+  let L = persons().map(p => Object.assign({ n: p.n, ids: p.ids, h: p.ids.filter(i => own.has(i)).length, my: mine[p.n] || 0 }, AUM[p.n] || { f: 0 }));
+  const nq = norm(q || '');
+  if (nq) L = L.filter(p => norm(p.n).includes(nq) || norm(p.n).split(' ').some(w => w.startsWith(nq)));
+  if (f === 'mine') L = L.filter(p => p.my || auFol(p.n)).sort((a, b) => (auFol(b.n) - auFol(a.n)) || b.my - a.my || b.ids.length - a.ids.length);
+  else if (f === 'kla') L = L.filter(p => p.z === 'k').sort((a, b) => b.f - a.f || b.ids.length - a.ids.length);
+  else if (f === 'neu') L = L.filter(p => p.z === 'h').sort((a, b) => b.f - a.f || b.ids.length - a.ids.length);
+  else L = L.filter(p => nq || p.f || p.ids.length >= 2).sort((a, b) => b.f - a.f || b.ids.length - a.ids.length || a.n.localeCompare(b.n, 'de'));
+  return L;
+}
+const auIni = (n, sz) => `<div class="cov" style="width:${sz}px;height:${sz}px;border-radius:${sz / 2}px;background:var(--gry);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${Math.round(sz * .36)}px;flex:none">${esc(n.split(' ').filter(w => /^[A-ZÀ-Ý]/.test(w)).map(w => w[0]).slice(0, 2).join('') || n[0])}</div>`;
+function auRows(L) {
+  if (!L.length) return '<p class="sm mut" style="margin:14px 0">' + (U.auf === 'mine' ? 'Noch niemand. Trag Comics ein oder folge Autoren, dann stehen sie hier.' : 'Niemand gefunden.') + '</p>';
+  return L.slice(0, 150).map((p, i) => `<button class="li" data-a="aup" data-v="${esc(p.n)}"><span class="xs b mut" style="width:22px;text-align:right;flex:none">${i + 1}</span>${auIni(p.n, 40)}<div class="grow"><div class="b" style="line-height:1.25">${esc(p.n)}${auFol(p.n) ? ' <span class="xs" style="color:var(--acc)">folgst du</span>' : ''}</div><div class="xs mut">${esc([p.r ? AUROLE[p.r] : '', p.z ? AUZEIT[p.z] : '', p.ids.length + (p.ids.length === 1 ? ' Werk' : ' Werke'), p.h ? p.h + ' hast du' : ''].filter(Boolean).join(' · '))}</div></div></button>`).join('');
+}
+const AUF = [['top', 'Berühmteste'], ['mine', 'Deine'], ['kla', 'Klassiker'], ['neu', 'Heute']];
+VIEWS.au = () => {
+  const f = U.auf || 'top';
+  return `<h1 style="margin-top:4px">Autoren und Zeichner</h1><div class="xs mut">${persons().length} Personen im Katalog · ${(S.set.auf || []).length} folgst du</div>
+  <div class="chips" style="margin-top:14px">${AUF.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-a="auf" data-v="${k}">${n}</button>`).join('')}</div>
+  <div style="margin:12px 0 4px"><input class="in" id="auq" type="search" placeholder="Name suchen" value="${esc(U.auq || '')}" autocomplete="off"></div>
+  <div class="sub">${f === 'mine' ? 'Nach deiner Sammlung: Bände, gelesene und gut bewertete zählen mehr' : f === 'kla' ? 'Die Großen bis etwa 1995' : f === 'neu' ? 'Wer gerade die besten Comics macht' : 'Nach Bekanntheit, dann nach Werken'}</div>
+  <div id="aul" class="card" style="padding:4px 14px;margin-top:8px">${auRows(auList(f, U.auq))}</div>`;
+};
+VIEWS.aup = v => {
+  const n = v.id, a = AUM[n] || {}, p = persons().find(x => x.n === n), own = ownSer();
+  const A = p ? p.ids.map(i => SERM[i]).filter(Boolean) : [];
+  const h = A.filter(s => own.has(s.id)).length, kl = A.filter(s => s.f.includes('k')), rest = A.filter(s => !s.f.includes('k'));
+  const FL = allFilms().filter(f => (f.from || []).some(i => p && p.ids.includes(i)));
+  return `<div class="row" style="gap:14px;align-items:center;margin-top:8px">${auIni(n, 64)}<div class="grow"><div class="kick">${esc([a.r ? AUROLE[a.r] : 'Autor oder Zeichner', a.z ? AUZEIT[a.z] : ''].filter(Boolean).join(' · '))}</div><h1 style="margin:2px 0 0">${esc(n)}</h1></div></div>
+  ${a.d ? `<p class="sm" style="margin:12px 0 0">${esc(a.d)}</p>` : ''}
+  <div class="row" style="gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap"><span class="xs b">${A.length} ${A.length === 1 ? 'Werk' : 'Werke'} · ${h} hast du</span><span class="grow"></span><button class="btn ${auFol(n) ? 'w on' : ''}" style="padding:8px 14px;height:38px;font-size:14px" data-a="aufol" data-v="${esc(n)}">${auFol(n) ? 'Folgst du' : 'Folgen'}</button></div>
+  ${kl.length ? `<div class="sec"><h2>Muss man lesen</h2><div class="cgrid">${kl.map(lnTile).join('')}</div></div>` : ''}
+  ${rest.length ? `<div class="sec"><h2>${kl.length ? 'Weitere Werke' : 'Werke'}</h2><div class="cgrid">${rest.map(lnTile).join('')}</div></div>` : ''}
+  ${FL.length ? `<div class="sec"><h2>Verfilmt</h2>${FL.map(f => filmLine(f)).join('')}</div>` : ''}
+  <div style="text-align:center;margin-top:14px"><button class="lk" data-a="sfs" data-v="a|${esc(n)}">In der Suche filtern</button></div>`;
+};
+function auRow() {
+  const mine = auMine(), fol = S.set.auf || [];
+  const L = (fol.length || Object.keys(mine).length ? auList('mine') : auList('top')).slice(0, 12);
+  if (!L.length) return '';
+  return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">Autoren und Zeichner</h2><button class="lk" data-a="aus">Alle ansehen</button></div><div class="sub">${fol.length || Object.keys(mine).length ? 'Deine meistgelesenen und die, denen du folgst' : 'Die berühmtesten Namen'}</div><div class="hs">${L.map(p => `<button class="tile" data-a="aup" data-v="${esc(p.n)}" style="width:92px;align-items:center;text-align:center">${auIni(p.n, 72)}<div class="tn" style="text-align:center">${esc(p.n)}</div><div class="tr" style="text-align:center">${p.ids.length} ${p.ids.length === 1 ? 'Werk' : 'Werke'}</div></button>`).join('')}</div></div>`;
+}
 /* ---------- Klassiker: Must-Read-Comics je Figur bzw. Franchise (Merkmal k im Katalog) ---------- */
 function klaGroups() {
   const L = K.SER.filter(s => s.f.includes('k')), G = {}, order = Object.keys(K.CH);
@@ -1352,6 +1467,7 @@ VIEWS.ent = () => {
   ${DEJ && DEJ.s ? `<button class="card row" data-a="dea" style="width:100%;margin-top:16px;gap:12px;text-align:left;border:none;color:inherit"><div class="grow"><div class="b">Alle deutschen Ausgaben</div><div class="xs mut">${DEJ.s.length} Reihen von Marvel, DC, Star Wars und mehr seit ${(+DEJ.at.slice(0, 4)) - 3}, Band für Band</div></div>${ico('chev', 16)}</button>` : ''}
   ${lnRow()}
   ${klaRow()}
+  ${auRow()}
   ${loRow()}
   ${recRow(r, 'Könnte dir gefallen', ss.length ? 'Aus deiner Sammlung, deinen Sternen und deinen Filmen' : 'Aus den Filmen, die du gesehen hast')}
   ${fav && fr.length ? recRow(fr, 'Weil du ' + FILMM[fav[0]].n + ' magst', 'Diese Comics passen dazu') : ''}
@@ -1542,7 +1658,7 @@ function suchRes(q) {
   const li = (a, v, img, t, sub, end) => `<button class="li" data-a="${a}" data-v="${esc(v)}">${img}<div class="grow"><div class="b" style="line-height:1.25">${t}</div><div class="xs mut">${sub}</div></div>${end || ''}</button>`;
   return `<div class="sub" style="margin:12px 0 0">${n ? n + ' Treffer' : 'Nichts gefunden.'}</div>
   ${sec('In deiner Sammlung', C.length, C.map(c => li('cm', c.id, cCov(c, 40, 60), esc(serName(c)) + (c.n ? ' ' + c.n : ''), esc([pubName(cPub(c)), STL[c.st], c.lang === 'en' ? 'Englisch' : ''].filter(Boolean).join(' · ')))).join(''))}
-  ${sec('Autoren und Zeichner', PE.length, PE.map(p => li('sfs', 'a|' + p.n, `<div class="cov" style="width:40px;height:40px;border-radius:20px;background:var(--gry);display:flex;align-items:center;justify-content:center;font-weight:800">${esc(p.n.split(' ').map(w => w[0]).slice(0, 2).join(''))}</div>`, esc(p.n), p.ids.length + (p.ids.length === 1 ? ' Serie' : ' Serien') + ' · alle zeigen')).join(''))}
+  ${sec('Autoren und Zeichner', PE.length, PE.map(p => li('aup', p.n, `<div class="cov" style="width:40px;height:40px;border-radius:20px;background:var(--gry);display:flex;align-items:center;justify-content:center;font-weight:800">${esc(p.n.split(' ').map(w => w[0]).slice(0, 2).join(''))}</div>`, esc(p.n), (AUM[p.n] ? AUROLE[AUM[p.n].r] + ' · ' : '') + p.ids.length + (p.ids.length === 1 ? ' Werk' : ' Werke'))).join(''))}
   ${sec('Comics', KS.length, catList(KS, own))}
   ${sec('Deutsche Ausgaben', DE.length, DE.map(x => { deIdx(); const la = deLast(x), nx = deNext(x); return li('des', x.k, cov(Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), pub: x.p }, deImg(x, x.b[0])), 40, 60), esc(x.t), esc(pubName(x.p)) + ' · ' + x.b.length + (x.b.length === 1 ? ' Band' : ' Bände') + (la !== '0' ? ' · zuletzt ' + esc(deWhen(la)) : '') + (nx ? ' · nächster ' + esc(deWhen(nx.d)) : '')); }).join(''))}
   ${sec('Figuren', CH.length, CH.map(([id, c]) => li('ch', id, `<div class="cov" style="width:40px;height:40px;border-radius:20px;background:${pubCol(c[1])}"></div>`, esc(c[0]), 'Wo fange ich an · ' + esc(pubName(c[1])))).join(''))}
@@ -2192,6 +2308,27 @@ const H = {
   kat(v) { go({ k: 'kat', id: v }); },
   ch(v) { go({ k: 'ch', id: v }); },
   kla() { go({ k: 'kla' }); },
+  bd(v) { go({ k: 'bd', id: v }); },
+  bdadd(v) {
+    if (v.startsWith('de:')) return KH.deadd(v.slice(3));
+    const B = bdOf(v); if (!B) return; const s0 = SERM[B.s];
+    const c = newF({ s: B.s, pub: B.pub, au: s0 ? s0.au.join(', ') : '', n: B.n, lang: 'en', added: Date.now() });
+    S.c[c.id] = c; doneWish(c); save(); U.undo = () => { delete S.c[c.id]; save(); };
+    toast('In deiner Sammlung: ' + B.name + ' · Band ' + B.n + ' (Englisch)', 1); U.keep = 1; render();
+  },
+  bdw(v) {
+    const B = bdOf(v); if (!B) return;
+    const i = S.w.findIndex(w => !w.got && (B.s ? w.s === B.s : w.sn === B.sn) && +w.n === +B.n);
+    if (i >= 0) { S.w.splice(i, 1); save(); toast('Von der Wunschliste genommen.'); U.keep = 1; return render(); }
+    const dd = B.d && B.d.length === 10 && B.d >= today() ? B.d : '';
+    S.w.push({ id: uid(), s: B.s, sn: B.sn, pub: B.pub, n: B.n || '', date: dd, note: B.isbn ? 'ISBN ' + B.isbn : '', at: Date.now() }); save();
+    toast(B.lab + ' steht auf der Wunschliste.'); U.keep = 1; render();
+  },
+  aus() { go({ k: 'au' }); },
+  aup(v) { go({ k: 'aup', id: v }); },
+  auf(v) { U.auf = v; render(); },
+  aufol(v) { const L = S.set.auf = S.set.auf || []; const i = L.indexOf(v); if (i >= 0) L.splice(i, 1); else L.push(v); save('set'); toast(i >= 0 ? 'Du folgst ' + v + ' nicht mehr' : 'Du folgst ' + v); render(); },
+  fg(v) { U.fg = v; render(); },
   lns() { go({ k: 'lns' }); },
   sfo(v) { U.sfo = U.sfo === v ? '' : v; U.keep = 1; render(); if (U.sfo === 'a') setTimeout(() => { const n = $('#sfq'); if (n) n.focus(); }, 30); },
   sfs(v) { const i = v.indexOf('|'), k = v.slice(0, i), x = v.slice(i + 1); U.sf = Object.assign({}, U.sf, { [k]: x }); U.sfo = ''; if ((cur() || {}).k !== 'such') go({ k: 'such' }); else { U.keep = 1; render(); } },
@@ -2384,6 +2521,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { U.q = t.value; const n = $('#sl'); if (n) { const G = Object.values(groups()), q = norm(U.q); const L = G.filter(g => (!U.pub || g.pub === U.pub) && (!q || norm(g.n + ' ' + g.items.map(c => (c.t || '') + ' ' + (c.au || '')).join(' ')).includes(q))).sort((a, b) => b.added - a.added); n.innerHTML = S.set.shelf && S.set.view === 'shelf' ? shelfHTML(L) : listHTML(L); } }
+  if (t.id === 'auq') { U.auq = t.value; const n = $('#aul'); if (n) n.innerHTML = auRows(auList(U.auf || 'top', U.auq)); }
   if (t.id === 'daq') { U.daq = t.value; const n = $('#dal'); if (n) n.innerHTML = deaRows(deaList()); }
   if (t.id === 'sfq') { const n = $('#sfl'); if (n) n.innerHTML = sfPers(t.value); }
   if (t.id === 'sq') { U.sq = t.value; const n = $('#sr'); if (n) n.innerHTML = suchRes(U.sq); const d = $('#sdr'); if (d && (!U.sdnb || U.sdnb.q !== U.sq.trim())) d.remove(); }
