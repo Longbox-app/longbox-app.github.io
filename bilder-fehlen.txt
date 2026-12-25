@@ -1,27 +1,14 @@
-Filme fertig nach 12 s
-Spiele fertig nach 12 s
+Filme fertig nach 13 s
+Spiele fertig nach 13 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
-Aus de.json übernommen: 336 deutsche Cover
-Comic-Reihen zu suchen: 79 (fertig 243, kürzlich ohne Treffer 0)
-Comics fertig nach 362 s
+Aus de.json übernommen: 326 deutsche Cover
+Comic-Reihen zu suchen: 2 (fertig 299, kürzlich ohne Treffer 21)
+Comics fertig nach 36 s
 
 Ohne Bild (Stand 2026-12-25):
-abs-catwoman (deutsch Band 1) Absolute Catwoman
-abs-ev (US) Absolute Evil
-abs-ga (deutsch Band 1) Absolute Green Arrow
-clayface-sl (US) Batman: Clayface
-dd-bendis (deutsch Band 1) Daredevil (Bendis/Maleev)
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
-flash-waid (deutsch Band 1) The Flash (Mark Waid)
-mid-ff (deutsch Band 1) Midnight Fantastic Four
-mid-spider (deutsch Band 1) Midnight Spider-Man
-mid-xmen (deutsch Band 1) Midnight X-Men
-miracleman (deutsch Band 1) Miracleman
-penguin-king (deutsch Band 1) The Penguin (Tom King)
-tmnt-coll (deutsch Band 1) Teenage Mutant Ninja Turtles Splitter Collection
-ult-hawkeye (US) Ultimate Hawkeye
