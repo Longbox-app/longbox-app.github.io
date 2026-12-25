@@ -4,5 +4,5 @@ added 6 packages in 1s
 3 packages are looking for funding
   run `npm fund` for details
 
-Platzhalter entfernt (4): barbarella#1@de barbarella#2@de godzilla-marvel#1@de tintin#1@de
-Gespiegelt: 251 neu, 1419 vorhanden, 0 nicht ladbar, 4 gelöscht
+Platzhalter entfernt (24): bw-thompson#3@de catwoman-ramv#9@de conan-aaron#11@de deadly-class#2@de deadly-class#3@de eternals-gillen#2@de ff-slott#10@de ff-slott#9@de ga-lemire#3@de godzilla-marvel#1@de hulk-cates#3@de immortal-xmen#1@de magic-order#3@de mk-mackay#2@de mk-mackay#3@de nemesis-millar#2@de new-avengers-bendis#5@de punisher-aaron#1@de ronin-miller#2@de sleeper#1@de sm-space-age#1@de tec-ramv#13@de tec-tynion#13@de uncanny-avengers#1@de
+Gespiegelt: 932 neu, 1444 vorhanden, 0 nicht ladbar, 23 gelöscht
