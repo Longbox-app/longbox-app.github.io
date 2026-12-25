@@ -17,6 +17,8 @@ const WPT = grab('WPT'), FEN = grab('FEN'), GST = grab('GST'), GWP = grab('GWP')
 const OUT = ROOT + 'bilder.json';
 const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
 const B = Object.assign({}, old.b || {}), MISS = [];
+// Gesperrte Bildadressen: leere Platzhalter (von tools/spiegel.mjs erkannt) und von Hand als falsch markierte (katalog.js CVX)
+const XBAD = new Set(old.x || []);
 // Reihen mit allgemeinem Namen (Lauf eines Autors "Captain America (Chip Zdarsky)" oder Figurenname): nur mit passendem Autor
 const CHN = new Set(Object.values(K.CH).map(c => c[0].toLowerCase()));
 const generic = s => /\(/.test(s.n) || CHN.has(s.n.toLowerCase());
@@ -197,13 +199,15 @@ function dcRecords(xml) {
   });
 }
 // Titel passt, wenn der Reihenname am Anfang steht oder nach einem Sammel-Präfix ("Marvel Must-Have: Civil War")
+const PREW = new Set(['batman', 'superman', 'wonder woman', 'justice league', 'jla', 'flash', 'green lantern', 'green arrow', 'spider man', 'x men', 'avengers', 'hulk', 'thor', 'daredevil', 'wolverine', 'deadpool', 'venom', 'star wars', 'marvel events', 'dc must have', 'iron man', 'captain america', 'fantastic four', 'doctor strange', 'joker', 'catwoman', 'supergirl', 'black panther']);
 function deVol(t, names) {
   const nt = norm(t);
   for (const name of names) {
     const nn = norm(name); if (nn.length < 4) continue;
     const at = nt.indexOf(nn); if (at < 0) continue;
     const pre = nt.slice(0, at).trim();
-    if (pre && !(pre.split(' ').length <= 3 && /(^| )(marvel|dc|panini|must have|exklusiv|deluxe|collection|paperback|hardcover|sonderband|black label|graphic novel)( (der|die|das|the))?$/.test(pre))) continue;
+    // Erlaubt vor dem Namen: Sammel-Präfix ("Marvel Must-Have") oder Figur/Reihe ("Batman: Das lange Halloween", "Star Wars: Thrawn")
+    if (pre && !(pre.split(' ').length <= 3 && (/(^| )(marvel|dc|panini|must have|exklusiv|deluxe|collection|paperback|hardcover|sonderband|black label|graphic novel)( (der|die|das|the))?$/.test(pre) || PREW.has(pre)))) continue;
     const i = t.toLowerCase().indexOf(name.toLowerCase()), rest = i >= 0 ? t.slice(i + name.length) : nt.slice(at + nn.length);
     const v = volOf(rest) || (norm(rest) === '' ? 1 : 0);
     return { ok: 1, v };
@@ -254,6 +258,8 @@ function fromDe() {
     if (!x.sid) continue;
     const by = {};
     for (const b of x.b) if (b.n && b.c) (by[b.n] = by[b.n] || []).push(b);
+    // Reihe ohne Bandnummern (Einzelband, Sammelband): älteste Ausgabe mit Cover als Band 1
+    if (!x.b.some(b => b.n)) { const L = x.b.filter(b => b.c && !b.x).sort((a, b) => String(a.d || '9999').localeCompare(String(b.d || '9999'))); if (L.length && !by[1]) by[1] = [L[0]]; }
     for (const [v, L] of Object.entries(by)) {
       const key = x.sid + '#' + v + '@de'; if ((K.CV || {})[key]) continue; // de.json geht vor geratenen Treffern
       L.sort((a, b) => (!!a.x - !!b.x) || (/^9783741/.test(b.isbn) - /^9783741/.test(a.isbn)));
@@ -276,8 +282,9 @@ async function deCovers(s) {
       if (!DEPUB.test(r.pub) && !DEISBN.test(r.isbn)) continue; // nur Comic-Verlage
       const m = deVol(t, names); if (!m.ok) continue;
       any = true;
-      if (!m.v || m.v > 40) continue;
-      (C[m.v] = C[m.v] || []).push({ isbn: r.isbn, sc: (/panini/i.test(r.pub) ? 2 : 0) + (/^9783/.test(r.isbn) ? 1 : 0) });
+      if (m.v > 40) continue;
+      // Ohne Bandnummer (deutscher Untertitel, Einzelband): Kandidat für Band 1, aber hinter nummerierten Treffern; älteste Ausgabe zuerst
+      (C[m.v || 1] = C[m.v || 1] || []).push({ isbn: r.isbn, sc: (/panini/i.test(r.pub) ? 2 : 0) + (/^9783/.test(r.isbn) ? 1 : 0) - (m.v ? 0 : 3), d: r.date });
     }
     const lj = await get('https://lobid.org/resources/search?format=json&size=100&q=' + encodeURIComponent('title:"' + name.replace(/"/g, '') + '"'));
     for (const v of (lj && lj.member) || []) {
@@ -287,16 +294,16 @@ async function deCovers(s) {
       if (gen && !auOk(JSON.stringify(v.contribution || '') + ' ' + (v.responsibilityStatement || ''))) continue;
       if (!DEPUB.test(JSON.stringify(v.publication || '')) && !DEISBN.test(isbn)) continue; // nur Comic-Verlage
       any = true;
-      const part = (v.isPartOf || [])[0], n = +(part && part.numbering) || m.v; if (!n || n > 40) continue;
+      const part = (v.isPartOf || [])[0], n0 = +(part && part.numbering) || m.v, n = n0 || 1; if (n > 40) continue;
       const pub = ((v.publication || [])[0] || {}).publishedBy || [];
-      (C[n] = C[n] || []).push({ isbn, sc: (/panini/i.test(pub.join(' ')) ? 2 : 0) + (/^9783/.test(isbn) ? 1 : 0) });
+      (C[n] = C[n] || []).push({ isbn, sc: (/panini/i.test(pub.join(' ')) ? 2 : 0) + (/^9783/.test(isbn) ? 1 : 0) - (n0 ? 0 : 3), d: ((v.publication || [])[0] || {}).startDate || '' });
     }
     if (C[1]) break;
   }
   for (const [n, L] of Object.entries(C)) {
     const key = s.id + '#' + n + '@de'; if (B[key]) continue;
     const seen = new Set();
-    for (const h of L.sort((a, b) => b.sc - a.sc)) {
+    for (const h of L.sort((a, b) => b.sc - a.sc || String(a.d || '9999').localeCompare(String(b.d || '9999')))) {
       if (seen.has(h.isbn)) continue; seen.add(h.isbn);
       const ok = await isbnCover(h.isbn);
       if (ok) { B[key] = ok; break; }
@@ -316,7 +323,8 @@ async function curated() {
 }
 // Gesucht am (Reihe → Datum): Reihen ohne Treffer werden erst nach 4 Tagen wieder gesucht, sonst
 // verbraucht jeder Lauf seine Zeit mit denselben erfolglosen Suchen und kommt nie bis ans Ende des Katalogs
-const TRY = Object.assign({}, (old.v === 3 && old.t) || {}), TODAY = new Date().toISOString().slice(0, 10);
+const TV = 2; // bei geänderten Suchregeln hochzählen: dann wird alles Unfertige sofort neu gesucht
+const TRY = Object.assign({}, (old.v === 3 && old.tv === TV && old.t) || {}), TODAY = new Date().toISOString().slice(0, 10);
 const daysAgo = d => d ? (Date.parse(TODAY) - Date.parse(d)) / 864e5 : 999;
 const done = s => !!B[s.id] && (!!B[s.id + '#1@de'] || !!B['nde:' + s.id]);
 async function comics() {
@@ -333,8 +341,12 @@ await films(); LOG.push('Filme fertig nach ' + sec() + ' s'); console.log(LOG.at
 await games(); LOG.push('Spiele fertig nach ' + sec() + ' s');
 await comics(); LOG.push('Comics fertig nach ' + sec() + ' s'); console.log(LOG.join('\n'));
 const sorted = Object.fromEntries(Object.entries(B).sort((a, b) => a[0] < b[0] ? -1 : 1));
+// Gesperrte und von Hand als falsch markierte Bilder nie übernehmen
+for (const [k, u] of Object.entries(K.CVX || {})) if (B[k] === u || u === '*') delete B[k];
+for (const [k, u] of Object.entries(B)) if (XBAD.has(u)) delete B[k];
+for (const k of Object.keys(sorted)) if (!(k in B)) delete sorted[k];
 const same = JSON.stringify(sorted) === JSON.stringify(old.b || {}) && old.v === 3;
-fs.writeFileSync(OUT, JSON.stringify({ v: 3, at: same ? old.at : new Date().toISOString().slice(0, 10), t: TRY, b: sorted }, null, 0) + '\n');
+fs.writeFileSync(OUT, JSON.stringify({ v: 3, at: same ? old.at : new Date().toISOString().slice(0, 10), x: [...XBAD].sort(), tv: TV, t: TRY, b: sorted }, null, 0) + '\n');
 fs.writeFileSync(ROOT + 'bilder-fehlen.txt', LOG.join('\n') + '\n\nOhne Bild (Stand ' + new Date().toISOString().slice(0, 10) + '):\n' + MISS.sort().join('\n') + '\n');
 const n = k => Object.keys(sorted).filter(x => k(x)).length;
 console.log('Filme', n(x => x.startsWith('f:')), 'von', K.FILM.length, '| Spiele', n(x => x.startsWith('g:')), '| US-Cover', n(x => !x.includes(':') && !x.includes('@')), '| deutsche Cover', n(x => x.endsWith('@de')), '| fehlen', MISS.length);

@@ -35,11 +35,18 @@ async function one(k, u) {
   }
   fail++;
 }
+// Leere Platzhalter ("Kein Bild verfügbar" von Google und anderen: einfarbig grau, kaum Struktur) erkennen und entfernen.
+// Die Adresse kommt in J.x (gesperrt), damit bilder.mjs, de.mjs und die App sie nie wieder nehmen.
+const XB = new Set(J.x || []); let ph = 0; const PHL = [];
+async function isPh(file) { try { const s = await sharp(file).stats(); return Math.max(...s.channels.slice(0, 3).map(c => c.stdev)) < 12; } catch (e) { return false; } }
 const L = Object.entries(B).filter(([k, u]) => typeof u === 'string' && /^https:\/\//.test(u));
 let i = 0;
 await Promise.all(Array.from({ length: 6 }, async () => { while (i < L.length) { const [k, u] = L[i++]; await one(k, u); } }));
+for (const [k, f] of Object.entries(M)) if (await isPh(ROOT + f)) { XB.add(B[k]); PHL.push(k); delete B[k]; delete M[k]; want.delete(f.slice(3)); ph++; }
+J.x = [...XB].sort();
 // Nicht mehr gebrauchte Dateien löschen
 let del = 0; for (const f of fs.readdirSync(DIR)) if (!want.has(f)) { fs.unlinkSync(DIR + f); del++; }
 J.m = M;
 fs.writeFileSync(OUT, JSON.stringify(J) + '\n');
-console.log(ERR.join('\n')); console.log('Gespiegelt: ' + neu + ' neu, ' + keep + ' vorhanden, ' + fail + ' nicht ladbar, ' + del + ' gelöscht');
+console.log(ERR.join('\n')); if (ph) console.log('Platzhalter entfernt (' + ph + '): ' + PHL.join(' '));
+console.log('Gespiegelt: ' + neu + ' neu, ' + keep + ' vorhanden, ' + fail + ' nicht ladbar, ' + del + ' gelöscht');

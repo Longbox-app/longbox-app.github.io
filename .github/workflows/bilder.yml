@@ -1,12 +1,12 @@
 # Sucht Cover, Filmplakate und Spielbilder auf dem GitHub-Server und schreibt bilder.json (siehe tools/bilder.mjs).
-# Läuft nach Änderungen am Katalog, jeden Montag und auf Knopfdruck (Actions › Bilder holen › Run workflow).
+# Läuft nach Änderungen am Katalog, jeden Tag und auf Knopfdruck (Actions › Bilder holen › Run workflow).
 name: Bilder holen
 on:
   push:
     branches: [claude/festive-galileo-u8yxt4]
     paths: [katalog.js, index.html, tools/bilder.mjs, tools/neu.mjs, tools/de.mjs, tools/spiegel.mjs, .github/workflows/bilder.yml]
   schedule:
-    - cron: '17 4 * * 1,4'
+    - cron: '17 4 * * *'
   workflow_dispatch:
 permissions:
   contents: write

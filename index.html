@@ -369,19 +369,24 @@ function bixGet(id) {
   // Von Hand geprüftes Cover (katalog.js CV) geht vor, auch bevor der Server-Lauf es übernommen hat
   const cv = K.CV && K.CV[id];
   if (cv) { const u = /^https?:/.test(cv) ? cv : /^9783/.test(cv) ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + cv : 'https://images.penguinrandomhouse.com/cover/' + cv; if (BIX[id] && (BIX[id] === u || BIXR[BIX[id]] === u || /books\.google|amazon\.com\/images|openlibrary/.test(BIXR[BIX[id]] || BIX[id]))) return BIX[id]; return u; }
-  if (BIX[id]) return BIX[id];
+  const bad = (K.CVX || {})[id], isBad = u => !u || BIXX.has(BIXR[u] || u) || (bad && (bad === '*' || bad === (BIXR[u] || u)));
+  if (BIX[id] && !isBad(BIX[id])) return BIX[id];
+  if (bad === '*') return '';
   let m = id.match(/^([^#@]+)#1$/); if (m && BIX[m[1]]) return BIX[m[1]];
   // Deutscher Band 1 ohne deutsches Cover: lieber das US-Cover zeigen als ein gezeichnetes (Marvin: Cover sind das Wichtigste)
   // Deutscher Band aus der Liste aller deutschen Ausgaben (de.json, Cover vom Server geprüft)
-  m = id.match(/^([^#@]+)#(\d+)@de$/); if (m) { try { const b = deOf(m[1]).flatMap(x => x.b).find(b => b.nn === +m[2] && b.c); if (b) return b.c; } catch (e) { } }
+  m = id.match(/^([^#@]+)#(\d+)@de$/); if (m) { try { const A = deOf(m[1]).flatMap(x => x.b), b = A.find(b => b.nn === +m[2] && b.c && !BIXX.has(b.c)) || (m[2] === '1' && !A.some(b => b.n) && A.filter(b => b.c && !BIXX.has(b.c)).sort((a, b) => String(a.d || '9999').localeCompare(String(b.d || '9999')))[0]); if (b) return b.c; } catch (e) { } }
   m = id.match(/^([^#@]+)#1@de$/); if (m && BIX[m[1]]) return BIX[m[1]];
   if (m && K.CV && K.CV[m[1]]) return bixGet(m[1]);
   return '';
 }
+// Gesperrte Bildadressen (leere Platzhalter, falsche Cover) aus bilder.json x
+let BIXX = new Set((() => { try { return JSON.parse(localStorage.getItem('longbox-bixx') || '[]'); } catch (e) { return []; } })());
 async function bixLoad() {
   try {
     const r = await fetch('bilder.json', { cache: 'no-cache' }); if (!r.ok) return;
     const j = await r.json(), b = Object.assign({}, j.b || {}), m = j.m || {}, R = {};
+    BIXX = new Set(j.x || []); try { localStorage.setItem('longbox-bixx', JSON.stringify(j.x || [])); } catch (e) { }
     for (const k in m) if (typeof b[k] === 'string') { R[m[k]] = b[k]; b[k] = m[k]; }
     const ch = JSON.stringify(b) !== JSON.stringify(BIX); BIX = b; BIXR = R; bixm();
     try { localStorage.setItem('longbox-bix', JSON.stringify(b)); localStorage.setItem('longbox-bixr', JSON.stringify(R)); } catch (e) { }
@@ -1128,7 +1133,7 @@ const dnbImg = i => 'https://portal.dnb.de/opac/mvb/cover?isbn=' + i;
 const isbn10 = i => { if (!/^978\d{10}$/.test(i)) return ''; const c = i.slice(3, 12); let t = 0; for (let k = 0; k < 9; k++) t += (10 - k) * +c[k]; const d = (11 - t % 11) % 11; return c + (d === 10 ? 'X' : d); };
 const amzImg = i => isbn10(i) ? 'https://images-na.ssl-images-amazon.com/images/P/' + isbn10(i) + '.01.LZZZZZZZ.jpg' : '';
 function deImg(x, b, fb) {
-  const L = [b.c, dnbImg(b.isbn), ...(b.vars || []).filter(v => v.c).map(v => v.c), amzImg(b.isbn), fb || (x && x.sid ? (bixGet(x.sid + '#1@de') || bixGet(x.sid)) : '')].filter(Boolean);
+  const L = [BIXX.has(b.c) ? '' : b.c, dnbImg(b.isbn), ...(b.vars || []).filter(v => v.c).map(v => v.c), amzImg(b.isbn), fb || (x && x.sid ? (bixGet(x.sid + '#1@de') || bixGet(x.sid)) : '')].filter(Boolean);
   const U0 = [...new Set(L)]; return { img: U0[0], img2: U0.slice(1).join('|') };
 }
 const deWhen = d => !d ? '' : d.length === 4 ? d : fmtM(d.slice(0, 7) + '-01');

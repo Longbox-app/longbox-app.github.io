@@ -152,9 +152,10 @@ if (process.argv[1] && process.argv[1].endsWith('de.mjs')) {
   // cvv = Stand der Bildquellen: kommt eine neue Quelle dazu, wird alles ohne Cover sofort neu gesucht
   const CVV = 3; let old = {}, oldv = 0; try { const o = JSON.parse(fs.readFileSync(ROOT + 'de.json', 'utf8')); oldv = o.cvv || 1; for (const x of o.s || []) for (const b of x.b) if (b.c || b.cn) old[b.isbn] = { c: b.c, cn: oldv === CVV ? b.cn : '' }; } catch (e) { }
   const today = now.toISOString().slice(0, 10), ago3 = new Date(now - 3 * 864e5).toISOString().slice(0, 10), todo = [];
-  for (const x of s) for (const b of x.b) { const o = old[b.isbn]; if (o && o.c) b.c = o.c; else if (o && o.cn && o.cn > ago3) b.cn = o.cn; else todo.push(b); }
+  let XB = new Set(); try { XB = new Set(JSON.parse(fs.readFileSync(ROOT + 'bilder.json', 'utf8')).x || []); } catch (e) { }
+  for (const x of s) for (const b of x.b) { const o = old[b.isbn]; if (o && o.c && !XB.has(o.c)) b.c = o.c; else if (o && o.cn && o.cn > ago3) b.cn = o.cn; else todo.push(b); }
   const DL = Date.now() + 20 * 60e3; let i = 0, hit = 0;
-  await Promise.all(Array.from({ length: 10 }, async () => { while (i < todo.length && Date.now() < DL) { const b = todo[i++]; const c = await coverOf(b.isbn); if (c) { b.c = c; hit++; } else b.cn = today; } }));
+  await Promise.all(Array.from({ length: 10 }, async () => { while (i < todo.length && Date.now() < DL) { const b = todo[i++]; const c = await coverOf(b.isbn); if (c && !XB.has(c)) { b.c = c; hit++; } else b.cn = today; } }));
   LOG.push('Quellen: ' + JSON.stringify(SRC) + (GBOFF > 2 ? ' (Google Books abgeschaltet, 429)' : ''));
   LOG.push('Cover geprüft ' + Math.min(i, todo.length) + ' von ' + todo.length + ', gefunden ' + hit + ', mit Cover insgesamt ' + s.reduce((a, x) => a + x.b.filter(b => b.c).length, 0));
   fs.writeFileSync(ROOT + 'de.json', JSON.stringify({ at: now.toISOString().slice(0, 10), cvv: CVV, s, log: LOG, raw: RAW }) + '\n');
