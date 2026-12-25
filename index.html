@@ -2731,7 +2731,7 @@ async function mtgFind(q) {
   if (q.sc) { const m = L.filter(k => k.sc === q.sc); if (m.length) L = m; }
   // gleiche Sprache zuerst
   if (q.lang) L.sort((a, b) => (b.lang === q.lang) - (a.lang === q.lang));
-  return L.slice(0, 40);
+  return L.slice(0, 150);
 }
 let YSETS = null;
 async function ygoSets() {
@@ -2763,13 +2763,13 @@ async function ygoFind(q) {
   if (!q.name) return [];
   let de = await getJ(A + 'cardinfo.php?language=de&fname=' + encodeURIComponent(q.name)).catch(() => null), L = [];
   if (de && de.data && de.data.length) {
-    const ids = de.data.slice(0, 6).map(c => c.id), en = await getJ(A + 'cardinfo.php?id=' + ids.join(',')).catch(() => null);
+    const ids = de.data.slice(0, 25).map(c => c.id), en = await getJ(A + 'cardinfo.php?id=' + ids.join(',')).catch(() => null);
     for (const c of (en && en.data) || []) L.push(...ygoPrints(c, (de.data.find(x => x.id === c.id) || {}).name, sets));
   } else {
     const en = await getJ(A + 'cardinfo.php?fname=' + encodeURIComponent(q.name)).catch(() => null);
-    for (const c of ((en && en.data) || []).slice(0, 6)) L.push(...ygoPrints(c, '', sets));
+    for (const c of ((en && en.data) || []).slice(0, 25)) L.push(...ygoPrints(c, '', sets));
   }
-  return L.slice(0, 60);
+  return L.slice(0, 200);
 }
 const PSETS = {};
 const PVAR = { normal: 'Normal', reverse: 'Reverse Holo', holo: 'Holo', firstEdition: '1. Edition', wPromo: 'Promo' };
@@ -2793,7 +2793,8 @@ async function pkmFind(q) {
     let B = Array.isArray(j) ? j : [];
     if (!B.length) continue;
     if (q.nr) { const m = B.filter(c => String(+c.localId) === q.nr || c.localId === q.nr); if (m.length) B = m; }
-    const D = (await Promise.all(B.slice(0, 16).map(c => pkmDetail(lang, c.id)))).filter(Boolean);
+    // Häufige Namen (Pikachu, Glurak) haben Hunderte Drucke: bis 60 mit Details, danach nach Erscheinen sortiert
+    const D = (await Promise.all(B.slice(0, 60).map(c => pkmDetail(lang, c.id)))).filter(Boolean);
     let L = D;
     if (q.tot) { const m = L.filter(k => k.tot === q.tot); if (m.length) L = m; }
     L.sort((a, b) => String(b.d).localeCompare(String(a.d)));
