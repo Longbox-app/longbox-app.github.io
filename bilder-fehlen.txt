@@ -2,96 +2,102 @@ Filme fertig nach 15 s
 Spiele fertig nach 15 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
-Aus de.json übernommen: 404 deutsche Cover
-Comic-Reihen zu suchen: 296 (fertig 301, kürzlich ohne Treffer 21)
-Comics fertig nach 2048 s
+Aus de.json übernommen: 419 deutsche Cover
+Comic-Reihen zu suchen: 419 (fertig 349, kürzlich ohne Treffer 33)
+Zeit abgelaufen bei buddha-tezuka
+Comics fertig nach 2335 s
 
 Ohne Bild (Stand 2026-12-25):
+abs-justice (US) Absolute Justice
+arrugas (US) Kopf in den Wolken
 asm-wells (deutsch Band 1) Amazing Spider-Man (Zeb Wells)
 avengers-aaron (US) Avengers (Jason Aaron)
+avengers-armageddon (US) Avengers: Armageddon
 avengers-mackay (US) Avengers (Jed MacKay)
 avengers-mackay (deutsch Band 1) Avengers (Jed MacKay)
 avengers-twilight (US) Avengers: Twilight
+bewegte-mann (US) Der bewegte Mann
 bm-fraction (deutsch Band 1) Batman (Matt Fraction)
-bm-red-rain (deutsch Band 1) Batman & Dracula: Red Rain
+bm-robin-williamson (US) Batman und Robin (Joshua Williamson)
 bm-zdarsky (deutsch Band 1) Batman (Chip Zdarsky)
+brutal-dark (US) The Peril of Brutal Dark
+cerebus (US) Cerebus
 conan-aaron (US) Conan der Barbar (Jason Aaron)
+crumb-genesis (US) Genesis
+dd-phillips (US) Daredevil (Stephanie Phillips)
 death-gaiman (deutsch Band 1) Death: The High Cost of Living
-dracula-tomb (deutsch Band 1) Die Gruft von Dracula
+die-strasse (US) Die Straße
+dire-wolf (US) Dire Wolf
 empire-waid (US) Empire
 end-of-world (US) Once Upon a Time at the End of the World
-f:dc-bm92 Batmans Rückkehr
-f:dc-bm95 Batman Forever
-f:dc-bm97 Batman & Robin
-f:dc-cat Catwoman
-f:dc-const Constantine
-f:dc-gl Green Lantern
-f:dc-hex Jonah Hex
-f:dc-sg84 Supergirl (1984)
-f:dc-smr Superman Returns
-f:dc-swamp Das Ding aus dem Sumpf
-f:dceu-blackadam Black Adam
-f:dceu-shazam2 Shazam! Fury of the Gods
+escape-remender (US) Escape
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
-f:oth-300 300
-f:oth-300b 300: Rise of an Empire
 f:oth-30days 30 Days of Night
-f:oth-akira Akira
-f:oth-alita Alita: Battle Angel
+f:oth-asterix Asterix & Obelix: Mission Kleopatra
 f:oth-atomic Atomic Blonde
 f:oth-barbarella Barbarella
 f:oth-cowboys Cowboys & Aliens
-f:oth-ghostworld Ghost World
-f:oth-gits Ghost in the Shell
 f:oth-heartstopper Heartstopper
-f:oth-kickass2 Kick-Ass 2
+f:oth-locke Locke & Key
 f:oth-mask Die Maske
 f:oth-mib Men in Black
-f:oth-oldguard The Old Guard
-f:oth-oldguard2 The Old Guard 2
-f:oth-perdition Road to Perdition
-f:oth-persepolis Persepolis
-f:oth-polar Polar
+f:oth-nimona Nimona
 f:oth-preacher Preacher
-f:oth-red R.E.D. – Älter, Härter, Besser
 f:oth-rocketeer Rocketeer
-f:oth-sincity2 Sin City 2: A Dame to Kill For
-f:oth-snowpiercer Snowpiercer
 f:oth-sweettooth Sweet Tooth
 f:oth-tintin Die Abenteuer von Tim und Struppi – Das Geheimnis der Einhorn
 f:oth-tracy Dick Tracy
 f:oth-valerian Valerian – Die Stadt der tausend Planeten
-f:oth-violence A History of Violence
-f:oth-wanted Wanted
+f:oth-ylm Y: The Last Man
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
+fix-foxi (US) Fix und Foxi
+flash-spurrier (US) The Flash (Simon Spurrier)
+flash-spurrier (deutsch Band 1) The Flash (Simon Spurrier)
 fury-max (US) Fury MAX
 ga-lemire (US) Green Arrow (Jeff Lemire)
 ga-lemire (deutsch Band 1) Green Arrow (Jeff Lemire)
-godzilla-dominion (US) Godzilla Dominion
-godzilla-marvel (US) Godzilla (Marvel 1977)
-godzilla-vs-marvel (US) Godzilla vs. Marvel
+ga-percy (deutsch Band 1) Green Arrow (Benjamin Percy)
 gotg-ewing (deutsch Band 1) Guardians of the Galaxy (Al Ewing)
 hawkeye-lemire (US) All-New Hawkeye (Jeff Lemire)
 hulk-cates (US) Hulk (Donny Cates)
-kingdom-kong (US) Kingdom Kong
-kong-birth (US) Skull Island: The Birth of Kong
+hulk-pkj (US) Der unglaubliche Hulk (Phillip Kennedy Johnson)
+im-williamson (US) Iron Man (Joshua Williamson)
+jj-alias26 (US) Jessica Jones: Alias (2026)
+katze-rabbiner (US) Die Katze des Rabbiners
+kleines-arschloch (US) Das kleine Arschloch
+kleist-boxer (US) Der Boxer
+light-brigade (US) The Light Brigade
 m2in1-zd (US) Marvel Two-in-One (Chip Zdarsky)
+maximum-xmen (US) Maximum X-Men
+mind-mgmt (deutsch Band 1) Mind MGMT
+mosaik (US) Mosaik
 nailbiter (deutsch Band 1) Nailbiter
 newburn (deutsch Band 1) Newburn
 nice-house (deutsch Band 1) The Nice House on the Lake
-predator-dh (US) Predator: Concrete Jungle
+nice-house-sea (deutsch Band 1) The Nice House by the Sea
+nl-barbara (deutsch Band 1) Barbara Gordon: Breakout
+nl-lobo (deutsch Band 1) Lobo (2026)
+palestine-sacco (deutsch Band 1) Palästina
+peter-pan-loisel (US) Peter Pan (Régis Loisel)
+pjoengjang (US) Pjöngjang
 reckless (US) Reckless
-red-ellis (US) RED
+schneemann (US) Der Schneemann
+shangri-la (deutsch Band 1) Shangri-La
 sm-bendis (US) Superman (Brian Michael Bendis)
 sm-son-kalel (deutsch Band 1) Superman: Son of Kal-El
 sm-williamson (deutsch Band 1) Superman (Joshua Williamson)
-spirit-eisner (US) The Spirit
+spirou (US) Spirou und Fantasio
 starlight (US) Starlight
 the-woods (US) The Woods
 thor-cates (deutsch Band 1) Thor (Donny Cates)
-tintin (US) Tim und Struppi
 ultimates-ewing (US) The Ultimates (Al Ewing)
+um-bride (US) Universal Monsters: The Bride of Frankenstein Lives
+um-creature (US) Universal Monsters: Creature from the Black Lagoon Lives!
+um-invisible (US) Universal Monsters: The Invisible Man
+vatermilch (US) Vatermilch
+wolverine-ahmed (US) Wolverine (Saladin Ahmed)
+xiii (deutsch Band 1) XIII
 xmen-duggan (US) X-Men (Gerry Duggan)
