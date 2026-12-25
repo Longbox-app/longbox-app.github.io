@@ -1,8 +1,8 @@
 
-added 6 packages in 1s
+added 6 packages in 993ms
 
 3 packages are looking for funding
   run `npm fund` for details
 
-Platzhalter entfernt (9): dd-zdarsky#1@de hulk-wwh#1@de jurassic-league#1@de secret-invasion#1@de sm-brainiac#1@de sw-bounty#2@de sw-mando-comic#2@de sw-mando-comic#1@de ww-earth-one#1@de
+Platzhalter entfernt (9): dd-zdarsky#1@de hulk-wwh#1@de jurassic-league#1@de secret-invasion#1@de sm-brainiac#1@de sw-bounty#2@de sw-mando-comic#1@de sw-mando-comic#2@de ww-earth-one#1@de
 Gespiegelt: 104 neu, 1314 vorhanden, 0 nicht ladbar, 46 gelöscht
