@@ -344,7 +344,25 @@ const serKey = c => c.s || 'own:' + norm(c.sn || c.t);
 const serName = c => c.s && SERM[c.s] ? SERM[c.s].n : (c.sn || c.t || 'Ohne Titel');
 const cTitle = c => serName(c) + (c.n ? ' · Band ' + c.n : '');
 const cPub = c => c.pub || (c.s && SERM[c.s] ? SERM[c.s].pub : 'andere');
-const cCov = (c, w, h, cls) => cov({ t: serName(c), n: c.n, pub: cPub(c), img: c.img || (/^9783/.test(c.isbn || '') ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + c.isbn : ''), sid: c.s ? (c.lang === 'en' ? c.s + '#' + (+c.n || 1) : c.s + '#' + (+c.n || 1) + '@de') : '' }, w, h, cls);
+// Eigener Comic: eigenes Foto zuerst, dann das vom Server geprüfte Cover genau dieser ISBN (de.json), dann das gespeicherte Bild.
+// Lädt nichts davon (alte Kopie in cv/ gelöscht, DNB ohne Bild), kommt das Cover dieses Bandes vom Server als Ersatz
+// (Marvin: Absolute Superman/Batman waren plötzlich gezeichnet). Alte cv/-Adressen, die es nicht mehr gibt, werden nicht versucht.
+let DEISB = null;
+function deIsbnC(isbn) {
+  if (!isbn || !DEJ || !DEJ.s) return '';
+  if (!DEISB || DEISB.src !== DEJ) { DEISB = { src: DEJ, m: {} }; for (const x of DEJ.s) for (const b of x.b || []) { if (b.c && !BIXX.has(b.c)) DEISB.m[b.isbn] = b.c; for (const v of b.vars || []) if (v.c && !BIXX.has(v.c)) DEISB.m[v.isbn] = v.c; } }
+  return DEISB.m[isbn] || '';
+}
+function cCov(c, w, h, cls) {
+  const key = c.s ? (c.lang === 'en' ? c.s + '#' + (+c.n || 1) : c.s + '#' + (+c.n || 1) + '@de') : '';
+  let img = c.img || '';
+  if (/^cv\//.test(img) && !BIXR[img]) img = '';
+  const own = /^data:/.test(img), di = own ? '' : deIsbnC(c.isbn);
+  const L = [own ? img : '', di, img, /^9783/.test(c.isbn || '') ? 'https://portal.dnb.de/opac/mvb/cover?isbn=' + c.isbn : '', key ? serImg(key) : ''].filter(Boolean);
+  const U0 = [...new Set(L)];
+  if (!U0.length) return cov({ t: serName(c), n: c.n, pub: cPub(c), sid: key }, w, h, cls);
+  return cov({ t: serName(c), n: c.n, pub: cPub(c), img: U0[0], img2: U0.slice(1).join('|') }, w, h, cls);
+}
 /* Echte Cover für Katalog-Reihen: Open Library (Titelsuche, Bild über covers.openlibrary.org), im Gerät gemerkt.
    Ohne Treffer bleibt das gezeichnete Cover. Bilder werden nachträglich eingesetzt, ohne neu zu zeichnen. */
 let SCOV = null; const SCQ = [], SCRUN = { n: 0 };

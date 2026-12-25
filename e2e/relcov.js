@@ -21,8 +21,8 @@ const t = (c, m) => { if (c) ok++; else { bad++; console.log('FEHLER:', m); } };
       own: src(cCov({ s: 'abs-batman', n: 1, lang: 'de', img: 'https://portal.dnb.de/opac/mvb/cover?isbn=111' }, 104, 156))
     };
   });
-  t(r.de && /9783741654893/.test(r.de[0]) && /cv\/ab1de\.jpg/.test(r.de[1]), 'deutscher Band: ISBN aus neu.json, Reihen-Cover als Ersatz ' + JSON.stringify(r.de));
-  t(r.de2 && r.de2[0] === 'cv/ab1de.jpg', 'ohne ISBN: Reihen-Cover statt gezeichnet ' + JSON.stringify(r.de2));
+  t(r.de && /9783741654893/.test(r.de[0]) && /cv\/ab1de\.jpg|9783741645297/.test(r.de[1]), 'deutscher Band: ISBN aus neu.json, Reihen-Cover als Ersatz ' + JSON.stringify(r.de));
+  t(r.de2 && /cv\/ab1de\.jpg|9783741645297/.test(r.de2[0]), 'ohne ISBN: Reihen-Cover statt gezeichnet ' + JSON.stringify(r.de2));
   t(r.us && r.us[0] === 'cv/ms.jpg' && /wiki/.test(r.us[1]), 'US-Heft: Reihen-Cover mit Original als Ersatz ' + JSON.stringify(r.us));
   t(r.own && r.own[0] === 'cv/ab1de.jpg' && /isbn=111/.test(r.own[1]), 'eigener Comic nimmt die gespiegelte Kopie ' + JSON.stringify(r.own));
   // Ersatzkette beim Ladefehler
