@@ -2534,7 +2534,7 @@ const H = {
   menu() { go({ k: 'menu' }); },
   konto() { go({ k: 'menu' }); },
   legal() { go({ k: 'legal' }); },
-  scan() { const v = cur(); if ((!v && U.tab === 'kart') || (v && /^k(c|form|res|scan)$/.test(v.k))) { H.kscan(); return; } U.scmsg = ''; if (v && v.k === 'scan') return; go({ k: 'scan' }); },
+  scan() { const v = cur(); if ((!v && U.tab === 'kart') || (v && /^k(c|form|res|scan|vid)$/.test(v.k))) { H.kscan(); return; } U.scmsg = ''; if (v && v.k === 'scan') return; go({ k: 'scan' }); },
   add() { go({ k: 'add' }); },
   addcat() { U.cq = ''; go({ k: 'cat' }); },
   such() { if ((U.st[U.st.length - 1] || {}).k === 'such') { const n = $('#sq'); if (n) n.focus(); return; } go({ k: 'such' }); setTimeout(() => { const n = $('#sq'); if (n) n.focus(); }, 60); },
@@ -2873,6 +2873,7 @@ VIEWS.kscan = () => `<h1 style="margin:6px 0 12px">Karte scannen</h1>${kDoneBar(
   <div class="kscan"><video id="kcv" playsinline muted autoplay></video><i></i></div>
   <p id="kst" class="sm mut" style="margin:0" role="status">${esc(U.kmsg || 'Leg die Karte auf einen ruhigen Untergrund und füll den Rahmen aus.')}</p>
   <button class="btn sh full" data-a="kshot" id="kshot">${ico('cam', 18)} Karte fotografieren</button>
+  <button class="btn w full" data-a="kvid">Viele Karten am Stück (Video)</button>
   <label class="btn w full">Foto aus der Galerie<input type="file" id="kfile" accept="image/*" hidden></label>
   <div class="row"><input class="in" id="kname" placeholder="Oder Namen eintippen" autocomplete="off"><button class="btn" data-a="kname" style="flex:none">Suchen</button></div>
   <p class="xs mut" style="margin:0">Longbox liest Name und Kartennummer auf dem Gerät und sucht die Karte bei Scryfall, YGOPRODeck und TCGdex. Beim ersten Mal wird die Texterkennung geladen (etwa 10 MB).</p></div>`;
@@ -2894,8 +2895,8 @@ async function kcamStart() {
 function kcamStop() { if (!KC) return; if (KC.st) KC.st.getTracks().forEach(t => t.stop()); KC = null; }
 function kSt(t) { const n = $('#kst'); if (n) n.textContent = t; }
 // Bild aus dem Kamerabild: genau der sichtbare Ausschnitt (Kartenformat 63:88)
-function kFrame() {
-  const v = $('#kcv'); if (!v || !v.videoWidth) return null;
+function kFrame(v) {
+  v = v || $('#kcv'); if (!v || !v.videoWidth) return null;
   const vw = v.videoWidth, vh = v.videoHeight, r = 63 / 88;
   let sw = vw, sh = vh; if (vw / vh > r) sw = vh * r; else sh = vw / r;
   const c = document.createElement('canvas'), s = Math.min(1, 1400 / sh); c.width = Math.round(sw * s); c.height = Math.round(sh * s);
@@ -3239,6 +3240,114 @@ const KH = {
   }
 };
 Object.assign(H, KH);
+/* ---------- Video-Scan: viele Karten nacheinander (26.12.2026, Marvin: Video starten, Karte hinlegen, weg, nächste, automatisch erkennen) ----------
+   Läuft auf dem Gerät, ohne Kosten: kleines Vergleichsbild des Kartenbereichs alle 250 ms (kSig). Erst Untergrund merken (base),
+   dann jede neue ruhig liegende Karte, die sich vom Untergrund und von der letzten Karte unterscheidet, fotografieren und in der
+   Warteschlange lesen (kRead → kSearch). Liegt wieder der leere Untergrund da, zählt dieselbe Karte erneut (zweites Exemplar).
+   Auch ein Video aus der Galerie (gleiche Auswertung Bild für Bild). Am Ende prüfen und alle auf einmal hinzufügen. */
+let KV = null;
+const KVM = 5, KVD = 14; // Bewegung (ruhig unter KVM), Unterschied neue Karte/Untergrund (ab KVD), mittlere Abweichung je Farbwert
+function kSig(v) {
+  const vw = v.videoWidth, vh = v.videoHeight; if (!vw) return null; const r = 63 / 88; let sw = vw, sh = vh; if (vw / vh > r) sw = vh * r; else sh = vw / r;
+  const c = kSig.c || (kSig.c = document.createElement('canvas')); c.width = 24; c.height = 34; const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, 24, 34);
+  const d = x.getImageData(0, 0, 24, 34).data, o = new Float32Array(24 * 34 * 3); for (let i = 0, j = 0; i < d.length; i += 4) { o[j++] = d[i]; o[j++] = d[i + 1]; o[j++] = d[i + 2]; } return o;
+}
+const kDiff = (a, b) => { if (!a || !b) return 999; let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
+function kvNew(src) { KV = { src, base: null, prev: null, still: 0, last: null, items: Object.assign([], KV && KV.items), busy: 0, n: (KV && KV.n) || 0 }; return KV; }
+function kvSay(t) { if (KV) KV.msg = t; kSt(t); }
+// Ein Bild auswerten; gibt true zurück, wenn eine neue Karte aufgenommen wurde
+function kvStep(v) {
+  const K0 = KV; if (!K0) return false; const s = kSig(v); if (!s) return false;
+  const m = kDiff(s, K0.prev); K0.prev = s;
+  if (m < KVM) K0.still++; else { K0.still = 0; return false; }
+  if (K0.still !== 2) return false;
+  if (!K0.base) { K0.base = s; kvSay('Untergrund erkannt. Leg jetzt die erste Karte hin.'); return false; }
+  const db = kDiff(s, K0.base);
+  if (db < KVD) { K0.base = s; if (K0.last) { K0.last = null; kvSay('Bereit. Leg die nächste Karte hin.'); } return false; }
+  if (kDiff(s, K0.last) < KVD) return false;
+  K0.last = s;
+  const c = kFrame(v); if (!c) return false;
+  const it = { id: ++K0.n, c, st: 'wait', res: [], pick: 0, on: 1, th: kThumb(c) };
+  K0.items.push(it); kvSay('Karte ' + K0.items.length + ' aufgenommen. Nimm sie weg und leg die nächste hin.'); kvPaint(); kvRun();
+  return true;
+}
+function kThumb(c) { const o = document.createElement('canvas'); o.width = 90; o.height = Math.round(90 * c.height / c.width); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', .7); }
+// Warteschlange: eine Karte nach der anderen lesen und suchen
+async function kvRun() {
+  if (!KV || KV.busy) return; const K0 = KV; K0.busy = 1;
+  try {
+    for (let it; (it = K0.items.find(x => x.st === 'wait'));) {
+      it.st = 'read'; kvPaint();
+      let p = null; try { p = await kRead(it.c); } catch (e) { console.warn(e); }
+      if (!p) { it.st = 'nf'; kvPaint(); continue; }
+      const q = { read: 1, g: U.kg || p.g, name: p.names[0] || '', alt: p.names.slice(1), nr: p.nr, tot: p.tot, sc: p.sc, yc: p.yc, lang: p.lang, first: p.first };
+      let res = []; if (q.name || q.yc) try { res = await kSearch(q); } catch (e) { console.warn(e); }
+      it.q = q; it.res = res.slice(0, 12); it.st = res.length ? 'ok' : 'nf'; it.c = null; kvPaint();
+    }
+  } finally { K0.busy = 0; }
+}
+function kvRow(it) {
+  const k = it.res[it.pick];
+  const st = it.st === 'wait' ? 'Wartet …' : it.st === 'read' ? 'Wird gelesen …' : it.st === 'nf' ? 'Nicht erkannt' : '';
+  return `<div class="row kvr${it.on ? '' : ' off'}" style="gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
+  <img src="${it.th}" alt="" style="width:44px;height:62px;object-fit:cover;border-radius:6px;flex:none;opacity:.85">
+  ${k ? kImg(k, 44, 62) : ''}<div class="grow" style="min-width:0">${k ? `<div class="xs b" style="color:${KG[k.g][1]}">${esc(KG[k.g][0])}</div><div class="b" style="line-height:1.2">${esc(k.n)}</div><div class="xs mut">${esc([k.set, k.nr ? 'Nr. ' + k.nr : '', kYear(k)].filter(Boolean).join(' · '))}</div>
+  ${it.res.length > 1 ? `<select class="in" data-a2="kvpick" data-v="${it.id}" style="height:34px;font-size:12px;margin-top:4px;padding:0 8px">${it.res.map((r, i) => `<option value="${i}" ${i === it.pick ? 'selected' : ''}>${esc([r.n, r.set, r.nr ? 'Nr. ' + r.nr : '', kYear(r), r.lang ? r.lang.toUpperCase() : ''].filter(Boolean).join(' · '))}</option>`).join('')}</select>` : ''}` : `<div class="b">Karte ${it.id}</div><div class="xs mut">${st}</div>${it.st === 'nf' ? `<button class="lk" data-a="kvfix" data-v="${it.id}" style="min-height:0;padding:2px 0">Selbst suchen</button>` : ''}`}</div>
+  <button class="ib" data-a="kvx" data-v="${it.id}" aria-label="${it.on ? 'Nicht hinzufügen' : 'Doch hinzufügen'}" style="flex:none">${ico(it.on ? 'x' : 'plus', 18)}</button></div>`;
+}
+function kvListHTML() {
+  const L = (KV && KV.items) || [], ok = L.filter(x => x.on && x.st === 'ok').length, run = L.some(x => x.st === 'wait' || x.st === 'read');
+  if (!L.length) return '';
+  return `<div class="sec"><h2>${L.length} ${L.length === 1 ? 'Karte' : 'Karten'} aufgenommen</h2><div class="sub">${run ? 'Die Karten werden im Hintergrund gelesen. Du kannst weiter Karten hinlegen.' : 'Prüf die Treffer. Falsche Version über das Feld darunter ändern, mit × weglassen.'}</div>
+  <div class="card" style="padding:2px 14px">${L.map(kvRow).join('')}</div>
+  <button class="btn sh full" data-a="kvadd" style="margin-top:12px" ${ok ? '' : 'disabled'}>${ok ? (ok === 1 ? '1 Karte' : ok + ' Karten') + ' hinzufügen' : run ? 'Wird gelesen …' : 'Keine Karte erkannt'}</button></div>`;
+}
+function kvPaint() { const n = $('#kvl'); if (n) n.innerHTML = kvListHTML(); }
+VIEWS.kvid = () => {
+  if (!KV) kvNew('cam');
+  return `<h1 style="margin:6px 0 4px">Viele Karten am Stück</h1><p class="sm mut" style="margin:0 0 12px">Kamera auf den Tisch halten. Erst kurz den leeren Untergrund zeigen, dann Karte hinlegen, kurz liegen lassen, wegnehmen, nächste Karte. Longbox erkennt jede Karte von selbst.</p>
+  <div class="chips" style="flex-wrap:wrap">${[['', 'Automatisch'], ...Object.entries(KG).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button class="chip ${(U.kg || '') === k ? 'on' : ''}" data-a="kg" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="kscan" style="margin-top:10px"><video id="kcv" playsinline muted autoplay></video><i></i></div>
+  <p id="kst" class="sm b" style="margin:10px 0 0" role="status">${esc((KV && KV.msg) || 'Zeig zuerst den leeren Untergrund.')}</p>
+  <label class="btn w full" style="margin-top:10px">Video aus der Galerie auswerten<input type="file" id="kvfile" accept="video/*" hidden></label>
+  <div id="kvl">${kvListHTML()}</div>
+  <p class="xs mut" style="margin-top:12px">Erkennung auf deinem Gerät, nichts wird hochgeladen außer der Suche in den Kartendatenbanken. Beim ersten Mal wird die Texterkennung geladen (etwa 10 MB).</p>`;
+};
+// Kamera: alle 250 ms ein Bild prüfen, solange die Ansicht offen ist
+setInterval(() => { const v = $('#kcv'), c = cur(); if (!v || !c || c.k !== 'kvid' || !KV || KV.src !== 'cam' || document.hidden) return; kvStep(v); }, 250);
+// Video aus der Galerie: Bild für Bild (alle 0,25 s) durchgehen
+async function kvFile(file) {
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(file);
+  const K0 = kvNew('file'); kvSay('Video wird geladen …');
+  try {
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('video')); setTimeout(() => rej(new Error('timeout')), 15000); });
+    const dur = v.duration; let found = 0;
+    for (let t = 0; t < dur && KV === K0; t += 0.25) {
+      await new Promise(res => { v.onseeked = res; v.currentTime = t; setTimeout(res, 1500); });
+      if (kvStep(v)) found++;
+      if (Math.round(t * 4) % 8 === 0) kSt('Video wird ausgewertet … ' + Math.round(t / dur * 100) + ' %');
+    }
+    if (KV === K0) { kvNew('cam'); kvSay(found ? found + (found === 1 ? ' Karte' : ' Karten') + ' im Video gefunden.' : 'Im Video habe ich keine Karte gefunden. Am besten erst den leeren Tisch filmen, dann jede Karte kurz ruhig liegen lassen.'); kvPaint(); }
+  } catch (e) { console.warn(e); kvNew('cam'); kvSay('Das Video ließ sich nicht öffnen.'); }
+  URL.revokeObjectURL(v.src);
+}
+Object.assign(H, {
+  kvid() { kcamStop(); kvNew('cam'); KV.items = []; KV.msg = ''; if (cur() && cur().k === 'kscan') U.st[U.st.length - 1] = { k: 'kvid' }; else U.st.push({ k: 'kvid' }); render(); scrollTo(0, 0); },
+  kvx(v) { const it = KV && KV.items.find(x => x.id === +v); if (it) { it.on = !it.on; kvPaint(); } },
+  kvfix(v) { const it = KV && KV.items.find(x => x.id === +v); if (!it) return; it.on = 0; kvPaint(); kGo(Object.assign({ g: U.kg || '', name: '' }, it.q || {}), 1); },
+  async kvadd() {
+    const L = KV.items.filter(x => x.on && x.st === 'ok'); let n = 0;
+    for (const it of L) {
+      const k = it.res[it.pick], q = it.q || {};
+      const f = Object.assign({ id: uid(), lang: q.lang || k.lang || 'de', cond: 'NM', qty: 1, ver: (k.vars || [])[0] || '', grd: '', pp: '', note: '', first: !!q.first }, clone(k));
+      const r = await kStore(f); kDone(r.k, r.nw); n++;
+    }
+    KV.items = KV.items.filter(x => !(x.on && x.st === 'ok')); KV.last = null;
+    toast(n + (n === 1 ? ' Karte' : ' Karten') + ' hinzugefügt.'); U.keep = 1; render();
+  }
+});
+
 /* ---------- Magic: Decks bauen und Kombos (ohne bezahlte KI) ----------
    Kartendaten von Scryfall (Farben, Typ, Beliebtheit edhrec_rank, Preis Cardmarket), Kommandeur-Empfehlungen von EDHREC,
    Kombos von Commander Spellbook. Alles kostenlos, im Browser. Einstellungen in S.set.mtg {col, fmt, bud}. */
@@ -3466,6 +3575,8 @@ Object.assign(H, {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.id === 'kvfile') { const f = t.files && t.files[0]; t.value = ''; if (f) kvFile(f); return; }
+  if (t.dataset.a2 === 'kvpick') { const it = KV && KV.items.find(x => x.id === +t.dataset.v); if (it) { it.pick = +t.value; kvPaint(); } return; }
   if (t.id === 'kfile') { const f = t.files && t.files[0]; t.value = ''; if (!f) return; let c = null; try { c = await kFileCanvas(f); } catch (err) { kSt('Das Foto ließ sich nicht laden.'); return; } kShot(c); }
 });
 document.addEventListener('input', e => {
