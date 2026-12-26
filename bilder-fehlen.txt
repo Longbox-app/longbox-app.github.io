@@ -3,13 +3,15 @@ Spiele fertig nach 16 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
 Aus de.json übernommen: 415 deutsche Cover
-Comic-Reihen zu suchen: 0 (fertig 686, kürzlich ohne Treffer 115)
-Comics fertig nach 32 s
+Comic-Reihen zu suchen: 10 (fertig 686, kürzlich ohne Treffer 115)
+Comics fertig nach 47 s
 
 Ohne Bild (Stand 2026-12-26):
+dp-secret-santa (US) Deadpool's Secret Secret Santa
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
 f:oth-mask Die Maske
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
+lobo-xmas (US) Lobo's Paramilitary Christmas Special
