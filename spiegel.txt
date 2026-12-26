@@ -1,8 +1,8 @@
 
-added 6 packages in 2s
+added 6 packages in 1s
 
 3 packages are looking for funding
   run `npm fund` for details
 
-Platzhalter entfernt (36): action-pkj#1@de action-pkj#2@de action-pkj#3@de action-pkj#4@de bleeding-hearts#1@de bw-thompson#3@de catwoman-lonely#1@de catwoman-ramv#9@de conan-aaron#11@de deadly-class#2@de deadly-class#3@de eternals-gillen#2@de ff-slott#10@de ff-slott#9@de ga-lemire#3@de hulk-cates#3@de immortal-xmen#1@de jlu-waid#1@de lucky-luke#3@de lucky-luke#9@de magic-order#3@de mk-mackay#2@de mk-mackay#3@de nemesis-millar#2@de new-avengers-bendis#5@de punisher-aaron#1@de schluempfe#14@de sleeper#1@de sm-space-age#1@de strange-academy#1@de tec-ramv#13@de tec-tynion#13@de um-invisible#1@de uncanny-avengers#1@de wolverine-percy#5@de xforce-percy#27@de
-Gespiegelt: 1245 neu, 1698 vorhanden, 0 nicht ladbar, 35 gelöscht
+Platzhalter entfernt (5): jojo#3@de lone-wolf#4@de lone-wolf#5@de lone-wolf#7@de punpun
+Gespiegelt: 428 neu, 2912 vorhanden, 0 nicht ladbar, 22 gelöscht
