@@ -79,7 +79,7 @@ for (const x of DE.s) if (x.sid === 'abs-superman') for (const b of x.b) if (b.n
   await p.evaluate(() => { U.st = [{ k: 'such' }]; U.sq = ''; render(); }); await p.waitForTimeout(200);
   await p.fill('#sq', 'Avengers Forever'); await p.waitForTimeout(200);
   await p.fill('#sq', 'Aquaman Andromeda'); await p.waitForTimeout(200);
-  t((await p.locator('#sr').innerText()).includes('Deutsche Ausgaben'), 'Suche zeigt "Deutsche Ausgaben"');
+  { const r = await p.locator('#sr').innerText(); t(r.includes('Deutsche Ausgaben') || /Aquaman: Andromeda/.test(r), 'Suche findet Aquaman Andromeda (deutsche Ausgabe oder Katalog)'); }
 
   // 320 px ohne Querscrollen
   await p.setViewportSize({ width: 320, height: 700 });

@@ -1099,8 +1099,10 @@ VIEWS.film = () => {
   const seen = L.filter(f => fm(f.id).st === 'seen').length;
   const up = L.filter(f => upcoming(f)).sort((a, b) => a.d < b.d ? -1 : 1);
   let body = '';
-  if (U.fw === 'bald') {
+  if (U.fw === 'pp') body = ppListHTML();
+  else if (U.fw === 'bald') {
     body = up.length ? `<div class="sub" style="margin-top:12px">Termine kommen von den Studios und können sich noch ändern (Stand ${fmtD(K.STAND)}). Merk dir, was du sehen willst.</div>${newsHTML(6)}${['marvel', 'dc', 'sw', 'andere'].map(w => { const a = up.filter(f => FW[w].includes(f.u || 'eigen')); return a.length ? `<div class="sec"><h2>Bald ${w === 'andere' ? 'bei anderen' : w === 'dc' ? 'bei DC' : w === 'sw' ? 'bei Star Wars' : 'bei Marvel'}</h2>${a.map(f => filmLineMerk(f)).join('')}</div>` : ''; }).join('')}` : '<p class="sm mut">Gerade ist nichts angekündigt.</p>';
+    body = ppBaldHTML() + body;
   } else if (U.fw === 'mine') {
     const a = L.filter(f => fm(f.id).st).sort((x, y) => (fm(y.id).at || 0) - (fm(x.id).at || 0));
     const want = a.filter(f => fm(f.id).st === 'want'), sn = a.filter(f => fm(f.id).st === 'seen');
@@ -1124,7 +1126,7 @@ VIEWS.film = () => {
     }).join('');
   }
   return `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px"><div><h1>Filme & Serien</h1><div class="xs mut">${seen} gesehen${up.length ? ' · ' + up.length + ' kommen noch' : ''}</div></div><button class="ib" data-a="fadd" aria-label="Eigenen Film eintragen">${ico('plus')}</button></div>
-  <div class="chips" style="margin-top:14px">${[['marvel', 'Marvel'], ['dc', 'DC'], ['sw', 'Star Wars'], ['andere', 'Andere'], ['bald', 'Bald'], ['mine', 'Meine']].map(([k, n]) => `<button class="chip ${U.fw === k ? 'on' : ''}" data-a="fw" data-v="${k}">${n}</button>`).join('')}</div>${body}`;
+  <div class="chips" style="margin-top:14px">${[['marvel', 'Marvel'], ['dc', 'DC'], ['sw', 'Star Wars'], ['andere', 'Andere'], ['bald', 'Bald'], ['pp', 'Personen'], ['mine', 'Meine']].map(([k, n]) => `<button class="chip ${U.fw === k ? 'on' : ''}" data-a="fw" data-v="${k}">${n}</button>`).join('')}</div>${body}`;
 };
 function filmLineMerk(f) {
   const m = fm(f.id), d = daysTo(f.d);
@@ -1151,6 +1153,185 @@ VIEWS.fl = v => {
   ${ch.length ? `<div class="row" style="flex-wrap:wrap;gap:4px 18px;margin-top:16px">${ch.slice(0, 4).map(x => `<button class="lk" data-a="ch" data-v="${x}">Alles zu ${esc(K.CH[x][0])}</button>`).join('')}</div>` : ''}
   ${f.own ? `<button class="lk" data-a="fdel" data-v="${esc(f.id)}">Eigenen Eintrag löschen</button>` : ''}`;
 };
+
+/* ---------- Schauspieler und Regie (26.12.2026, Marvin: folgen, Filmografie, was als Nächstes kommt) ----------
+   Liste K.PPL ('Name|s/r/b|k/h|Bekanntheit'), dazu jede Person per Suche im Netz. Daten live aus Wikidata (frei, ohne Schlüssel,
+   erlaubt Abrufe aus dem Browser): Name → Eintrag (ppRes, gespeichert in localStorage longbox-ppr), Filmografie (ppFilmo, 1 Tag
+   gespeichert in longbox-ppf). Gefolgt in S.set.pf [{n, q}], wird mit set abgeglichen. Plakate über die englische Wikipedia. */
+const WDQ = 'https://query.wikidata.org/sparql';
+const PPM = (() => { const m = {}; for (const x of (K.PPL || [])) { const [n, r, z, f] = x.split('|'); m[n] = { n, r, z, f: +f }; } return m; })();
+const PPROLE = { s: 'Schauspiel', r: 'Regie', b: 'Schauspiel und Regie' };
+const PPOCC = 'wd:Q33999 wd:Q10800557 wd:Q2526255 wd:Q2405480 wd:Q10798782 wd:Q3282637 wd:Q28389 wd:Q948329 wd:Q2259451 wd:Q245068 wd:Q1028181';
+let PPR = {}, PPF = {}; const PPI = {}, PPL0 = {};
+try { PPR = JSON.parse(localStorage.getItem('longbox-ppr')) || {}; } catch (e) { }
+try { PPF = JSON.parse(localStorage.getItem('longbox-ppf')) || {}; } catch (e) { }
+const ppSave = () => { try { localStorage.setItem('longbox-ppr', JSON.stringify(PPR)); localStorage.setItem('longbox-ppf', JSON.stringify(PPF)); } catch (e) { } };
+async function wdq(q, ms = 20000) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try {
+    const r = await fetch(WDQ, { method: 'POST', body: new URLSearchParams({ query: q, format: 'json' }), headers: { Accept: 'application/sparql-results+json' }, signal: ac.signal });
+    if (!r.ok) throw new Error('Wikidata ' + r.status);
+    return (await r.json()).results.bindings.map(b => { const o = {}; for (const k in b) o[k] = b[k].value; return o; });
+  } finally { clearTimeout(t); }
+}
+const qid = u => String(u || '').split('/').pop();
+const ppImg = (f, w = 240) => f ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(qid(f).replace(/^.*FilePath\//, '')) + '?width=' + w : '';
+const ppFol = n => (S.set.pf || []).some(p => p.n === n);
+// Namen → Wikidata-Eintrag: gleicher Name, Mensch, Beruf aus dem Film; bei mehreren der bekannteste (meiste Wikipedia-Sprachen)
+async function ppRes(names) {
+  names = names.filter(n => !PPR[n]); if (!names.length) return;
+  for (let i = 0; i < names.length; i += 120) {
+    const N = names.slice(i, i + 120), lit = N.map(n => JSON.stringify(n)).flatMap(s => [s + '@en', s + '@de']).join(' ');
+    const R = await wdq(`SELECT ?n ?p ?sl ?img ?d WHERE { VALUES ?n { ${lit} } ?p rdfs:label ?n; wdt:P31 wd:Q5; wikibase:sitelinks ?sl.
+      FILTER EXISTS { ?p wdt:P106 ?o. VALUES ?o { ${PPOCC} } } OPTIONAL { ?p wdt:P18 ?img } OPTIONAL { ?p schema:description ?d FILTER(lang(?d)="de") } }`);
+    const best = {};
+    for (const r of R) { const b = best[r.n]; if (!b || +r.sl > +b.sl) best[r.n] = r; }
+    for (const n of N) { const b = best[n]; PPR[n] = b ? { q: qid(b.p), img: b.img ? qid(b.img) : '', d: b.d || '' } : { none: 1 }; }
+  }
+  ppSave();
+}
+const PPT = "(wd:Q11424 'f') (wd:Q24869 'f') (wd:Q29168811 'f') (wd:Q202866 'f') (wd:Q506240 'f') (wd:Q24862 'f') (wd:Q18011172 'p') (wd:Q5398426 's') (wd:Q1259759 's') (wd:Q581714 's') (wd:Q117467246 's') (wd:Q526877 's')";
+// Filmografie eines Eintrags: Schauspiel (P161), Regie (P57), Stimme (P725); Termin = frühestes Erscheinen (P577) bzw. Start (P580)
+async function ppFilmo(q) {
+  const R = await wdq(`SELECT ?w ?r ?t ?d ?d2 ?lde ?len ?art ?ch ?chs WHERE {
+    VALUES (?pr ?r) { (wdt:P161 's') (wdt:P57 'r') (wdt:P725 's') } ?w ?pr wd:${q}.
+    ?w wdt:P31 ?c. VALUES (?c ?t) { ${PPT} }
+    OPTIONAL { ?w wdt:P577 ?d } OPTIONAL { ?w wdt:P580 ?d2 }
+    OPTIONAL { ?w rdfs:label ?lde FILTER(lang(?lde)="de") } OPTIONAL { ?w rdfs:label ?len FILTER(lang(?len)="en") }
+    OPTIONAL { ?art schema:about ?w; schema:isPartOf <https://en.wikipedia.org/> }
+    OPTIONAL { ?w p:P161 ?st. ?st ps:P161 wd:${q}. OPTIONAL { ?st pq:P453 ?cr. ?cr rdfs:label ?ch FILTER(lang(?ch)="en") } OPTIONAL { ?st pq:P4633 ?chs } } } LIMIT 3000`);
+  const W = {};
+  for (const r of R) {
+    const id = qid(r.w), w = W[id] = W[id] || { id, r: [], t: r.t, n: '', en: '', art: '', d: '', ch: '' };
+    if (!w.r.includes(r.r)) w.r.push(r.r);
+    if (r.t === 'f' || (r.t === 's' && w.t === 'p')) w.t = r.t;
+    for (const d of [r.d, r.d2]) if (d && /^\d{4}/.test(d)) { const x = d.slice(0, 10); if (!w.d || x < w.d) w.d = x; }
+    if (r.lde) w.n = r.lde; if (r.len) w.en = r.len; if (r.art) w.art = decodeURIComponent(r.art.split('/wiki/')[1] || '').replace(/_/g, ' ');
+    if (!w.ch && (r.ch || r.chs)) w.ch = r.ch || r.chs;
+  }
+  return Object.values(W).filter(w => w.n || w.en).map(w => ({ id: w.id, r: w.r.sort().join(''), t: w.t, n: w.n, en: w.en, art: w.art, d: w.d, ch: w.ch }));
+}
+// Laden im Hintergrund, dann neu zeichnen (nur wenn noch dieselbe Ansicht offen ist)
+function ppNeed(q) {
+  const c = PPF[q]; if (c && Date.now() - c.at < 864e5) return c;
+  if (!PPL0[q]) {
+    PPL0[q] = ppFilmo(q).then(L => { PPF[q] = { at: Date.now(), L }; ppSave(); }).catch(e => { if (PPF[q]) PPF[q].at = Date.now() - 864e5 + 6e4; else PPF[q] = { at: Date.now() - 864e5 + 6e4, err: 1, L: [] }; })
+      .finally(() => { delete PPL0[q]; const v = cur(); if ((v && v.k === 'pp') || (!v && U.tab === 'film' && U.fw === 'bald')) { U.keep = 1; render(); } });
+  }
+  return c || null;
+}
+// Plakate: englische Wikipedia, 50 Titel auf einmal
+function ppPost(L) {
+  const T = [...new Set(L.map(w => w.art).filter(a => a && !(a in PPI)))].slice(0, 100); if (!T.length) return;
+  T.forEach(t => PPI[t] = '');
+  (async () => {
+    for (let i = 0; i < T.length; i += 50) {
+      const ts = T.slice(i, i + 50), j = await getJ(WPA + '&redirects=1&pilimit=50&titles=' + encodeURIComponent(ts.join('|')), 12000).catch(() => null);
+      if (!j || !j.query) return; const mp = {};
+      (j.query.normalized || []).concat(j.query.redirects || []).forEach(x => { mp[x.from] = x.to; });
+      const img = {}; (j.query.pages || []).forEach(pg => { if (pg.thumbnail) img[pg.title] = pg.thumbnail.source; });
+      ts.forEach(t => { let r = t; for (let k = 0; k < 3 && mp[r]; k++) r = mp[r]; PPI[t] = img[r] || ''; });
+    }
+    document.querySelectorAll('[data-pp]').forEach(n => { const u = PPI[n.dataset.pp]; if (u && !n.querySelector('img')) n.insertAdjacentHTML('afterbegin', `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="covFit(this)" onerror="covErr(this)">`); });
+  })();
+}
+const ppUp = w => w.d ? w.d > today() : w.t === 'p';
+const ppTitle = w => (edDe() ? w.n || w.en : w.en || w.n);
+const ppYear = w => w.d ? w.d.slice(0, 4) : '';
+const ppWhen = w => !w.d ? 'Termin offen' : w.d.slice(5) === '01-01' ? 'geplant ' + w.d.slice(0, 4) : fmtD(w.d);
+// Passender Film im eigenen Katalog (dann führt das Antippen zur Filmseite mit Gesehen/Merken)
+function ppCat(w) {
+  const ns = [w.n, w.en, w.art].filter(Boolean).map(x => norm(x.replace(/\s*\((?:\d{4} )?(?:film|tv series|miniseries|serie)\)$/i, '')));
+  return allFilms().find(f => ns.some(x => x === norm(f.n) || x === norm(FEN[f.id] || '') || x === norm((WPT[f.id] || '').replace(/\s*\(.*\)$/, ''))) && (!w.d || !f.d || Math.abs(+w.d.slice(0, 4) - +f.d.slice(0, 4)) <= 1));
+}
+function ppCov(w, wd = 44, h = 64) { const c = ppCat(w); return c ? filmCov(c, wd, h) : cov({ t: ppTitle(w), pub: 'andere' }, wd, h).replace('<div class="cov', `<div data-pp="${esc(w.art)}" class="cov`); }
+function ppLine(w, who) {
+  const c = ppCat(w), role = [w.r.includes('r') ? 'Regie' : '', w.r.includes('s') ? (w.ch ? 'als ' + w.ch : 'Schauspiel') : ''].filter(Boolean).join(' · ');
+  const sub = [w.t === 's' ? 'Serie' : 'Film', ppUp(w) ? ppWhen(w) : ppYear(w), who || role].filter(Boolean).join(' · ');
+  const inner = `${ppCov(w)}<div class="grow"><div class="b" style="line-height:1.25">${esc(ppTitle(w))}</div><div class="xs mut">${esc(sub)}</div></div>`;
+  return c ? `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(c.id)}" style="background:none;border:none;padding:0;text-align:left">${inner}</button>${ppUp(w) ? cdF(c) : ''}</div>`
+    : `<div class="fl"><div class="row grow">${inner}</div>${ppUp(w) && w.d ? `<span class="xs b" style="color:var(--acc);flex:none">${daysTo(w.d) <= 1 ? 'morgen' : 'in ' + daysTo(w.d) + ' T.'}</span>` : ''}</div>`;
+}
+const ppIni = (n, sz) => { const r = PPR[n]; return r && r.img ? `<div class="cov" style="width:${sz}px;height:${sz}px;border-radius:${sz / 2}px;flex:none;background:var(--gry)"><img src="${esc(ppImg(r.img, sz * 3))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%" onerror="this.remove()"></div>` : auIni(n, sz); };
+const PPFL = [['top', 'Berühmteste'], ['fol', 'Folge ich'], ['s', 'Schauspiel'], ['r', 'Regie'], ['k', 'Legenden'], ['h', 'Heute']];
+function ppList(f, q) {
+  const fol = (S.set.pf || []).map(p => PPM[p.n] || { n: p.n, r: '', z: '', f: 0, q: p.q });
+  let L = f === 'fol' ? fol : Object.values(PPM).concat(fol.filter(p => !PPM[p.n]));
+  const nq = norm(q || ''); if (nq) L = L.filter(p => norm(p.n).includes(nq) || norm(p.n).split(' ').some(w => w.startsWith(nq)));
+  if (f === 's') L = L.filter(p => p.r !== 'r'); else if (f === 'r') L = L.filter(p => p.r !== 's'); else if (f === 'k' || f === 'h') L = L.filter(p => p.z === f);
+  return L.sort((a, b) => (ppFol(b.n) - ppFol(a.n)) || b.f - a.f || a.n.localeCompare(b.n, 'de'));
+}
+function ppRows(L) {
+  if (!L.length) return `<p class="sm mut" style="margin:14px 0">${U.ppf === 'fol' && !U.ppq ? 'Du folgst noch niemandem. Tippe eine Person an und dann auf „Folgen“.' : 'Niemand in der Liste. Tippe unten auf „Im Netz suchen“, dann findest du jede Person.'}</p>`;
+  return L.slice(0, 200).map(p => `<button class="li" data-a="pp" data-v="${esc(p.n)}"${p.q ? ` data-q="${p.q}"` : ''}>${ppIni(p.n, 40)}<div class="grow"><div class="b" style="line-height:1.25">${esc(p.n)}${ppFol(p.n) ? ' <span class="xs" style="color:var(--acc)">folgst du</span>' : ''}</div><div class="xs mut">${esc([PPROLE[p.r], p.z === 'k' ? 'Legende' : ''].filter(Boolean).join(' · ') || (PPR[p.n] && PPR[p.n].d) || '')}</div></div>${ico('chev', 16)}</button>`).join('');
+}
+function ppListHTML() {
+  const f = U.ppf || 'top', q = U.ppq || '';
+  if (!ppListHTML.on && Object.keys(PPM).some(n => !PPR[n])) { ppListHTML.on = 1; ppRes(Object.keys(PPM)).then(() => { if (!cur() && U.fw === 'pp') { U.keep = 1; render(); } }).catch(() => { }); }
+  return `<div class="sub" style="margin-top:12px">${Object.keys(PPM).length} Schauspieler und Regisseure, dazu jede Person über die Suche im Netz · ${(S.set.pf || []).length} folgst du</div>
+  <div class="chips" style="margin-top:10px">${PPFL.map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-a="ppf" data-v="${k}">${n}</button>`).join('')}</div>
+  <div style="margin:12px 0 4px"><input class="in" id="ppq" type="search" placeholder="Name suchen, z. B. Pedro Pascal" value="${esc(q)}" autocomplete="off"></div>
+  <div id="ppl" class="card" style="padding:4px 14px;margin-top:8px">${ppRows(ppList(f, q))}</div>
+  <div id="ppn">${ppNetHTML()}</div>`;
+}
+// Jede Person im Netz finden (Wikidata-Suche), auch wer nicht in der Liste steht
+function ppNetHTML() {
+  const q = (U.ppq || '').trim(), r = U.ppnet;
+  if (norm(q).length < 3) return '';
+  if (!r || r.q !== q) return `<div style="text-align:center;margin-top:12px"><button class="btn w" data-a="ppnet" style="height:42px;font-size:14px">„${esc(q)}“ im Netz suchen</button></div>`;
+  if (r.busy) return '<p class="sm mut" style="margin-top:12px">Suche läuft …</p>';
+  if (r.err) return '<p class="sm mut" style="margin-top:12px">Gerade keine Verbindung zu Wikidata. Später noch einmal versuchen.</p>';
+  if (!r.L.length) return '<p class="sm mut" style="margin-top:12px">Im Netz keine Schauspielerin, keinen Schauspieler und keine Regie mit diesem Namen gefunden.</p>';
+  return `<div class="sec"><h2>Aus dem Netz</h2><div class="card" style="padding:4px 14px">${r.L.map(p => `<button class="li" data-a="pp" data-v="${esc(p.n)}" data-q="${p.q}">${p.img ? `<div class="cov" style="width:40px;height:40px;border-radius:20px;flex:none"><img src="${esc(ppImg(p.img, 120))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%" onerror="this.remove()"></div>` : auIni(p.n, 40)}<div class="grow"><div class="b">${esc(p.n)}</div><div class="xs mut">${esc(p.d || '')}</div></div>${ico('chev', 16)}</button>`).join('')}</div></div>`;
+}
+async function ppNet(q) {
+  U.ppnet = { q, busy: 1 }; const n = $('#ppn'); if (n) n.innerHTML = ppNetHTML();
+  try {
+    const R = await wdq(`SELECT ?p ?n ?sl ?img ?d WHERE { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search ${JSON.stringify(q)}; mwapi:language "de"; mwapi:limit "30". ?p wikibase:apiOutputItem mwapi:item. }
+      ?p wdt:P31 wd:Q5; wikibase:sitelinks ?sl. FILTER EXISTS { ?p wdt:P106 ?o. VALUES ?o { ${PPOCC} } }
+      OPTIONAL { ?p rdfs:label ?n FILTER(lang(?n)="de") } OPTIONAL { ?p rdfs:label ?ne FILTER(lang(?ne)="en") } BIND(COALESCE(?n, ?ne) AS ?n2)
+      OPTIONAL { ?p wdt:P18 ?img } OPTIONAL { ?p schema:description ?d FILTER(lang(?d)="de") } }`.replace('?p ?n ?sl', '?p ?n2 ?sl'));
+    const seen = {}, L = [];
+    for (const r of R.sort((a, b) => b.sl - a.sl)) { const q2 = qid(r.p); if (seen[q2] || !r.n2) continue; seen[q2] = 1; L.push({ q: q2, n: r.n2, img: r.img ? qid(r.img) : '', d: r.d || '' }); }
+    U.ppnet = { q, L: L.slice(0, 12) };
+    for (const p of U.ppnet.L) if (!PPR[p.n] || PPR[p.n].none) PPR[p.n] = { q: p.q, img: p.img, d: p.d };
+    ppSave();
+  } catch (e) { U.ppnet = { q, err: 1 }; }
+  const m = $('#ppn'); if (m) m.innerHTML = ppNetHTML();
+}
+VIEWS.pp = v => {
+  const n = v.id, a = PPM[n] || {}, r = v.q ? Object.assign({}, PPR[n], { q: v.q }) : PPR[n];
+  if (!r || (!r.q && !r.none && !r.err)) { ppRes([n]).then(() => { const c = cur(); if (c && c.k === 'pp' && c.id === n) render(); }).catch(() => { PPR[n] = PPR[n] || { err: 1 }; const c = cur(); if (c && c.k === 'pp') render(); }); }
+  const head = `<div class="row" style="gap:14px;align-items:center;margin-top:8px">${ppIni(n, 72)}<div class="grow"><div class="kick">${esc([PPROLE[a.r] || 'Film und Serie', a.z === 'k' ? 'Legende' : ''].filter(Boolean).join(' · '))}</div><h1 style="margin:2px 0 0">${esc(n)}</h1>${r && r.d ? `<div class="xs mut" style="margin-top:2px">${esc(r.d)}</div>` : ''}</div></div>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ${ppFol(n) ? 'w on' : ''}" style="padding:8px 14px;height:38px;font-size:14px" data-a="ppfol" data-v="${esc(n)}"${r && r.q ? ` data-q="${r.q}"` : ''}>${ppFol(n) ? 'Folgst du' : 'Folgen'}</button></div>`;
+  if (!r || (!r.q && !r.none && !r.err)) return head + '<p class="sm mut" style="margin-top:16px">Lade Filmografie …</p>';
+  if (r.none || r.err) return head + `<p class="sm mut" style="margin-top:16px">${r.err ? 'Gerade keine Verbindung zu Wikidata. Später noch einmal versuchen.' : 'Zu diesem Namen gibt es bei Wikidata keinen Eintrag.'}</p>`;
+  const c = ppNeed(r.q);
+  if (!c) return head + '<p class="sm mut" style="margin-top:16px">Lade Filmografie …</p>';
+  if (c.err && !c.L.length) return head + '<p class="sm mut" style="margin-top:16px">Gerade keine Verbindung zu Wikidata. Später noch einmal versuchen.</p>';
+  const L = c.L, up = L.filter(ppUp).sort((x, y) => (x.d || '9') < (y.d || '9') ? -1 : 1), past = L.filter(w => !ppUp(w)).sort((x, y) => (y.d || '') < (x.d || '') ? -1 : 1);
+  const fr = U.ppr || '', has = k => past.some(w => w.r.includes(k));
+  const P = past.filter(w => !fr || (fr === 's' ? w.r.includes('s') && w.t === 'f' : fr === 'ser' ? w.t === 's' : w.r.includes(fr)));
+  ppPost(up.concat(P.slice(0, 60)));
+  const nx = up[0];
+  return head + `<div class="row" style="gap:10px;margin-top:6px"><span class="xs b">${past.length} Filme und Serien${up.length ? ' · ' + up.length + ' kommen noch' : ''}</span></div>
+  ${nx ? `<div class="soft" style="margin-top:14px"><div class="kick">Als Nächstes</div><div class="b" style="margin-top:2px">${esc(ppTitle(nx))}</div><div class="xs mut">${nx.t === 's' ? 'Serie' : 'Film'} · ${esc(ppWhen(nx))}${nx.d ? ' · in ' + daysTo(nx.d) + ' Tagen' : ''}</div></div>` : `<p class="sm mut" style="margin-top:14px">Gerade ist nichts Neues angekündigt.</p>`}
+  ${up.length ? `<div class="sec"><h2>Kommt noch</h2>${up.map(w => ppLine(w)).join('')}</div>` : ''}
+  <div class="sec"><h2>Filmografie</h2>
+  <div class="chips" style="margin:0 0 8px">${[['', 'Alles'], ['s', 'Filme als Darsteller'], ['ser', 'Serien'], ['r', 'Regie']].filter(([k]) => !k || k === 'ser' ? past.some(w => !k || w.t === 's') : has(k)).map(([k, t]) => `<button class="chip ${fr === k ? 'on' : ''}" data-a="ppr" data-v="${k}">${t}</button>`).join('')}</div>
+  ${P.length ? P.slice(0, 300).map(w => ppLine(w)).join('') : '<p class="sm mut">Nichts eingetragen.</p>'}</div>
+  <p class="xs mut" style="margin-top:14px">Daten von Wikidata, der freien Datenbank hinter Wikipedia. Termine können sich ändern.</p>`;
+};
+// "Bald": was mit den Leuten kommt, denen man folgt
+function ppBaldHTML() {
+  const F = (S.set.pf || []); if (!F.length) return '';
+  const L = [], wait = [];
+  for (const p of F) { const q = p.q || (PPR[p.n] && PPR[p.n].q); if (!q) { wait.push(p.n); continue; } const c = ppNeed(q); if (!c) { wait.push(p.n); continue; } for (const w of c.L.filter(ppUp)) L.push([w, p.n]); }
+  const M = new Map(); for (const [w, n] of L) { const m = M.get(w.id); if (m) m[1].push(n); else M.set(w.id, [w, [n]]); }
+  const A = [...M.values()].sort((x, y) => (x[0].d || '9') < (y[0].d || '9') ? -1 : 1);
+  ppPost(A.map(x => x[0]));
+  return `<div class="sec"><h2>Mit deinen Leuten</h2><div class="sub">Was mit den Schauspielern und Regisseuren kommt, denen du folgst</div>${A.length ? A.slice(0, 40).map(([w, ns]) => ppLine(w, 'mit ' + ns.join(', '))).join('') : wait.length ? '<p class="sm mut">Lade …</p>' : '<p class="sm mut">Gerade ist nichts Neues angekündigt.</p>'}</div>`;
+}
 
 /* ---------- Entdecken ---------- */
 /* ---------- Neuerscheinungen: neu.json (Nationalbibliothek, GitHub-Aufgabe) plus Termine aus K.REL ---------- */
@@ -1654,11 +1835,13 @@ function suchRes(q) {
   const KA = sTop(Object.values(S.k || {}), k => sMatch(q, k.n, [k.en, k.set, k.nr, KG[k.g] ? KG[k.g][0] : ''].join(' ')), 12);
   deIdx();
   const DE = sTop(((DEJ && DEJ.s) || []).filter(x => !x.sid || !KS.some(s => s.id === x.sid)), x => sMatch(q, x.t, pubName(x.p)), 12);
-  const n = PE.length + C.length + KS.length + CH.length + F.length + GM.length + WL.length + KA.length + DE.length;
+  const PS = norm(q).length >= 3 ? ppList('top', q).slice(0, 6) : [];
+  const n = PS.length + PE.length + C.length + KS.length + CH.length + F.length + GM.length + WL.length + KA.length + DE.length;
   const li = (a, v, img, t, sub, end) => `<button class="li" data-a="${a}" data-v="${esc(v)}">${img}<div class="grow"><div class="b" style="line-height:1.25">${t}</div><div class="xs mut">${sub}</div></div>${end || ''}</button>`;
   return `<div class="sub" style="margin:12px 0 0">${n ? n + ' Treffer' : 'Nichts gefunden.'}</div>
   ${sec('In deiner Sammlung', C.length, C.map(c => li('cm', c.id, cCov(c, 40, 60), esc(serName(c)) + (c.n ? ' ' + c.n : ''), esc([pubName(cPub(c)), STL[c.st], c.lang === 'en' ? 'Englisch' : ''].filter(Boolean).join(' · ')))).join(''))}
   ${sec('Autoren und Zeichner', PE.length, PE.map(p => li('aup', p.n, `<div class="cov" style="width:40px;height:40px;border-radius:20px;background:var(--gry);display:flex;align-items:center;justify-content:center;font-weight:800">${esc(p.n.split(' ').map(w => w[0]).slice(0, 2).join(''))}</div>`, esc(p.n), (AUM[p.n] ? AUROLE[AUM[p.n].r] + ' · ' : '') + p.ids.length + (p.ids.length === 1 ? ' Werk' : ' Werke'))).join(''))}
+  ${sec('Schauspiel und Regie', PS.length, PS.map(p => li('pp', p.n, ppIni(p.n, 40), esc(p.n), esc(PPROLE[p.r] || ''))).join(''))}
   ${sec('Comics', KS.length, catList(KS, own))}
   ${sec('Deutsche Ausgaben', DE.length, DE.map(x => { deIdx(); const la = deLast(x), nx = deNext(x); return li('des', x.k, cov(Object.assign({ t: x.t.replace(/\s*\(.*\)/, ''), pub: x.p }, deImg(x, x.b[0])), 40, 60), esc(x.t), esc(pubName(x.p)) + ' · ' + x.b.length + (x.b.length === 1 ? ' Band' : ' Bände') + (la !== '0' ? ' · zuletzt ' + esc(deWhen(la)) : '') + (nx ? ' · nächster ' + esc(deWhen(nx.d)) : '')); }).join(''))}
   ${sec('Figuren', CH.length, CH.map(([id, c]) => li('ch', id, `<div class="cov" style="width:40px;height:40px;border-radius:20px;background:${pubCol(c[1])}"></div>`, esc(c[0]), 'Wo fange ich an · ' + esc(pubName(c[1])))).join(''))}
@@ -2325,6 +2508,11 @@ const H = {
     toast(B.lab + ' steht auf der Wunschliste.'); U.keep = 1; render();
   },
   aus() { go({ k: 'au' }); },
+  pp(v, el) { const q = el && el.dataset.q; go(q ? { k: 'pp', id: v, q } : { k: 'pp', id: v }); },
+  ppf(v) { U.ppf = v; render(); },
+  ppr(v) { U.ppr = v; U.keep = 1; render(); },
+  ppnet() { ppNet((U.ppq || '').trim()); },
+  ppfol(v, el) { const L = S.set.pf = S.set.pf || []; const i = L.findIndex(p => p.n === v); if (i >= 0) L.splice(i, 1); else L.push({ n: v, q: (el && el.dataset.q) || (PPR[v] && PPR[v].q) || '' }); save('set'); toast(i >= 0 ? 'Du folgst ' + v + ' nicht mehr' : 'Du folgst ' + v + '. Neues steht unter Filme › Bald.'); U.keep = 1; render(); },
   aup(v) { go({ k: 'aup', id: v }); },
   auf(v) { U.auf = v; render(); },
   aufol(v) { const L = S.set.auf = S.set.auf || []; const i = L.indexOf(v); if (i >= 0) L.splice(i, 1); else L.push(v); save('set'); toast(i >= 0 ? 'Du folgst ' + v + ' nicht mehr' : 'Du folgst ' + v); render(); },
@@ -2521,6 +2709,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { U.q = t.value; const n = $('#sl'); if (n) { const G = Object.values(groups()), q = norm(U.q); const L = G.filter(g => (!U.pub || g.pub === U.pub) && (!q || norm(g.n + ' ' + g.items.map(c => (c.t || '') + ' ' + (c.au || '')).join(' ')).includes(q))).sort((a, b) => b.added - a.added); n.innerHTML = S.set.shelf && S.set.view === 'shelf' ? shelfHTML(L) : listHTML(L); } }
+  if (t.id === 'ppq') { U.ppq = t.value; const n = $('#ppl'); if (n) n.innerHTML = ppRows(ppList(U.ppf || 'top', U.ppq)); const m = $('#ppn'); if (m) m.innerHTML = ppNetHTML(); }
   if (t.id === 'auq') { U.auq = t.value; const n = $('#aul'); if (n) n.innerHTML = auRows(auList(U.auf || 'top', U.auq)); }
   if (t.id === 'daq') { U.daq = t.value; const n = $('#dal'); if (n) n.innerHTML = deaRows(deaList()); }
   if (t.id === 'sfq') { const n = $('#sfl'); if (n) n.innerHTML = sfPers(t.value); }
