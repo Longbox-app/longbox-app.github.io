@@ -10,7 +10,7 @@ function wd(q) {
   if (/EntitySearch/.test(q)) return B(['p', 'n2', 'sl', 'img', 'd'], [{ p: WD + 'Q900', n2: 'Neue Testperson', sl: 40, d: 'deutsche Schauspielerin' }, { p: WD + 'Q901', n2: 'Neue Testperson', sl: 3, d: 'Regisseur' }]);
   if (/VALUES \?n/.test(q)) {
     const names = [...q.matchAll(/"((?:[^"\\]|\\.)*)"@en/g)].map(m => JSON.parse('"' + m[1] + '"'));
-    const rows = []; names.forEach((n, i) => { rows.push({ n, p: WD + 'Q' + (1000 + i), sl: 50, img: 'http://commons.wikimedia.org/wiki/Special:FilePath/X' + i + '.jpg', d: 'Testbeschreibung' }); if (n === 'Chris Evans') rows.push({ n, p: WD + 'Q5', sl: 2 }); });
+    const rows = []; names.forEach((n, i) => { rows.push(Object.assign({ n, p: WD + 'Q' + (1000 + i), sl: 50, d: 'Testbeschreibung' }, n === 'Marlon Brando' ? { art: 'https://en.wikipedia.org/wiki/Marlon_Brando' } : n === 'Götz George' ? {} : { img: 'http://commons.wikimedia.org/wiki/Special:FilePath/X' + i + '.jpg' })); if (n === 'Chris Evans') rows.push({ n, p: WD + 'Q5', sl: 2 }); });
     return B(['n', 'p', 'sl', 'img', 'd'], rows);
   }
   const m = q.match(/\?w \?pr wd:(Q\d+)/);
@@ -33,6 +33,8 @@ function wd(q) {
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
   await serve(ctx, {});
   await ctx.route('https://query.wikidata.org/**', r => { Q.n++; const q = new URLSearchParams(r.request().postData() || '').get('query') || ''; Q.last = q; if (Q.down) return r.abort(); r.fulfill({ status: 200, contentType: 'application/sparql-results+json', headers: { 'access-control-allow-origin': '*' }, body: wd(q) }); });
+  await ctx.route(/https:\/\/(en|de)\.wikipedia\.org\/w\/api\.php.*/, r => { const u = new (require('url').URL)(r.request().url()), T = (u.searchParams.get('titles') || '').split('|'); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages: T.filter(x => x === 'Marlon Brando' || x === 'Götz George').map(x => ({ title: x, thumbnail: { source: 'https://upload.wikimedia.org/' + u.host.slice(0, 2) + '/' + encodeURIComponent(x) + '.jpg' } })) } }) }); });
+  await ctx.route('https://upload.wikimedia.org/**', r => r.fulfill({ status: 200, contentType: 'image/gif', body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64') }));
   await ctx.route('https://commons.wikimedia.org/**', r => r.fulfill({ status: 200, contentType: 'image/gif', body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64') }));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const txt = () => p.locator('main').innerText();
@@ -43,6 +45,9 @@ function wd(q) {
   t(await p.evaluate(() => Object.keys(PPM).length) >= 330, 'über 330 Personen in der Liste');
   t(await p.evaluate(() => PPR['Chris Evans'] && PPR['Chris Evans'].q) === 'Q' + (1000 + (await p.evaluate(() => Object.keys(PPM).indexOf('Chris Evans')))), 'bekanntester Eintrag gewinnt (Chris Evans)');
   t(await p.locator('#ppl .li img').count() > 10, 'Fotos in der Liste');
+  t(await p.evaluate(() => PPR['Marlon Brando'].th) === 'https://upload.wikimedia.org/en/Marlon%20Brando.jpg', 'ohne Wikidata-Foto: Bild aus der englischen Wikipedia');
+  t(await p.evaluate(() => PPR['Götz George'].th) === 'https://upload.wikimedia.org/de/G%C3%B6tz%20George.jpg', 'sonst aus der deutschen Wikipedia');
+  t(await p.evaluate(() => Object.keys(PPM).filter(n => !(PPR[n].img || PPR[n].th)).length) === 0, 'alle Personen der Liste mit Bild');
   for (const [k, re] of [['r', /Christopher Nolan/], ['k', /Marlon Brando/], ['s', /Pedro Pascal/]]) { await p.locator(`button[data-a="ppf"][data-v="${k}"]`).click(); await p.waitForTimeout(150); t(re.test(await p.locator('#ppl').innerText()), 'Filter ' + k); }
   t(!/Christopher Nolan/.test(await p.locator('#ppl').innerText()), 'Schauspiel-Filter ohne reine Regie');
   await p.locator('button[data-a="ppf"][data-v="top"]').click();

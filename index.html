@@ -1177,17 +1177,33 @@ async function wdq(q, ms = 20000) {
 const qid = u => String(u || '').split('/').pop();
 const ppImg = (f, w = 240) => f ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(qid(f).replace(/^.*FilePath\//, '')) + '?width=' + w : '';
 const ppFol = n => (S.set.pf || []).some(p => p.n === n);
+// Ohne Foto bei Wikidata: Bild aus dem Wikipedia-Artikel (englisch, sonst deutsch), 50 auf einmal
+async function ppThumbs(names) {
+  for (const [base, key] of [['https://en.wikipedia.org', 'art'], ['https://de.wikipedia.org', 'n']]) {
+    const N = names.filter(n => PPR[n] && PPR[n].q && !PPR[n].img && !PPR[n].th && (key === 'n' || PPR[n].art));
+    for (let i = 0; i < N.length; i += 50) {
+      const ns = N.slice(i, i + 50), ts = ns.map(n => key === 'n' ? n : PPR[n].art);
+      const j = await getJ(WPA.replace('https://en.wikipedia.org', base) + '&redirects=1&pilimit=50&titles=' + encodeURIComponent(ts.join('|')), 12000).catch(() => null);
+      if (!j || !j.query) continue; const mp = {}, img = {};
+      (j.query.normalized || []).concat(j.query.redirects || []).forEach(x => { mp[x.from] = x.to; });
+      (j.query.pages || []).forEach(pg => { if (pg.thumbnail) img[pg.title] = pg.thumbnail.source; });
+      ns.forEach((n, k) => { let r = ts[k]; for (let z = 0; z < 3 && mp[r]; z++) r = mp[r]; if (img[r]) PPR[n].th = img[r]; });
+    }
+  }
+}
 // Namen → Wikidata-Eintrag: gleicher Name, Mensch, Beruf aus dem Film; bei mehreren der bekannteste (meiste Wikipedia-Sprachen)
 async function ppRes(names) {
-  names = names.filter(n => !PPR[n]); if (!names.length) return;
+  names = names.filter(n => !PPR[n] || (!PPR[n].v && !PPR[n].img)); if (!names.length) return;
   for (let i = 0; i < names.length; i += 120) {
     const N = names.slice(i, i + 120), lit = N.map(n => JSON.stringify(n)).flatMap(s => [s + '@en', s + '@de']).join(' ');
-    const R = await wdq(`SELECT ?n ?p ?sl ?img ?d WHERE { VALUES ?n { ${lit} } ?p rdfs:label ?n; wdt:P31 wd:Q5; wikibase:sitelinks ?sl.
-      FILTER EXISTS { ?p wdt:P106 ?o. VALUES ?o { ${PPOCC} } } OPTIONAL { ?p wdt:P18 ?img } OPTIONAL { ?p schema:description ?d FILTER(lang(?d)="de") } }`);
+    const R = await wdq(`SELECT ?n ?p ?sl ?img ?d ?art WHERE { VALUES ?n { ${lit} } ?p rdfs:label ?n; wdt:P31 wd:Q5; wikibase:sitelinks ?sl.
+      FILTER EXISTS { ?p wdt:P106 ?o. VALUES ?o { ${PPOCC} } } OPTIONAL { ?p wdt:P18 ?img } OPTIONAL { ?p schema:description ?d FILTER(lang(?d)="de") }
+      OPTIONAL { ?art schema:about ?p; schema:isPartOf <https://en.wikipedia.org/> } }`);
     const best = {};
     for (const r of R) { const b = best[r.n]; if (!b || +r.sl > +b.sl) best[r.n] = r; }
-    for (const n of N) { const b = best[n]; PPR[n] = b ? { q: qid(b.p), img: b.img ? qid(b.img) : '', d: b.d || '' } : { none: 1 }; }
+    for (const n of N) { const b = best[n]; PPR[n] = b ? { v: 2, q: qid(b.p), img: b.img ? qid(b.img) : '', d: b.d || '', art: b.art ? decodeURIComponent(b.art.split('/wiki/')[1] || '').replace(/_/g, ' ') : '' } : { v: 2, none: 1 }; }
   }
+  await ppThumbs(names);
   ppSave();
 }
 const PPT = "(wd:Q11424 'f') (wd:Q24869 'f') (wd:Q29168811 'f') (wd:Q202866 'f') (wd:Q506240 'f') (wd:Q24862 'f') (wd:Q18011172 'p') (wd:Q5398426 's') (wd:Q1259759 's') (wd:Q581714 's') (wd:Q117467246 's') (wd:Q526877 's')";
@@ -1252,7 +1268,7 @@ function ppLine(w, who) {
   return c ? `<div class="fl"><button class="row grow" data-a="fl" data-v="${esc(c.id)}" style="background:none;border:none;padding:0;text-align:left">${inner}</button>${ppUp(w) ? cdF(c) : ''}</div>`
     : `<div class="fl"><div class="row grow">${inner}</div>${ppUp(w) && w.d ? `<span class="xs b" style="color:var(--acc);flex:none">${daysTo(w.d) <= 1 ? 'morgen' : 'in ' + daysTo(w.d) + ' T.'}</span>` : ''}</div>`;
 }
-const ppIni = (n, sz) => { const r = PPR[n]; return r && r.img ? `<div class="cov" style="width:${sz}px;height:${sz}px;border-radius:${sz / 2}px;flex:none;background:var(--gry)"><img src="${esc(ppImg(r.img, sz * 3))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%" onerror="this.remove()"></div>` : auIni(n, sz); };
+const ppIni = (n, sz) => { const r = PPR[n]; return r && (r.img || r.th) ? `<div class="cov" style="width:${sz}px;height:${sz}px;border-radius:${sz / 2}px;flex:none;background:var(--gry)"><img src="${esc(r.img ? ppImg(r.img, sz * 3) : r.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%" onerror="this.remove()"></div>` : auIni(n, sz); };
 const PPFL = [['top', 'Berühmteste'], ['fol', 'Folge ich'], ['s', 'Schauspiel'], ['r', 'Regie'], ['k', 'Legenden'], ['h', 'Heute']];
 function ppList(f, q) {
   const fol = (S.set.pf || []).map(p => PPM[p.n] || { n: p.n, r: '', z: '', f: 0, q: p.q });
@@ -1282,7 +1298,7 @@ function ppNetHTML() {
   if (r.busy) return '<p class="sm mut" style="margin-top:12px">Suche läuft …</p>';
   if (r.err) return '<p class="sm mut" style="margin-top:12px">Gerade keine Verbindung zu Wikidata. Später noch einmal versuchen.</p>';
   if (!r.L.length) return '<p class="sm mut" style="margin-top:12px">Im Netz keine Schauspielerin, keinen Schauspieler und keine Regie mit diesem Namen gefunden.</p>';
-  return `<div class="sec"><h2>Aus dem Netz</h2><div class="card" style="padding:4px 14px">${r.L.map(p => `<button class="li" data-a="pp" data-v="${esc(p.n)}" data-q="${p.q}">${p.img ? `<div class="cov" style="width:40px;height:40px;border-radius:20px;flex:none"><img src="${esc(ppImg(p.img, 120))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%" onerror="this.remove()"></div>` : auIni(p.n, 40)}<div class="grow"><div class="b">${esc(p.n)}</div><div class="xs mut">${esc(p.d || '')}</div></div>${ico('chev', 16)}</button>`).join('')}</div></div>`;
+  return `<div class="sec"><h2>Aus dem Netz</h2><div class="card" style="padding:4px 14px">${r.L.map(p => `<button class="li" data-a="pp" data-v="${esc(p.n)}" data-q="${p.q}">${p.img || p.th ? `<div class="cov" style="width:40px;height:40px;border-radius:20px;flex:none"><img src="${esc(p.img ? ppImg(p.img, 120) : p.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%" onerror="this.remove()"></div>` : auIni(p.n, 40)}<div class="grow"><div class="b">${esc(p.n)}</div><div class="xs mut">${esc(p.d || '')}</div></div>${ico('chev', 16)}</button>`).join('')}</div></div>`;
 }
 async function ppNet(q) {
   U.ppnet = { q, busy: 1 }; const n = $('#ppn'); if (n) n.innerHTML = ppNetHTML();
@@ -1294,7 +1310,8 @@ async function ppNet(q) {
     const seen = {}, L = [];
     for (const r of R.sort((a, b) => b.sl - a.sl)) { const q2 = qid(r.p); if (seen[q2] || !r.n2) continue; seen[q2] = 1; L.push({ q: q2, n: r.n2, img: r.img ? qid(r.img) : '', d: r.d || '' }); }
     U.ppnet = { q, L: L.slice(0, 12) };
-    for (const p of U.ppnet.L) if (!PPR[p.n] || PPR[p.n].none) PPR[p.n] = { q: p.q, img: p.img, d: p.d };
+    for (const p of U.ppnet.L) if (!PPR[p.n] || PPR[p.n].none) PPR[p.n] = { v: 2, q: p.q, img: p.img, d: p.d };
+    await ppThumbs(U.ppnet.L.map(p => p.n)); for (const p of U.ppnet.L) if (!p.img && PPR[p.n] && PPR[p.n].q === p.q && PPR[p.n].th) p.th = PPR[p.n].th;
     ppSave();
   } catch (e) { U.ppnet = { q, err: 1 }; }
   const m = $('#ppn'); if (m) m.innerHTML = ppNetHTML();
@@ -1302,7 +1319,7 @@ async function ppNet(q) {
 VIEWS.pp = v => {
   const n = v.id, a = PPM[n] || {}, r = v.q ? Object.assign({}, PPR[n], { q: v.q }) : PPR[n];
   if (!r || (!r.q && !r.none && !r.err)) { ppRes([n]).then(() => { const c = cur(); if (c && c.k === 'pp' && c.id === n) render(); }).catch(() => { PPR[n] = PPR[n] || { err: 1 }; const c = cur(); if (c && c.k === 'pp') render(); }); }
-  const head = `<div class="row" style="gap:14px;align-items:center;margin-top:8px">${ppIni(n, 72)}<div class="grow"><div class="kick">${esc([PPROLE[a.r] || 'Film und Serie', a.z === 'k' ? 'Legende' : ''].filter(Boolean).join(' · '))}</div><h1 style="margin:2px 0 0">${esc(n)}</h1>${r && r.d ? `<div class="xs mut" style="margin-top:2px">${esc(r.d)}</div>` : ''}</div></div>
+  const head = `<div class="row" style="gap:14px;align-items:center;margin-top:8px">${ppIni(n, 92)}<div class="grow"><div class="kick">${esc([PPROLE[a.r] || 'Film und Serie', a.z === 'k' ? 'Legende' : ''].filter(Boolean).join(' · '))}</div><h1 style="margin:2px 0 0">${esc(n)}</h1>${r && r.d ? `<div class="xs mut" style="margin-top:2px">${esc(r.d)}</div>` : ''}</div></div>
   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ${ppFol(n) ? 'w on' : ''}" style="padding:8px 14px;height:38px;font-size:14px" data-a="ppfol" data-v="${esc(n)}"${r && r.q ? ` data-q="${r.q}"` : ''}>${ppFol(n) ? 'Folgst du' : 'Folgen'}</button></div>`;
   if (!r || (!r.q && !r.none && !r.err)) return head + '<p class="sm mut" style="margin-top:16px">Lade Filmografie …</p>';
   if (r.none || r.err) return head + `<p class="sm mut" style="margin-top:16px">${r.err ? 'Gerade keine Verbindung zu Wikidata. Später noch einmal versuchen.' : 'Zu diesem Namen gibt es bei Wikidata keinen Eintrag.'}</p>`;
