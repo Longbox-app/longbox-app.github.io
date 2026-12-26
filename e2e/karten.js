@@ -31,7 +31,7 @@ const DRAW = `(g) => {
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
   await serve(ctx, { mock: 1 });
   const p = await ctx.newPage();
-  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|40[04]/i.test(m.text())) errs.push(m.text()); });
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|40[04]|Estimating resolution|Image too small|Line cannot be recognized|Empty page/i.test(m.text())) errs.push(m.text()); });
   // Kamera-Attrappe: zeigt window.__card (gezeichnete Karte) mittig im Querformat
   await p.addInitScript(fn => {
     const draw = eval(fn);

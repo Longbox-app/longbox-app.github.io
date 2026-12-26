@@ -2875,6 +2875,7 @@ VIEWS.kscan = () => `<h1 style="margin:6px 0 12px">Karte scannen</h1>${kDoneBar(
   <p id="kst" class="sm mut" style="margin:0" role="status">${esc(U.kmsg || 'Leg die Karte auf einen ruhigen Untergrund und füll den Rahmen aus.')}</p>
   <button class="btn sh full" data-a="kshot" id="kshot">${ico('cam', 18)} Karte fotografieren</button>
   <button class="btn w full" data-a="kvid">Viele Karten am Stück (Video)</button>
+  <label class="btn w full">${ico('cam', 18)} Mit der Kamera-App fotografieren (schärfer)<input type="file" id="kfile2" accept="image/*" capture="environment" hidden></label>
   <label class="btn w full">Foto aus der Galerie<input type="file" id="kfile" accept="image/*" hidden></label>
   <div class="row"><input class="in" id="kname" placeholder="Oder Namen eintippen" autocomplete="off"><button class="btn" data-a="kname" style="flex:none">Suchen</button></div>
   <p class="xs mut" style="margin:0">Longbox liest Name und Kartennummer auf dem Gerät und sucht die Karte bei Scryfall, YGOPRODeck und TCGdex. Beim ersten Mal wird die Texterkennung geladen (etwa 10 MB).</p></div>`;
@@ -2943,13 +2944,84 @@ function kCrop(c, y0, y1, x0 = 0, x1 = 1, scale = 2) {
   const o = document.createElement('canvas'), w = Math.round(c.width * (x1 - x0)), h = Math.round(c.height * (y1 - y0));
   o.width = w * scale; o.height = h * scale; const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, c.width * x0, c.height * y0, w, h, 0, 0, o.width, o.height); return o;
 }
+// Karte im Bild finden (26.12.2026): Untergrund = Farbe am Bildrand, größtes zusammenhängendes andersfarbiges Stück = Karte.
+// Liegt die Karte kleiner oder versetzt im Rahmen, wird auf sie zugeschnitten, damit Name und Nummer dort sind, wo kRead sie sucht.
+function kFindCard(c, deep = 0) {
+  const W = 120, H = Math.round(W * c.height / c.width), t = document.createElement('canvas'); t.width = W; t.height = H;
+  const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data;
+  const B = Math.max(2, Math.round(W * .03)), br = [[], [], []];
+  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) if (y < B || y >= H - B || X < B || X >= W - B) { const i = (y * W + X) * 4; br[0].push(d[i]); br[1].push(d[i + 1]); br[2].push(d[i + 2]); }
+  const med = br.map(a => a.sort((p, q) => p - q)[a.length >> 1]);
+  const m = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) { const j = i * 4; m[i] = Math.abs(d[j] - med[0]) + Math.abs(d[j + 1] - med[1]) + Math.abs(d[j + 2] - med[2]) > 70 ? 1 : 0; }
+  const seen = new Uint8Array(W * H); let best = null;
+  for (let i = 0; i < W * H; i++) {
+    if (!m[i] || seen[i]) continue; const st = [i]; seen[i] = 1; let n = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+    while (st.length) { const k = st.pop(), X = k % W, Y = (k - X) / W; n++; sx += X; sy += Y; sxx += X * X; syy += Y * Y; sxy += X * Y; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+      for (const q of [k - 1, k + 1, k - W, k + W]) if (q >= 0 && q < W * H && m[q] && !seen[q] && Math.abs((q % W) - X) <= 1) { seen[q] = 1; st.push(q); } }
+    if (!best || n > best.n) best = { n, x0, x1, y0, y1, sx, sy, sxx, syy, sxy };
+  }
+  if (!best) return c;
+  // Schräg liegende Karte gerade drehen (Hauptachse der Fläche), dann noch einmal suchen
+  if (!deep && best.n > W * H * .08) {
+    const n = best.n, mx = best.sx / n, my = best.sy / n, cxx = best.sxx / n - mx * mx, cyy = best.syy / n - my * my, cxy = best.sxy / n - mx * my;
+    let a = 0.5 * Math.atan2(2 * cxy, cxx - cyy) * 180 / Math.PI; a = a - 90; if (a < -90) a += 180; if (a > 90) a -= 180;
+    if (Math.abs(a) >= 1.5 && Math.abs(a) <= 30 && Math.abs(cxx - cyy) > (cxx + cyy) * .15) {
+      const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const ox = o.getContext('2d');
+      ox.fillStyle = `rgb(${med.join(',')})`; ox.fillRect(0, 0, o.width, o.height);
+      const px = mx / W * c.width, py = my / H * c.height; ox.translate(px, py); ox.rotate(-a * Math.PI / 180); ox.drawImage(c, -px, -py);
+      return kFindCard(o, 1);
+    }
+  }
+  const bw = best.x1 - best.x0 + 1, bh = best.y1 - best.y0 + 1, ar = bh / bw, area = bw * bh / (W * H);
+  if (area < .12 || area > .9 || ar < 1.05 || ar > 1.9 || best.n < bw * bh * .55) return c;
+  const sx = c.width / W, sy = c.height / H, pad = .01;
+  const X0 = Math.max(0, (best.x0 / W - pad) * c.width), Y0 = Math.max(0, (best.y0 / H - pad) * c.height), X1 = Math.min(c.width, ((best.x1 + 1) / W + pad) * c.width), Y1 = Math.min(c.height, ((best.y1 + 1) / H + pad) * c.height);
+  const o = document.createElement('canvas'), s2 = Math.min(2, 1400 / (Y1 - Y0)); o.width = Math.round((X1 - X0) * s2); o.height = Math.round((Y1 - Y0) * s2);
+  const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(c, X0, Y0, X1 - X0, Y1 - Y0, 0, 0, o.width, o.height); return o;
+}
+// Für die Texterkennung: Graustufen und mehr Kontrast
+function kPrep(c) { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.filter = 'grayscale(1) contrast(1.6)'; x.drawImage(c, 0, 0); return o; }
 async function kRead(c) {
   const w = await kOcrW();
+  c = kFindCard(c);
   const full = (await w.recognize(c)).data.text || '';
-  const top = (await w.recognize(kCrop(c, 0, 0.16))).data.text || '';
+  // Name: obere Zeile als einzelne Zeile lesen (genauer), ohne rechten Rand (KP, Manakosten)
+  let line = '';
+  try { await w.setParameters({ tessedit_pageseg_mode: '7' }); line = (await w.recognize(kPrep(kCrop(c, 0.025, 0.115, 0.04, 0.78, 3)))).data.text || ''; } catch (e) { } finally { try { await w.setParameters({ tessedit_pageseg_mode: '3' }); } catch (e) { } }
+  const top = line + '\n' + ((await w.recognize(kPrep(kCrop(c, 0, 0.16)))).data.text || '');
   const bot = (await w.recognize(kCrop(c, 0.84, 1))).data.text || '';
   const mid = (await w.recognize(kCrop(c, 0.62, 0.8, 0.4, 1))).data.text || '';
-  return kParse(full, top, bot + '\n' + mid);
+  const p = kParse(full, top, bot + '\n' + mid);
+  // Lesefehler im Namen: mit der Namensliste abgleichen (Pokémon), sonst sucht die Datenbank unscharf (Magic)
+  if (p.g === 'pkm' || !p.g) { const f = await pkmFuzzy(p.names).catch(() => null); if (f && !p.names.includes(f)) p.names.unshift(f); else if (f) p.names = [f, ...p.names.filter(n => n !== f)]; }
+  p.raw = [line, full].join('\n').trim();
+  return p;
+}
+// Alle Pokémon-Kartennamen (TCGdex, deutsch und englisch), einmal im Monat geladen und gespeichert
+let PKN = null;
+async function pkmNames() {
+  if (PKN) return PKN;
+  try { const c = JSON.parse(localStorage.getItem('longbox-pkn') || 'null'); if (c && c.at === today().slice(0, 7) && c.n.length) return (PKN = c.n); } catch (e) { }
+  const all = new Set();
+  for (const l of ['de', 'en']) { const j = await getJ('https://api.tcgdex.net/v2/' + l + '/cards', 20000).catch(() => null); for (const x of Array.isArray(j) ? j : []) if (x.name) all.add(x.name); }
+  if (!all.size) throw new Error('pkn');
+  PKN = [...all]; try { localStorage.setItem('longbox-pkn', JSON.stringify({ at: today().slice(0, 7), n: PKN })); } catch (e) { }
+  return PKN;
+}
+function lev(a, b) { const m = a.length, n = b.length; if (!m || !n) return m + n; let p = Array.from({ length: n + 1 }, (_, i) => i); for (let i = 1; i <= m; i++) { const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[n]; }
+async function pkmFuzzy(cands) {
+  const L = await pkmNames(), nn = s => norm(s).replace(/[^a-z0-9]/g, '');
+  const idx = L.map(n => [n, nn(n)]);
+  let best = null;
+  for (const c of (cands || []).slice(0, 4)) {
+    const words = c.split(/\s+/), tries = [c, ...words, ...words.slice(0, -1).map((w, i) => w + ' ' + words[i + 1])];
+    for (const t of tries) {
+      const a = nn(t); if (a.length < 3) continue;
+      for (const [n, b] of idx) { if (Math.abs(b.length - a.length) > 3) continue; const d = lev(a, b), sc = 1 - d / Math.max(a.length, b.length); if (sc >= .72 && (!best || sc > best.sc + (t === c ? 0 : .001))) best = { n, sc }; }
+    }
+    if (best && best.sc >= .9) break;
+  }
+  return best ? best.n : null;
 }
 // Text auswerten: Spiel, Name, Nummer, Set-Code
 function kParse(full, top, low) {
@@ -2982,7 +3054,7 @@ function kParse(full, top, low) {
   const clean = l => l.replace(/\b(KP|HP)\s*\d{2,3}\b|\b\d{2,3}\s*(KP|HP)\b/gi, ' ').replace(/\b(BASIS|BASIC|PHASE\s*\d|STAGE\s*\d|STUFE\s*\d|ENTWICKLUNG)\b/gi, ' ')
     .replace(/[^A-Za-zÄÖÜäöüßéèêáàíóúñ0-9'’\-,.!: ]/g, ' ').replace(/(\s[\w]{1,2})+\s*$/g, m => /\b(ex|EX|GX|V|VMAX|VSTAR)\b/.test(m) ? m : '').replace(/\s+/g, ' ').replace(/^[\s\-.,:]+|[\s\-.,:]+$/g, '').trim();
   const cand = [];
-  for (const src of [top, full]) for (const l of src.split('\n')) { const c = clean(l); if (c.replace(/[^A-Za-zÄÖÜäöüß]/g, '').length >= 3 && c.length <= 40 && !cand.includes(c)) cand.push(c); if (cand.length >= 4) break; }
+  for (const src of [top, full]) for (const l of src.split('\n')) { const c = clean(l); if (c.replace(/[^A-Za-zÄÖÜäöüß]/g, '').length >= 3 && c.length <= 40 && /[A-Za-zÄÖÜäöüß]{4,}/.test(c) && !/^(.)\1+$/i.test(c.replace(/\s/g, '')) && /[aeiouäöüy]/i.test(c) && !cand.includes(c)) cand.push(c); if (cand.length >= 4) break; }
   out.names = cand.slice(0, 4);
   return out;
 }
@@ -3080,6 +3152,8 @@ async function pkmFind(q) {
     let L = D;
     if (q.tot) { const m = L.filter(k => k.tot === q.tot); if (m.length) L = m; }
     L.sort((a, b) => String(b.d).localeCompare(String(a.d)));
+    // genau der gelesene Name zuerst (Glurak vor Glurak-ex)
+    if (q.read) { const qn = norm(q.name); L.sort((a, b) => (norm(b.n) === qn) - (norm(a.n) === qn)); }
     if (L.length) return L;
   }
   return [];
@@ -3115,6 +3189,7 @@ VIEWS.kres = () => {
    <div class="chips" style="flex-wrap:wrap">${[['', 'Alle Spiele'], ...Object.entries(KG).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button class="chip ${(q.g || '') === k ? 'on' : ''}" data-a="krg" data-v="${k}">${n}</button>`).join('')}</div>
    <div class="grid2"><label class="f">Name<input class="in" id="krn" value="${esc(q.name || '')}" autocomplete="off"></label><label class="f">Nummer oder Code<input class="in" id="krnr" value="${esc(q.raw != null ? q.raw : q.yc || (q.nr ? q.nr + (q.tot ? '/' + q.tot : '') : ''))}" autocomplete="off" placeholder="z. B. 4 oder LOB-DE001"></label></div>
    ${(q.alt || []).length ? `<div class="xs mut">Auch gelesen: ${q.alt.map(a => `<button class="lk" data-a="kalt" data-v="${esc(a)}" style="min-height:0;padding:0 6px 0 0">${esc(a)}</button>`).join('')}</div>` : ''}
+   ${q.rawt ? `<details class="xs mut"><summary>Gelesener Text</summary><pre style="white-space:pre-wrap;font:inherit;margin:6px 0 0">${esc(q.rawt.slice(0, 400))}</pre></details>` : ''}
    <button class="btn ${q.name || q.yc ? 'w' : 'sh'}" data-a="kre">${q.name || q.yc ? 'Neu suchen' : 'Suchen'}</button></div>
   ${r.busy ? '<p class="sm mut" style="margin-top:16px">Einen Moment …</p>' : r.res.length ? `<div class="sec"><h2>${r.res.length} ${r.res.length === 1 ? 'Treffer' : 'Treffer'}</h2><div class="sub">Tipp die Version an, die du in der Hand hast. Set, Nummer und Jahr stehen darunter.</div>${r.res.map((k, i) => `<div class="row kr" style="gap:8px;align-items:center"><button class="li grow" data-a="kpick" data-v="${i}" style="min-width:0">${kImg(k, 56, 78)}<div class="grow"><div class="xs b" style="color:${KG[k.g][1]}">${esc(KG[k.g][0])}</div><div class="b" style="line-height:1.25">${esc(k.n)}</div><div class="xs mut">${esc([k.set, k.nr ? 'Nr. ' + k.nr : '', kYear(k)].filter(Boolean).join(' · '))}</div>${k.rar ? `<div class="xs mut">${esc(k.rar)}</div>` : ''}</div>${k.mp ? `<span class="xs b">${eur(k.mp)}</span>` : ''}</button><button class="btn w" data-a="kquick" data-v="${i}" style="flex:none;height:44px;padding:0 10px;font-size:12px">${Object.values(S.k).some(x => x.ref === k.ref) ? '+1' : 'Habe ich'}</button></div>`).join('')}</div>` : `${!q.name && !q.yc ? '<p class="sm mut" style="margin-top:16px">Tipp den Namen der Karte ein und drück auf Suchen. Nach dem Hinzufügen kommst du hierher zurück und suchst gleich die nächste.</p>' : ''}${q.name || q.yc ? `<p class="sm mut" style="margin-top:16px">${navigator.onLine ? 'Keine Karte gefunden. Prüf den Namen (so wie er auf der Karte steht) und wähle das Spiel.' : 'Keine Verbindung. Die Kartensuche braucht Internet.'}</p>` : ''}`}`;
 };
@@ -3138,7 +3213,7 @@ async function kShot(c) {
   try { p = await kRead(c); } catch (e) { console.warn(e); }
   if (b) b.disabled = false;
   if (!p) { kSt('Die Texterkennung ließ sich nicht starten. Tippe den Namen unten ein.'); return; }
-  const q = { read: 1, g: U.kg || p.g, name: p.names[0] || '', alt: p.names.slice(1), nr: p.nr, tot: p.tot, sc: p.sc, yc: p.yc, lang: p.lang, first: p.first };
+  const q = { read: 1, g: U.kg || p.g, name: p.names[0] || '', alt: p.names.slice(1), nr: p.nr, tot: p.tot, sc: p.sc, yc: p.yc, lang: p.lang, first: p.first, rawt: p.raw || '' };
   kcamStop();
   kGo(q, 1);
 }
@@ -3268,7 +3343,7 @@ Object.assign(H, KH);
    Warteschlange lesen (kRead → kSearch). Liegt wieder der leere Untergrund da, zählt dieselbe Karte erneut (zweites Exemplar).
    Auch ein Video aus der Galerie (gleiche Auswertung Bild für Bild). Am Ende prüfen und alle auf einmal hinzufügen. */
 let KV = null;
-const KVM = 5, KVD = 14; // Bewegung (ruhig unter KVM), Unterschied neue Karte/Untergrund (ab KVD), mittlere Abweichung je Farbwert
+const KVM = 8, KVD = 16; // Bewegung (ruhig unter KVM), Unterschied neue Karte/Untergrund (ab KVD), mittlere Abweichung je Farbwert
 function kSig(v) {
   const vw = v.videoWidth, vh = v.videoHeight; if (!vw) return null; const r = 63 / 88; let sw = vw, sh = vh; if (vw / vh > r) sw = vh * r; else sh = vw / r;
   const c = kSig.c || (kSig.c = document.createElement('canvas')); c.width = 24; c.height = 34; const x = c.getContext('2d', { willReadFrequently: true });
@@ -3600,6 +3675,7 @@ document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'kvfile') { const f = t.files && t.files[0]; t.value = ''; if (f) kvFile(f); return; }
   if (t.dataset.a2 === 'kvpick') { const it = KV && KV.items.find(x => x.id === +t.dataset.v); if (it) { it.pick = +t.value; kvPaint(); } return; }
+  if (t.id === 'kfile2') { const f = t.files && t.files[0]; t.value = ''; if (!f) return; let c = null; try { c = await kFileCanvas(f); } catch (err) { kSt('Das Foto ließ sich nicht laden.'); return; } kShot(c); return; }
   if (t.id === 'kfile') { const f = t.files && t.files[0]; t.value = ''; if (!f) return; let c = null; try { c = await kFileCanvas(f); } catch (err) { kSt('Das Foto ließ sich nicht laden.'); return; } kShot(c); }
 });
 document.addEventListener('input', e => {

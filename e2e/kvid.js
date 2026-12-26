@@ -81,7 +81,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), { execFile
   t(/2 Karten im Video gefunden/.test(await p.locator('#kst').innerText()), 'Video: ' + await p.locator('#kst').innerText());
   await until(() => KV.items.every(x => x.st === 'ok' || x.st === 'nf'));
   const n2 = await p.evaluate(() => KV.items.filter(x => x.on).map(x => x.st === 'ok' ? x.res[x.pick].n : '-'));
-  t(n2.join('|') === 'Glurak|Dunkler Magier', 'Video erkannt: ' + n2.join('|'));
+  t(n2.join('|') === 'Glurak|Dunkler Magier', 'Video erkannt: ' + n2.join('|') + ' ' + JSON.stringify(await p.evaluate(() => KV.items.map(x => x.q && [x.q.name, x.q.alt, x.q.nr]))));
   for (const w of [320, 390]) { await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(150); t(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'kein Querscrollen ' + w); }
   t(!errs.length, 'keine JS-Fehler ' + errs.join(' | '));
   console.log(ok + ' ok, ' + bad + ' Fehler'); await br.close(); process.exit(bad ? 1 : 0);
