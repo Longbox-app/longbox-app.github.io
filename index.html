@@ -1646,6 +1646,57 @@ function klaRow() {
   if (!L.length) return '';
   return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">Die Klassiker</h2><button class="lk" data-a="kla">Alle ansehen</button></div><div class="sub">Comics, die man gelesen haben muss, je Figur</div><div class="hs">${L.map(s => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr">${esc((K.CH[s.ch.find(x => K.CH[x])] || [pubName(s.pub)])[0])}</div></button>`).join('')}</div></div>`;
 }
+/* ---------- Passend zur Zeit (26.12.2026, Marvin: Comics zu Filmen kurz vor dem Start und zu Feiertagen wie Weihnachten und Ostern) ---------- */
+// Ostersonntag (gregorianisch, Gauß/Meeus)
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return y + '-' + String(mo).padStart(2, '0') + '-' + String(da).padStart(2, '0');
+}
+const dAdd = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+// [id, Titel, Untertitel, von (MM-TT oder Funktion), bis, Reihen]
+const THEMES = [
+  ['xmas', 'Comics zu Weihnachten', 'Der Weihnachtsmann, Deadpool, Batman und mehr unterm Baum', '11-25', '12-26', ['klaus', 'dp-secret-santa', 'bm-noel', 'hawkeye-fraction', 'lobo-xmas', 'last-christmas', 'dc-xmas', 'marvel-holiday', 'bm-long-halloween']],
+  ['ny', 'Neues Jahr, neuer Anfang', 'Die besten Anfänge: wie alles begann', '12-27', '01-10', ['bm-year-one', 'sm-birthright', 'dd-mwf', 'ga-year-one', 'gotham-y1', 'ult-spider', 'abs-batman']],
+  ['val', 'Zum Valentinstag', 'Die schönsten Liebesgeschichten in Comics', '02-01', '02-14', ['bm-catwoman-king', 'saga', 'heartstopper', 'scott-pilgrim', 'strangers-paradise', 'mm-king', 'blankets', 'catwoman-lonely', 'harley']],
+  ['easter', 'Zu Ostern', 'Ein Hase mit Schwert und Helden, die von den Toten zurückkommen', y => dAdd(easter(y), -14), y => dAdd(easter(y), 1), ['usagi', 'sm-death', 'xmen-phoenix', 'bm-morrison', 'infinity-gauntlet', 'ga-year-one']],
+  ['sw', 'Möge die Macht mit dir sein', 'Zum Star-Wars-Tag am 4. Mai', '04-27', '05-04', ['sw-vader-gillen', 'sw-marvel-aaron', 'sw-thrawn', 'sw-dark-empire', 'sw-kotor', 'sw-bounty', 'sw-plagueis', 'sw-bane', 'sw-vader-soule']],
+  ['hw', 'Gruselig zu Halloween', 'Monster, Hexen und Zombies', '10-01', '10-31', ['bm-long-halloween', 'skttc', 'wytches', 'hellboy', 'walking-dead', 'um-dracula', 'werewolf-night', 'harrow-county', 'locke-key', 'uzumaki', 'nice-house', 'marvel-zombies', 'house-slaughter', 'dracula-tomb', 'american-vampire', 'gideon-falls', 'black-hole']],
+];
+function themesNow(k) {
+  k = k || today(); const y = +k.slice(0, 4), md = k.slice(5);
+  return THEMES.filter(([, , , a, b]) => {
+    if (typeof a === 'function') return k >= a(y) && k <= b(y);
+    return a <= b ? md >= a && md <= b : md >= a || md <= b;
+  });
+}
+const serTile = (s, sub, hot) => `<button class="tile" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr"${hot ? ' style="color:var(--acc);font-weight:700"' : ''}>${esc(sub)}</div></button>`;
+function themeRows() {
+  const own = ownSer();
+  return themesNow().map(([id, t, sub, , , ids]) => {
+    const L = ids.map(i => SERM[i]).filter(Boolean); if (!L.length) return '';
+    L.sort((a, b) => own.has(a.id) - own.has(b.id));
+    return `<div class="sec zeit"><h2>${esc(t)}</h2><div class="sub">${esc(sub)}</div><div class="hs">${L.map(s => serTile(s, own.has(s.id) ? 'Hast du' : pubName(s.pub), own.has(s.id))).join('')}</div></div>`;
+  }).join('');
+}
+// Filme, die in den nächsten 6 Wochen starten oder vor bis zu 2 Wochen gestartet sind, mit Vorlage
+function filmSoon() {
+  return allFilms().filter(f => !f.own && (f.from || []).some(x => SERM[x]) && f.d && !f.m && daysTo(f.d) <= 42 && daysTo(f.d) >= -14)
+    .sort((a, b) => Math.abs(daysTo(a.d)) - Math.abs(daysTo(b.d))).slice(0, 2);
+}
+function filmSoonRows() {
+  const own = ownSer();
+  return filmSoon().map(f => {
+    const d = daysTo(f.d), src = f.from.map(x => SERM[x]).filter(Boolean), seen = new Set(src.map(s => s.id));
+    const more = recs([], [[f, 1.4]], 8).map(x => x.s).filter(s => !seen.has(s.id)).slice(0, 6);
+    const when = d > 1 ? 'in ' + d + ' Tagen' : d === 1 ? 'morgen' : d === 0 ? 'heute' : 'seit ' + (-d === 1 ? 'gestern' : -d + ' Tagen');
+    const what = f.t === 's' ? 'Serie' : 'Kino';
+    return `<div class="sec zeit"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${d > 0 ? 'Vor dem Start lesen' : 'Gerade gestartet'}: ${esc(f.n)}</h2></div>
+    <div class="sub" style="margin-top:6px">${what} ${when} · <button class="lk" data-a="fl" data-v="${esc(f.id)}" style="display:inline;padding:0">Zum ${f.t === 's' ? 'Serien' : 'Film'}</button></div>
+    <div class="hs">${src.map(s => serTile(s, own.has(s.id) ? 'Hast du' : 'Die Vorlage', 1)).join('')}${more.map(s => serTile(s, 'Passt dazu')).join('')}</div></div>`;
+  }).join('');
+}
 VIEWS.ent = () => {
   const [ss, fs] = mySeeds();
   const nx = nextUp().slice(0, 12);
@@ -1659,6 +1710,8 @@ VIEWS.ent = () => {
   const seg = `<div class="seg" style="margin:12px 0 4px"><button class="${U.ev !== 'neu' ? 'on' : ''}" data-a="ev" data-v="">Für dich</button><button class="${U.ev === 'neu' ? 'on' : ''}" data-a="ev" data-v="neu">Neuerscheinungen</button></div>`;
   if (U.ev === 'neu') return `<h1 style="margin-top:4px">Entdecken</h1>${seg}${neuHTML()}`;
   return `<h1 style="margin-top:4px">Entdecken</h1>${seg}
+  ${filmSoonRows()}
+  ${themeRows()}
   ${empty ? `<div class="soft" style="margin-top:14px"><b>So lernt Longbox dich kennen</b><p class="sm" style="margin:4px 0 0">Trag deine Comics ein, bewerte sie mit Sternen und markiere Filme als gesehen. Je mehr du bewertest, desto besser passen die Vorschläge.</p></div>` : ''}
   ${(S.set.fol || []).length ? (setTimeout(relRun, 50), relL.length ? `<div class="sec"><h2>Kommt bald</h2><div class="sub">Angekündigte Bände aus Reihen, die du verfolgst</div><div class="hs">${relL.slice(0, 14).map(relTile).join('')}</div></div>` : `<div class="sec"><h2>Kommt bald</h2><div class="sub">Für deine verfolgten Reihen ist gerade nichts angekündigt.</div></div>`) : Object.keys(groups()).length ? `<div class="soft" style="margin-top:16px"><b>Neue Bände nicht verpassen</b><p class="sm" style="margin:4px 0 0">Öffne eine Reihe und tippe auf „Neue Bände verfolgen“. Dann siehst du hier, was bald erscheint und wann es auf Deutsch kommt.</p></div>` : ''}
   ${nx.length ? `<div class="sec"><h2>Nächste Bände</h2><div class="sub">Was in deinen Reihen als Nächstes kommt oder fehlt</div><div class="hs">${nx.map(x => `<button class="tile" data-a="ser" data-v="${esc(x.g.k)}">${nxCov(x)}<div class="tn">${esc(x.g.n)} ${x.n}</div><div class="tr" style="${x.gap ? 'color:var(--red);font-weight:700' : ''}">${x.gap ? 'Lücke in deiner Reihe' : x.wished ? (x.wished.date ? 'Erscheint ' + fmtD(x.wished.date) : 'Auf der Wunschliste') : 'Als Nächstes'}</div></button>`).join('')}</div></div>` : ''}

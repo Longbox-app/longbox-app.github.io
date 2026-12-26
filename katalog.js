@@ -724,6 +724,17 @@ window.KAT = (function () {
     ['ice-cream-man', 'Ice Cream Man', 'image', '', '', 'W. Maxwell Prince,Martín Morazzo', '', ''],
     ['radiant-black', 'Radiant Black', 'image', '', '', 'Kyle Higgins,Marcelo Costa', '', ''],
     ['blacksad', 'Blacksad', 'dh', '', '', 'Juan Díaz Canales,Juanjo Guarnido', '', 'k'],
+    // Feiertage (26.12.2026): Weihnachten und Halloween
+    ['klaus', 'Klaus: Wie der Weihnachtsmann entstand', 'boom', '', '', 'Grant Morrison,Dan Mora', 'Klaus,How Santa Claus Began', '1'],
+    ['bm-noel', 'Batman: Noël', 'dc', '', 'batman', 'Lee Bermejo', 'Batman Noel', '1'],
+    ['dp-secret-santa', 'Deadpool\'s Secret Secret Santa', 'marvel', '', 'deadpool', '', 'Deadpool Secret Santa', '1'],
+    ['last-christmas', 'The Last Christmas', 'image', '', '', 'Brian Posehn,Gerry Duggan,Rick Remender', '', '1'],
+    ['lobo-xmas', 'Lobo\'s Paramilitary Christmas Special', 'dc', '', '', 'Keith Giffen,Alan Grant,Simon Bisley', 'Lobo Christmas', '1'],
+    ['marvel-holiday', 'Marvel Holiday Special', 'marvel', '', '', '', 'Marvel Holiday', '1'],
+    ['dc-xmas', 'DC\'s Very Merry Multiverse', 'dc', '', 'superman,batman,wonderwoman', '', 'DC Holiday Special,DC Weihnachten', '1'],
+    ['harrow-county', 'Harrow County', 'dh', '', '', 'Cullen Bunn,Tyler Crook', '', ''],
+    ['werewolf-night', 'Werewolf by Night', 'marvel', '', '', 'Gerry Conway,Mike Ploog', '', ''],
+    ['house-slaughter', 'House of Slaughter', 'boom', '', '', 'James Tynion IV', '', ''],
     // Große Namen außerhalb von Marvel und DC (25.12.2026, Marvin: "auch wenn es nicht Marvel oder DC ist, mit ihren ganzen Reihen")
     ['black-hole', 'Black Hole', 'andere', '', '', 'Charles Burns', '', 'k,1'],
     ['jimmy-corrigan', 'Jimmy Corrigan', 'andere', '', '', 'Chris Ware', '', 'k,1'],
