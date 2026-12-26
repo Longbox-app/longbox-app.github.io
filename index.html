@@ -185,6 +185,7 @@ html[data-th=d] .stk .pl{background:linear-gradient(#323b4f 0,#323b4f 1px,#252c3
 .kq{position:absolute;right:4px;top:4px;background:var(--ink);color:#fff;border-radius:10px;font-size:12px;font-weight:700;padding:2px 7px}
 .kscan{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:63/88;max-height:62vh;margin:0 auto;width:100%;max-width:calc(62vh * 63 / 88)}
 .kscan video{width:100%;height:100%;object-fit:cover;display:block}
+.ktorch{position:absolute;right:12px;top:12px;z-index:2;display:flex;align-items:center;gap:4px;height:40px;padding:0 14px;border-radius:20px;border:0;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:14px;font-weight:700;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.ktorch.on{background:#ffd23f;color:#111}.ktorch[hidden]{display:none}
 .kscan i{position:absolute;inset:4%;border:2.5px solid #fff;border-radius:14px}
 .kv{justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.kv:last-child{border-bottom:none}
 .msg{padding:12px 14px;border-radius:14px;font-size:13px;background:var(--sand)}
@@ -2870,7 +2871,7 @@ VIEWS.kc = v => {
 /* ---------- Scannen ---------- */
 VIEWS.kscan = () => `<h1 style="margin:6px 0 12px">Karte scannen</h1>${kDoneBar()}<div class="col">
   <div class="chips" style="flex-wrap:wrap">${[['', 'Automatisch'], ...Object.entries(KG).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button class="chip ${(U.kg || '') === k ? 'on' : ''}" data-a="kg" data-v="${k}">${n}</button>`).join('')}</div>
-  <div class="kscan"><video id="kcv" playsinline muted autoplay></video><i></i></div>
+  <div class="kscan"><video id="kcv" playsinline muted autoplay></video><i></i><button class="ktorch" id="ktorch" data-a="ktorch" hidden aria-pressed="false">${ico('spark', 18)}<span> Licht an</span></button></div>
   <p id="kst" class="sm mut" style="margin:0" role="status">${esc(U.kmsg || 'Leg die Karte auf einen ruhigen Untergrund und füll den Rahmen aus.')}</p>
   <button class="btn sh full" data-a="kshot" id="kshot">${ico('cam', 18)} Karte fotografieren</button>
   <button class="btn w full" data-a="kvid">Viele Karten am Stück (Video)</button>
@@ -2879,18 +2880,39 @@ VIEWS.kscan = () => `<h1 style="margin:6px 0 12px">Karte scannen</h1>${kDoneBar(
   <p class="xs mut" style="margin:0">Longbox liest Name und Kartennummer auf dem Gerät und sucht die Karte bei Scryfall, YGOPRODeck und TCGdex. Beim ersten Mal wird die Texterkennung geladen (etwa 10 MB).</p></div>`;
 let KC = null;
 async function kcamStart() {
-  if (KC) { camBind(KC.st, $('#kcv')); return; }
+  if (KC) { camBind(KC.st, $('#kcv')); kTorchUI(); return; }
   const me = KC = {}, v = $('#kcv');
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
     const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     if (KC !== me) { st.getTracks().forEach(t => t.stop()); return; }
     me.st = st; camBind(st, $('#kcv') || v);
+    me.tr = st.getVideoTracks()[0]; kTorchUI(); if (kTorchWant()) kTorch(1, 1);
     kSt(U.kmsg || 'Leg die Karte auf einen ruhigen Untergrund und füll den Rahmen aus.');
   } catch (e) {
     console.warn(e);
     if (KC === me) { me.fail = 1; kSt(e && e.name === 'NotAllowedError' ? 'Longbox darf die Kamera nicht benutzen. Erlaube den Zugriff in den Einstellungen oder nimm ein Foto aus der Galerie.' : 'Die Kamera lässt sich hier nicht starten. Nimm ein Foto aus der Galerie oder tippe den Namen ein.'); }
   }
+}
+/* Taschenlampe beim Scannen (26.12.2026, Marvin): Licht der Kamera über die Einstellung torch. Wunsch bleibt gespeichert
+   (localStorage longbox-torch) und wird beim nächsten Kamerastart wieder eingeschaltet. Geht nicht auf jedem Gerät. */
+const kTorchWant = () => { try { return localStorage.getItem('longbox-torch') === '1'; } catch (e) { return false; } };
+function kTorchUI() {
+  const b = $('#ktorch'); if (!b) return;
+  const caps = KC && KC.tr && KC.tr.getCapabilities ? KC.tr.getCapabilities() : null;
+  b.hidden = !(KC && KC.tr) || (caps && 'torch' in caps === false && 'fillLightMode' in caps === false && !/iPhone|iPad|Macintosh/.test(navigator.userAgent));
+  b.classList.toggle('on', !!(KC && KC.on)); b.setAttribute('aria-pressed', KC && KC.on ? 'true' : 'false'); b.lastChild.textContent = KC && KC.on ? ' Licht aus' : ' Licht an';
+}
+async function kTorch(on, quiet) {
+  if (!KC || !KC.tr) return;
+  try {
+    await KC.tr.applyConstraints({ advanced: [{ torch: !!on }] });
+    const st = KC.tr.getSettings ? KC.tr.getSettings() : {};
+    if (on && 'torch' in st && !st.torch) throw new Error('torch');
+    KC.on = !!on;
+  } catch (e) { KC.on = false; if (!quiet) toast('Dein Gerät lässt das Licht hier nicht einschalten. Tipp: Lampe oder Fenster neben den Tisch.'); }
+  if (!quiet) try { localStorage.setItem('longbox-torch', KC.on ? '1' : '0'); } catch (e) { }
+  kTorchUI();
 }
 function kcamStop() { if (!KC) return; if (KC.st) KC.st.getTracks().forEach(t => t.stop()); KC = null; }
 function kSt(t) { const n = $('#kst'); if (n) n.textContent = t; }
@@ -3308,7 +3330,7 @@ VIEWS.kvid = () => {
   if (!KV) kvNew('cam');
   return `<h1 style="margin:6px 0 4px">Viele Karten am Stück</h1><p class="sm mut" style="margin:0 0 12px">Kamera auf den Tisch halten. Erst kurz den leeren Untergrund zeigen, dann Karte hinlegen, kurz liegen lassen, wegnehmen, nächste Karte. Longbox erkennt jede Karte von selbst.</p>
   <div class="chips" style="flex-wrap:wrap">${[['', 'Automatisch'], ...Object.entries(KG).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button class="chip ${(U.kg || '') === k ? 'on' : ''}" data-a="kg" data-v="${k}">${n}</button>`).join('')}</div>
-  <div class="kscan" style="margin-top:10px"><video id="kcv" playsinline muted autoplay></video><i></i></div>
+  <div class="kscan" style="margin-top:10px"><video id="kcv" playsinline muted autoplay></video><i></i><button class="ktorch" id="ktorch" data-a="ktorch" hidden aria-pressed="false">${ico('spark', 18)}<span> Licht an</span></button></div>
   <p id="kst" class="sm b" style="margin:10px 0 0" role="status">${esc((KV && KV.msg) || 'Zeig zuerst den leeren Untergrund.')}</p>
   <label class="btn w full" style="margin-top:10px">Video aus der Galerie auswerten<input type="file" id="kvfile" accept="video/*" hidden></label>
   <div id="kvl">${kvListHTML()}</div>
@@ -3334,6 +3356,7 @@ async function kvFile(file) {
 }
 Object.assign(H, {
   kvid() { kcamStop(); kvNew('cam'); KV.items = []; KV.msg = ''; if (cur() && cur().k === 'kscan') U.st[U.st.length - 1] = { k: 'kvid' }; else U.st.push({ k: 'kvid' }); render(); scrollTo(0, 0); },
+  ktorch() { kTorch(!(KC && KC.on)); },
   kvx(v) { const it = KV && KV.items.find(x => x.id === +v); if (it) { it.on = !it.on; kvPaint(); } },
   kvfix(v) { const it = KV && KV.items.find(x => x.id === +v); if (!it) return; it.on = 0; kvPaint(); kGo(Object.assign({ g: U.kg || '', name: '' }, it.q || {}), 1); },
   async kvadd() {
