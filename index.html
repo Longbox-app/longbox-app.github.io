@@ -186,6 +186,14 @@ html[data-th=d] .stk .pl{background:linear-gradient(#323b4f 0,#323b4f 1px,#252c3
 .kscan{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:63/88;max-height:62vh;margin:0 auto;width:100%;max-width:calc(62vh * 63 / 88)}
 .kscan video{width:100%;height:100%;object-fit:cover;display:block}
 .ktorch{position:absolute;right:12px;top:12px;z-index:2;display:flex;align-items:center;gap:4px;height:40px;padding:0 14px;border-radius:20px;border:0;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:14px;font-weight:700;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.ktorch.on{background:#ffd23f;color:#111}.ktorch[hidden]{display:none}
+.kvo{position:absolute;left:10px;right:10px;bottom:10px;z-index:2}
+.kvb{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 44px 10px 14px;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:kvin .2s ease-out}
+.kvb,.kvb b,.kvb span{color:#fff}.kvb b{display:flex;align-items:center;gap:6px;font-size:14px}.kvb .kvn{font-weight:700;font-size:16px;line-height:1.2}
+.kvb.ok{background:rgba(30,140,80,.92)}.kvb.nf{background:rgba(60,60,64,.88)}.kvb.off{background:rgba(60,60,64,.88);padding-right:14px}
+.kvx{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;border-radius:20px;background:rgba(0,0,0,.25);color:#fff;display:grid;place-items:center}
+.kvu{align-self:flex-start;margin-top:4px;border:0;border-radius:14px;background:#fff;color:#111;font:inherit;font-weight:700;font-size:13px;padding:6px 12px}
+@keyframes kvin{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.kvb{animation:none}}
 .kscan i{position:absolute;inset:4%;border:2.5px solid #fff;border-radius:14px}
 .kv{justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.kv:last-child{border-bottom:none}
 .msg{padding:12px 14px;border-radius:14px;font-size:13px;background:var(--sand)}
@@ -2973,11 +2981,11 @@ function kFindCard(c, deep = 0) {
     }
   }
   const bw = best.x1 - best.x0 + 1, bh = best.y1 - best.y0 + 1, ar = bh / bw, area = bw * bh / (W * H);
-  if (area < .12 || area > .9 || ar < 1.05 || ar > 1.9 || best.n < bw * bh * .55) return c;
+  if (area < .12 || area > .97 || ar < 1.05 || ar > 1.9 || best.n < bw * bh * .55) return c;
   const sx = c.width / W, sy = c.height / H, pad = .01;
   const X0 = Math.max(0, (best.x0 / W - pad) * c.width), Y0 = Math.max(0, (best.y0 / H - pad) * c.height), X1 = Math.min(c.width, ((best.x1 + 1) / W + pad) * c.width), Y1 = Math.min(c.height, ((best.y1 + 1) / H + pad) * c.height);
   const o = document.createElement('canvas'), s2 = Math.min(2, 1400 / (Y1 - Y0)); o.width = Math.round((X1 - X0) * s2); o.height = Math.round((Y1 - Y0) * s2);
-  const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(c, X0, Y0, X1 - X0, Y1 - Y0, 0, 0, o.width, o.height); return o;
+  const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(c, X0, Y0, X1 - X0, Y1 - Y0, 0, 0, o.width, o.height); o.found = 1; return o;
 }
 // Für die Texterkennung: Graustufen und mehr Kontrast
 function kPrep(c) { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.filter = 'grayscale(1) contrast(1.6)'; x.drawImage(c, 0, 0); return o; }
@@ -3371,6 +3379,8 @@ function kvStep(v) {
   if (kDiff(s, K0.last) < KVD) return false;
   K0.last = s;
   const c = kFrame(v); if (!c) return false;
+  // Liegt wirklich eine Karte da (kartenförmige Fläche)? Sonst Hand, Schatten oder Licht: nichts tun
+  if (!kFindCard(c).found) { K0.last = null; return false; }
   const it = { id: ++K0.n, c, st: 'wait', res: [], pick: 0, on: 1, th: kThumb(c) };
   K0.items.push(it); kvSay('Karte ' + K0.items.length + ' aufgenommen. Nimm sie weg und leg die nächste hin.'); kvPaint(); kvRun();
   return true;
@@ -3406,12 +3416,21 @@ function kvListHTML() {
   <div class="card" style="padding:2px 14px">${L.map(kvRow).join('')}</div>
   <button class="btn sh full" data-a="kvadd" style="margin-top:12px" ${ok ? '' : 'disabled'}>${ok ? (ok === 1 ? '1 Karte' : ok + ' Karten') + ' hinzufügen' : run ? 'Wird gelesen …' : 'Keine Karte erkannt'}</button></div>`;
 }
-function kvPaint() { const n = $('#kvl'); if (n) n.innerHTML = kvListHTML(); }
+// Kleine Anzeige im Kamerabild zur zuletzt hingelegten Karte (Marvin: grün "Erkannt" mit Name und Spiel, × falls falsch; sonst "Nicht erkannt")
+function kvOver() {
+  const L = (KV && KV.items) || [], it = L[L.length - 1]; if (!it) return '';
+  if (it.st === 'wait' || it.st === 'read') return '<div class="kvb rd"><b>Wird gelesen …</b><span>Du kannst schon die nächste Karte hinlegen.</span></div>';
+  if (it.st === 'nf') return `<div class="kvb nf"><b>Nicht erkannt</b><span>Nächste Karte, oder später unten selbst suchen.</span></div>`;
+  const k = it.res[it.pick];
+  if (!it.on) return `<div class="kvb off"><b>Entfernt</b><span>${esc(k.n)}</span><button data-a="kvx" data-v="${it.id}" class="kvu">Doch behalten</button></div>`;
+  return `<div class="kvb ok"><b>${ico('check', 16)} Erkannt · nächste Karte</b><span class="kvn">${esc(k.n)}</span><span>${esc([KG[k.g][0], k.set, k.nr ? 'Nr. ' + k.nr : ''].filter(Boolean).join(' · '))}</span><button class="kvx" data-a="kvx" data-v="${it.id}" aria-label="Falsch, nicht hinzufügen">${ico('x', 16)}</button></div>`;
+}
+function kvPaint() { const n = $('#kvl'); if (n) n.innerHTML = kvListHTML(); const o = $('#kvo'), h = kvOver(); if (o && o.dataset.h !== h) { o.dataset.h = h; o.innerHTML = h; } }
 VIEWS.kvid = () => {
   if (!KV) kvNew('cam');
   return `<h1 style="margin:6px 0 4px">Viele Karten am Stück</h1><p class="sm mut" style="margin:0 0 12px">Kamera auf den Tisch halten. Erst kurz den leeren Untergrund zeigen, dann Karte hinlegen, kurz liegen lassen, wegnehmen, nächste Karte. Longbox erkennt jede Karte von selbst.</p>
   <div class="chips" style="flex-wrap:wrap">${[['', 'Automatisch'], ...Object.entries(KG).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button class="chip ${(U.kg || '') === k ? 'on' : ''}" data-a="kg" data-v="${k}">${n}</button>`).join('')}</div>
-  <div class="kscan" style="margin-top:10px"><video id="kcv" playsinline muted autoplay></video><i></i><button class="ktorch" id="ktorch" data-a="ktorch" hidden aria-pressed="false">${ico('spark', 18)}<span> Licht an</span></button></div>
+  <div class="kscan" style="margin-top:10px"><video id="kcv" playsinline muted autoplay></video><i></i><div id="kvo" class="kvo" aria-live="polite">${kvOver()}</div><button class="ktorch" id="ktorch" data-a="ktorch" hidden aria-pressed="false">${ico('spark', 18)}<span> Licht an</span></button></div>
   <p id="kst" class="sm b" style="margin:10px 0 0" role="status">${esc((KV && KV.msg) || 'Zeig zuerst den leeren Untergrund.')}</p>
   <label class="btn w full" style="margin-top:10px">Video aus der Galerie auswerten<input type="file" id="kvfile" accept="video/*" hidden></label>
   <div id="kvl">${kvListHTML()}</div>

@@ -38,7 +38,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), { execFile
     if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: {} });
     navigator.mediaDevices.getUserMedia = async () => {
       const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; const x = c.getContext('2d');
-      setInterval(() => { x.fillStyle = '#6b5b4b'; x.fillRect(0, 0, 1920, 1080); if (window.__card) { const k = draw(window.__card); x.drawImage(k, (1920 - 720) / 2, 40, 720, 1006); } }, 100);
+      setInterval(() => { x.fillStyle = window.__bg || '#6b5b4b'; x.fillRect(0, 0, 1920, 1080); if (window.__hand) { x.fillStyle = '#d9a37f'; x.beginPath(); x.ellipse(960, 700, 420, 260, .4, 0, 7); x.fill(); } if (window.__card) { const k = draw(window.__card); x.drawImage(k, (1920 - 720) / 2, 40, 720, 1006); } }, 100);
       return c.captureStream(10);
     };
   }, DRAW);
@@ -51,8 +51,19 @@ const fs = require('fs'), os = require('os'), path = require('path'), { execFile
   t(/Viele Karten am Stück/.test(await txt()) && await p.locator('#kcv').count() === 1, 'Video-Ansicht mit Kamera');
   t(/Untergrund erkannt/.test(await p.locator('#kst').innerText()), 'Untergrund erkannt');
   const put = async (c, ms) => { await p.evaluate(c => { window.__card = c; }, c); await p.waitForTimeout(ms); };
+  // Keine Karte: Licht ändert sich, Hand im Bild → nichts aufnehmen
+  await p.evaluate(() => { window.__bg = '#8d7b69'; }); await p.waitForTimeout(1500);
+  await p.evaluate(() => { window.__hand = 1; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__hand = 0; window.__bg = ''; }); await p.waitForTimeout(1500);
+  t(await p.evaluate(() => KV.items.length) === 0, 'ohne Karte nichts gescannt: ' + await p.evaluate(() => KV.items.length));
   await put('mtg', 2000);
   t(await p.evaluate(() => KV.items.length) === 1, 'erste Karte aufgenommen');
+  await until(() => KV.items[0].st === 'ok', 30000);
+  const ov = await p.locator('#kvo').innerText();
+  t(/Erkannt/.test(ov) && /Shivan-Drache/.test(ov) && /Magic/.test(ov) && await p.locator('#kvo .kvb.ok').count() === 1, 'grüne Anzeige mit Name und Spiel: ' + ov);
+  await p.locator('#kvo .kvx').click(); await p.waitForTimeout(150);
+  t(/Entfernt/.test(await p.locator('#kvo').innerText()) && await p.evaluate(() => !KV.items[0].on), '× nimmt sie raus');
+  await p.locator('#kvo .kvu').click(); await p.waitForTimeout(150);
+  t(await p.evaluate(() => KV.items[0].on) && /Erkannt/.test(await p.locator('#kvo').innerText()), 'Doch behalten');
   await put('mtg', 1500); t(await p.evaluate(() => KV.items.length) === 1, 'liegen lassen zählt nicht doppelt');
   await put(null, 1500); await put('ygo', 2000); await put(null, 1500); await put('mtg', 2000); await put(null, 1200);
   t(await p.evaluate(() => KV.items.length) === 3, 'drei Karten (zweites Exemplar zählt): ' + await p.evaluate(() => KV.items.length));
@@ -62,7 +73,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), { execFile
   let s = await txt();
   t(/3 Karten aufgenommen/.test(s) && /3 Karten hinzufügen/.test(s), 'Liste und Knopf');
   // Eine weglassen, dann hinzufügen
-  await p.locator('button[data-a="kvx"]').nth(1).click(); await p.waitForTimeout(150);
+  await p.locator('#kvl button[data-a="kvx"]').nth(1).click(); await p.waitForTimeout(150);
   t(/2 Karten hinzufügen/.test(await txt()), 'mit × weglassen');
   await p.locator('button[data-a="kvadd"]').click(); await p.waitForTimeout(800);
   const K = await p.evaluate(() => Object.values(S.k).map(k => k.n + ':' + kQty(k)));
