@@ -49,7 +49,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), { execFile
   t(await p.locator('button[data-a="kvid"]').count() === 1, 'Knopf "Viele Karten am Stück" im Scan');
   await p.locator('button[data-a="kvid"]').click(); await p.waitForTimeout(1500);
   t(/Viele Karten am Stück/.test(await txt()) && await p.locator('#kcv').count() === 1, 'Video-Ansicht mit Kamera');
-  t(/Untergrund erkannt/.test(await p.locator('#kst').innerText()), 'Untergrund erkannt');
+  t(/Bereit/.test(await p.locator('#kst').innerText()), 'bereit');
   const put = async (c, ms) => { await p.evaluate(c => { window.__card = c; }, c); await p.waitForTimeout(ms); };
   // Keine Karte: Licht ändert sich, Hand im Bild → nichts aufnehmen
   await p.evaluate(() => { window.__bg = '#8d7b69'; }); await p.waitForTimeout(1500);
@@ -60,10 +60,15 @@ const fs = require('fs'), os = require('os'), path = require('path'), { execFile
   await until(() => KV.items[0].st === 'ok', 30000);
   const ov = await p.locator('#kvo').innerText();
   t(/Erkannt/.test(ov) && /Shivan-Drache/.test(ov) && /Magic/.test(ov) && await p.locator('#kvo .kvb.ok').count() === 1, 'grüne Anzeige mit Name und Spiel: ' + ov);
-  await p.locator('#kvo .kvx').click(); await p.waitForTimeout(150);
-  t(/Entfernt/.test(await p.locator('#kvo').innerText()) && await p.evaluate(() => !KV.items[0].on), '× nimmt sie raus');
-  await p.locator('#kvo .kvu').click(); await p.waitForTimeout(150);
-  t(await p.evaluate(() => KV.items[0].on) && /Erkannt/.test(await p.locator('#kvo').innerText()), 'Doch behalten');
+  // × = ganz raus und neu scannen (Karte liegt noch: wird wieder aufgenommen)
+  await p.locator('#kvo [data-a="kvx"]').click(); await p.waitForTimeout(150);
+  t(await p.evaluate(() => KV.items.length) === 0, '× entfernt die Karte ganz');
+  await p.waitForTimeout(2000);
+  t(await p.evaluate(() => KV.items.length) === 1, 'neu gescannt');
+  await until(() => KV.items[0].st === 'ok', 30000);
+  // Haken = stimmt, Anzeige weg
+  await p.locator('#kvo [data-a="kvok"]').click(); await p.waitForTimeout(150);
+  t(await p.locator('#kvo .kvb').count() === 0 && await p.evaluate(() => KV.items[0].on), 'Haken bestätigt, Anzeige weg');
   await put('mtg', 1500); t(await p.evaluate(() => KV.items.length) === 1, 'liegen lassen zählt nicht doppelt');
   await put(null, 1500); await put('ygo', 2000); await put(null, 1500); await put('mtg', 2000); await put(null, 1200);
   t(await p.evaluate(() => KV.items.length) === 3, 'drei Karten (zweites Exemplar zählt): ' + await p.evaluate(() => KV.items.length));

@@ -66,16 +66,22 @@ const DRAW = `(g) => {
   await tap('[data-a="kg"][data-v="pkm"]'); await p.evaluate(() => render()); await p.waitForTimeout(300);
   t(await camOk(), 'nach Wechsel auf Pokémon und Neuzeichnen läuft das Kamerabild weiter');
   await tap('[data-a="kg"][data-v=""]');
-  await p.evaluate(() => { window.__card = 'pkm'; }); await p.waitForTimeout(1200);
-  await tap('[data-a="kshot"]');
-  await until(() => cur() && cur().k === 'kform', 90000);
-  let s = await txt();
-  t(/neue karte/i.test(s) && s.includes('Glurak') && s.includes('Basis-Set') && s.includes('1999'), 'Pokémon erkannt: Glurak, Basis-Set, 1999');
-  t(s.includes('320,00 €'), 'Marktwert aus Cardmarket (TCGdex)');
-  t(await p.locator('[data-k="ver"] option', { hasText: 'Holo' }).count() === 1, 'Version Holo zur Auswahl');
-  await p.selectOption('[data-k="cond"]', 'EX');
-  await tap('.sbar [data-a="ksave"]');
-  t(await p.evaluate(() => cur().k === 'kscan' && /Hinzugefügt: Glurak/.test(document.body.innerText) && !!document.querySelector('.kdb')), 'nach dem Speichern zurück zum Scannen, Leiste "hinzugefügt"');
+  // Automatisch: Karte hinlegen, wird erkannt und gleich hinzugefügt (Anzeige im Kamerabild)
+  await p.evaluate(() => { window.__card = 'pkm'; });
+  await until(() => Object.values(S.k).some(k => k.n === 'Glurak'), 90000);
+  await p.waitForTimeout(300);
+  let s = await p.locator('#kvo').innerText();
+  t(/Erkannt und hinzugefügt/.test(s) && s.includes('Glurak') && s.includes('Basis-Set'), 'Pokémon automatisch erkannt und hinzugefügt: ' + s);
+  t(await p.evaluate(() => { const k = Object.values(S.k).find(k => k.n === 'Glurak'); return k && k.mp === 320 && k.set === 'Basis-Set'; }), 'Marktwert und Set gespeichert');
+  t(!!(await p.locator('.kdb').count()), 'Leiste "hinzugefügt"');
+  // × = falsch: raus und neu scannen
+  await tap('#kvo [data-a="kvx"]');
+  t(await p.evaluate(() => !Object.values(S.k).length), '× nimmt die Karte wieder raus');
+  await until(() => Object.values(S.k).some(k => k.n === 'Glurak'), 90000);
+  t(await p.evaluate(() => Object.values(S.k).length === 1 && kQty(Object.values(S.k)[0]) === 1), 'neu gescannt, einmal drin');
+  await tap('#kvo [data-a="kvok"]');
+  t(await p.locator('#kvo .kvb').count() === 0, 'Haken: Anzeige weg');
+  await p.evaluate(() => { const k = Object.values(S.k)[0]; k.cond = 'EX'; save(); U.kdone = [k.id]; });
   await openLast();
   s = await txt();
   t(s.includes('Glurak') && s.includes('Excellent') && s.includes('Nr. 4'), 'Karte gespeichert und angezeigt');

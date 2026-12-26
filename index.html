@@ -189,8 +189,8 @@ html[data-th=d] .stk .pl{background:linear-gradient(#323b4f 0,#323b4f 1px,#252c3
 .kvo{position:absolute;left:10px;right:10px;bottom:10px;z-index:2}
 .kvb{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 44px 10px 14px;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:kvin .2s ease-out}
 .kvb,.kvb b,.kvb span{color:#fff}.kvb b{display:flex;align-items:center;gap:6px;font-size:14px}.kvb .kvn{font-weight:700;font-size:16px;line-height:1.2}
-.kvb.ok{background:rgba(30,140,80,.92)}.kvb.nf{background:rgba(60,60,64,.88)}.kvb.off{background:rgba(60,60,64,.88);padding-right:14px}
-.kvx{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;border-radius:20px;background:rgba(0,0,0,.25);color:#fff;display:grid;place-items:center}
+.kvb.ok{background:rgba(20,120,70,.62);padding-right:110px}.kvbt{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:8px}.kvbt .kvx{position:static}.kvy{background:#fff!important;color:#14784a!important}.kvb.nf{background:rgba(60,60,64,.88)}.kvb.off{background:rgba(60,60,64,.88);padding-right:14px}
+.kvx{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;border-radius:22px;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center}
 .kvu{align-self:flex-start;margin-top:4px;border:0;border-radius:14px;background:#fff;color:#111;font:inherit;font-weight:700;font-size:13px;padding:6px 12px}
 @keyframes kvin{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.kvb{animation:none}}
@@ -2877,12 +2877,14 @@ VIEWS.kc = v => {
 };
 
 /* ---------- Scannen ---------- */
-VIEWS.kscan = () => `<h1 style="margin:6px 0 12px">Karte scannen</h1>${kDoneBar()}<div class="col">
+VIEWS.kscan = () => { if (!KV || !KV.auto) { kvNew('cam'); KV.items = []; KV.auto = 1; KV.msg = ''; } return kscanHTML(); };
+const kscanHTML = () => `<h1 style="margin:6px 0 12px">Karte scannen</h1>${kDoneBar()}<div class="col">
   <div class="chips" style="flex-wrap:wrap">${[['', 'Automatisch'], ...Object.entries(KG).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button class="chip ${(U.kg || '') === k ? 'on' : ''}" data-a="kg" data-v="${k}">${n}</button>`).join('')}</div>
-  <div class="kscan"><video id="kcv" playsinline muted autoplay></video><i></i><button class="ktorch" id="ktorch" data-a="ktorch" hidden aria-pressed="false">${ico('spark', 18)}<span> Licht an</span></button></div>
-  <p id="kst" class="sm mut" style="margin:0" role="status">${esc(U.kmsg || 'Leg die Karte auf einen ruhigen Untergrund und füll den Rahmen aus.')}</p>
-  <button class="btn sh full" data-a="kshot" id="kshot">${ico('cam', 18)} Karte fotografieren</button>
+  <div class="kscan"><video id="kcv" playsinline muted autoplay></video><i></i><div id="kvo" class="kvo" aria-live="polite">${kvOver()}</div><button class="ktorch" id="ktorch" data-a="ktorch" hidden aria-pressed="false">${ico('spark', 18)}<span> Licht an</span></button></div>
+  <p id="kst" class="sm mut" style="margin:0" role="status">${esc(U.kmsg || KV.msg || 'Leg die Karte auf einen ruhigen Untergrund. Sobald sie ruhig liegt, wird sie erkannt und hinzugefügt.')}</p>
+  <button class="btn sh full" data-a="kshot" id="kshot">${ico('cam', 18)} Jetzt fotografieren</button>
   <button class="btn w full" data-a="kvid">Viele Karten am Stück (Video)</button>
+  <div id="kvl">${kvListHTML()}</div>
   <label class="btn w full">${ico('cam', 18)} Mit der Kamera-App fotografieren (schärfer)<input type="file" id="kfile2" accept="image/*" capture="environment" hidden></label>
   <label class="btn w full">Foto aus der Galerie<input type="file" id="kfile" accept="image/*" hidden></label>
   <div class="row"><input class="in" id="kname" placeholder="Oder Namen eintippen" autocomplete="off"><button class="btn" data-a="kname" style="flex:none">Suchen</button></div>
@@ -2957,16 +2959,23 @@ function kCrop(c, y0, y1, x0 = 0, x1 = 1, scale = 2) {
 function kFindCard(c, deep = 0) {
   const W = 120, H = Math.round(W * c.height / c.width), t = document.createElement('canvas'); t.width = W; t.height = H;
   const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data;
-  const B = Math.max(2, Math.round(W * .03)), br = [[], [], []];
-  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) if (y < B || y >= H - B || X < B || X >= W - B) { const i = (y * W + X) * 4; br[0].push(d[i]); br[1].push(d[i + 1]); br[2].push(d[i + 2]); }
-  const med = br.map(a => a.sort((p, q) => p - q)[a.length >> 1]);
-  const m = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) { const j = i * 4; m[i] = Math.abs(d[j] - med[0]) + Math.abs(d[j + 1] - med[1]) + Math.abs(d[j + 2] - med[2]) > 70 ? 1 : 0; }
+  // Untergrund je Seite (oben, unten, links, rechts), dazwischen verlaufend: ungleichmäßiges Licht und Schatten am Rand
+  const B = Math.max(2, Math.round(W * .03)), sd = [0, 1, 2, 3].map(() => [[], [], []]);
+  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) { const i = (y * W + X) * 4, k = y < B ? 0 : y >= H - B ? 1 : X < B ? 2 : X >= W - B ? 3 : -1; if (k >= 0) for (let ch = 0; ch < 3; ch++) sd[k][ch].push(d[i + ch]); }
+  const md = sd.map(S3 => S3.map(a => a.sort((p, q) => p - q)[a.length >> 1]));
+  const med = [0, 1, 2].map(ch => Math.round((md[0][ch] + md[1][ch] + md[2][ch] + md[3][ch]) / 4));
+  const m = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) { const i = y * W + X, j = i * 4, v = y / (H - 1), u = X / (W - 1); let dd = 0;
+    for (let ch = 0; ch < 3; ch++) dd += Math.abs(d[j + ch] - ((1 - v) * md[0][ch] + v * md[1][ch] + (1 - u) * md[2][ch] + u * md[3][ch]) / 2);
+    m[i] = dd > 70 ? 1 : 0; }
   const seen = new Uint8Array(W * H); let best = null;
   for (let i = 0; i < W * H; i++) {
-    if (!m[i] || seen[i]) continue; const st = [i]; seen[i] = 1; let n = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
-    while (st.length) { const k = st.pop(), X = k % W, Y = (k - X) / W; n++; sx += X; sy += Y; sxx += X * X; syy += Y * Y; sxy += X * Y; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+    if (!m[i] || seen[i]) continue; const st = [i]; seen[i] = 1; let n = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0; const rl = new Int16Array(H).fill(W), rr = new Int16Array(H).fill(-1);
+    while (st.length) { const k = st.pop(), X = k % W, Y = (k - X) / W; n++; if (X < rl[Y]) rl[Y] = X; if (X > rr[Y]) rr[Y] = X; sx += X; sy += Y; sxx += X * X; syy += Y * Y; sxy += X * Y; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
       for (const q of [k - 1, k + 1, k - W, k + W]) if (q >= 0 && q < W * H && m[q] && !seen[q] && Math.abs((q % W) - X) <= 1) { seen[q] = 1; st.push(q); } }
-    if (!best || n > best.n) best = { n, x0, x1, y0, y1, sx, sy, sxx, syy, sxy };
+    // Fläche mit Löchern (Kartenbild ähnlich wie der Tisch): je Zeile von ganz links bis ganz rechts zählen
+    let span = 0; for (let y = y0; y <= y1; y++) if (rr[y] >= 0) span += rr[y] - rl[y] + 1;
+    if (!best || n > best.n) best = { n, span, x0, x1, y0, y1, sx, sy, sxx, syy, sxy };
   }
   if (!best) return c;
   // Schräg liegende Karte gerade drehen (Hauptachse der Fläche), dann noch einmal suchen
@@ -2981,7 +2990,7 @@ function kFindCard(c, deep = 0) {
     }
   }
   const bw = best.x1 - best.x0 + 1, bh = best.y1 - best.y0 + 1, ar = bh / bw, area = bw * bh / (W * H);
-  if (area < .12 || area > .97 || ar < 1.05 || ar > 1.9 || best.n < bw * bh * .55) return c;
+  if (area < .12 || area > .97 || ar < 1.05 || ar > 1.9 || best.span < bw * bh * .8) return c;
   const sx = c.width / W, sy = c.height / H, pad = .01;
   const X0 = Math.max(0, (best.x0 / W - pad) * c.width), Y0 = Math.max(0, (best.y0 / H - pad) * c.height), X1 = Math.min(c.width, ((best.x1 + 1) / W + pad) * c.width), Y1 = Math.min(c.height, ((best.y1 + 1) / H + pad) * c.height);
   const o = document.createElement('canvas'), s2 = Math.min(2, 1400 / (Y1 - Y0)); o.width = Math.round((X1 - X0) * s2); o.height = Math.round((Y1 - Y0) * s2);
@@ -3294,7 +3303,7 @@ const KH = {
   kg(v) { U.kg = v; U.keep = 1; render(); },
   kg2(v) { U.kg2 = v; U.keep = 1; render(); },
   ks(v) { U.ks = v; U.keep = 1; render(); },
-  kshot() { kShot(kFrame()); },
+  kshot() { const c = kFrame(); if (!c) { kSt('Die Kamera liefert noch kein Bild. Versuch es gleich noch einmal oder nimm ein Foto aus der Galerie.'); return; } if (KV && KV.auto) { KV.last = KV.prev; kvAdd(c); } else kShot(c); },
   kname() { const n = ($('#kname').value || '').trim(); if (!n) { kSt('Bitte einen Namen eintippen.'); return; } kcamStop(); kGo({ g: U.kg || '', name: n }, 0); },
   krg(v) { const q = U.kr.q; q.name = ($('#krn').value || '').trim(); q.raw = ($('#krnr').value || '').trim(); q.g = v; U.keep = 1; render(); },
   kalt(v) { const n = $('#krn'); if (n) n.value = v; },
@@ -3365,7 +3374,7 @@ function kSig(v) {
   const d = x.getImageData(0, 0, 24, 34).data, o = new Float32Array(24 * 34 * 3); for (let i = 0, j = 0; i < d.length; i += 4) { o[j++] = d[i]; o[j++] = d[i + 1]; o[j++] = d[i + 2]; } return o;
 }
 const kDiff = (a, b) => { if (!a || !b) return 999; let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
-function kvNew(src) { KV = { src, base: null, prev: null, still: 0, last: null, items: Object.assign([], KV && KV.items), busy: 0, n: (KV && KV.n) || 0 }; return KV; }
+function kvNew(src) { KV = { src, auto: 0, base: null, prev: null, still: 0, last: null, items: Object.assign([], KV && KV.items), busy: 0, n: (KV && KV.n) || 0 }; return KV; }
 function kvSay(t) { if (KV) KV.msg = t; kSt(t); }
 // Ein Bild auswerten; gibt true zurück, wenn eine neue Karte aufgenommen wurde
 function kvStep(v) {
@@ -3373,17 +3382,15 @@ function kvStep(v) {
   const m = kDiff(s, K0.prev); K0.prev = s;
   if (m < KVM) K0.still++; else { K0.still = 0; return false; }
   if (K0.still !== 2) return false;
-  if (!K0.base) { K0.base = s; kvSay('Untergrund erkannt. Leg jetzt die erste Karte hin.'); return false; }
-  const db = kDiff(s, K0.base);
-  if (db < KVD) { K0.base = s; if (K0.last) { K0.last = null; kvSay('Bereit. Leg die nächste Karte hin.'); } return false; }
-  if (kDiff(s, K0.last) < KVD) return false;
-  K0.last = s;
+  if (K0.last && kDiff(s, K0.last) < KVD) return false; // dieselbe Karte liegt noch
   const c = kFrame(v); if (!c) return false;
-  // Liegt wirklich eine Karte da (kartenförmige Fläche)? Sonst Hand, Schatten oder Licht: nichts tun
-  if (!kFindCard(c).found) { K0.last = null; return false; }
-  const it = { id: ++K0.n, c, st: 'wait', res: [], pick: 0, on: 1, th: kThumb(c) };
-  K0.items.push(it); kvSay('Karte ' + K0.items.length + ' aufgenommen. Nimm sie weg und leg die nächste hin.'); kvPaint(); kvRun();
-  return true;
+  // Liegt wirklich eine Karte da (kartenförmige Fläche)? Sonst leerer Tisch, Hand, Schatten oder Licht: nichts tun
+  if (!kFindCard(c).found) { const was = K0.last || !K0.base; K0.base = s; K0.last = null; if (was) kvSay(K0.items.length ? 'Bereit. Leg die nächste Karte hin.' : 'Bereit. Leg eine Karte in den Rahmen.'); return false; }
+  K0.last = s; kvAdd(c); return true;
+}
+function kvAdd(c) {
+  const K0 = KV, it = { id: ++K0.n, c, st: 'wait', res: [], pick: 0, on: 1, th: kThumb(c) };
+  K0.items.push(it); kvSay(K0.auto ? 'Karte aufgenommen. Nimm sie weg und leg die nächste hin.' : 'Karte ' + K0.items.length + ' aufgenommen. Nimm sie weg und leg die nächste hin.'); kvPaint(); kvRun();
 }
 function kThumb(c) { const o = document.createElement('canvas'); o.width = 90; o.height = Math.round(90 * c.height / c.width); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', .7); }
 // Warteschlange: eine Karte nach der anderen lesen und suchen
@@ -3396,9 +3403,24 @@ async function kvRun() {
       if (!p) { it.st = 'nf'; kvPaint(); continue; }
       const q = { read: 1, g: U.kg || p.g, name: p.names[0] || '', alt: p.names.slice(1), nr: p.nr, tot: p.tot, sc: p.sc, yc: p.yc, lang: p.lang, first: p.first };
       let res = []; if (q.name || q.yc) try { res = await kSearch(q); } catch (e) { console.warn(e); }
-      it.q = q; it.res = res.slice(0, 12); it.st = res.length ? 'ok' : 'nf'; it.c = null; kvPaint();
+      it.q = q; it.res = res.slice(0, 12); it.st = res.length ? 'ok' : 'nf'; it.c = null;
+      if (K0.auto && it.st === 'ok') await kvKeep(it);
+      kvPaint();
     }
   } finally { K0.busy = 0; }
+}
+// Normaler Scan: erkannte Karte gleich in die Sammlung, × nimmt sie wieder raus
+async function kvKeep(it) {
+  const k = it.res[it.pick], q = it.q || {};
+  const f = Object.assign({ id: uid(), lang: q.lang || k.lang || 'de', cond: 'NM', qty: 1, ver: (k.vars || [])[0] || '', grd: '', pp: '', note: '', first: !!q.first }, clone(k));
+  const r = await kStore(f); kDone(r.k, r.nw); it.kid = r.k.id; it.nw = r.nw; it.on = 1;
+  const bar = $('.kdb'), html = kDoneBar(); if (bar) bar.outerHTML = html; else { const h = $('main h1'); if (h && html) h.insertAdjacentHTML('afterend', html); }
+}
+function kvDrop(it) {
+  const k = S.k[it.kid]; it.on = 0; if (!k) return;
+  if (it.nw && kQty(k) <= 1) delete S.k[it.kid]; else k.qty = Math.max(1, kQty(k) - 1);
+  const i = (U.kdone || []).lastIndexOf(it.kid); if (i >= 0) U.kdone.splice(i, 1); save();
+  const bar = $('.kdb'), html = kDoneBar(); if (bar) { if (html) bar.outerHTML = html; else bar.remove(); }
 }
 function kvRow(it) {
   const k = it.res[it.pick];
@@ -3410,6 +3432,10 @@ function kvRow(it) {
   <button class="ib" data-a="kvx" data-v="${it.id}" aria-label="${it.on ? 'Nicht hinzufügen' : 'Doch hinzufügen'}" style="flex:none">${ico(it.on ? 'x' : 'plus', 18)}</button></div>`;
 }
 function kvListHTML() {
+  if (KV && KV.auto) {
+    const A = KV.items.filter(x => x.st === 'nf'); if (!A.length) return '';
+    return `<div class="sec"><h2>Nicht erkannt</h2><div class="sub">Selbst suchen oder einfach nochmal hinlegen.</div><div class="card" style="padding:2px 14px">${A.map(kvRow).join('')}</div></div>`;
+  }
   const L = (KV && KV.items) || [], ok = L.filter(x => x.on && x.st === 'ok').length, run = L.some(x => x.st === 'wait' || x.st === 'read');
   if (!L.length) return '';
   return `<div class="sec"><h2>${L.length} ${L.length === 1 ? 'Karte' : 'Karten'} aufgenommen</h2><div class="sub">${run ? 'Die Karten werden im Hintergrund gelesen. Du kannst weiter Karten hinlegen.' : 'Prüf die Treffer. Falsche Version über das Feld darunter ändern, mit × weglassen.'}</div>
@@ -3422,8 +3448,10 @@ function kvOver() {
   if (it.st === 'wait' || it.st === 'read') return '<div class="kvb rd"><b>Wird gelesen …</b><span>Du kannst schon die nächste Karte hinlegen.</span></div>';
   if (it.st === 'nf') return `<div class="kvb nf"><b>Nicht erkannt</b><span>Nächste Karte, oder später unten selbst suchen.</span></div>`;
   const k = it.res[it.pick];
-  if (!it.on) return `<div class="kvb off"><b>Entfernt</b><span>${esc(k.n)}</span><button data-a="kvx" data-v="${it.id}" class="kvu">Doch behalten</button></div>`;
-  return `<div class="kvb ok"><b>${ico('check', 16)} Erkannt · nächste Karte</b><span class="kvn">${esc(k.n)}</span><span>${esc([KG[k.g][0], k.set, k.nr ? 'Nr. ' + k.nr : ''].filter(Boolean).join(' · '))}</span><button class="kvx" data-a="kvx" data-v="${it.id}" aria-label="Falsch, nicht hinzufügen">${ico('x', 16)}</button></div>`;
+  if (it.ok) return '';
+  const where = [KG[k.g][0], k.set, k.nr ? 'Nr. ' + k.nr : ''].filter(Boolean).join(' · ');
+  return `<div class="kvb ok"><b>${ico('check', 16)} Erkannt${KV.auto ? ' und hinzugefügt' : ''}</b><span class="kvn">${esc(k.n)}</span><span>${esc(where)}</span>
+   <div class="kvbt"><button class="kvx" data-a="kvx" data-v="${it.id}" aria-label="Falsch: entfernen und neu scannen">${ico('x', 20)}</button><button class="kvx kvy" data-a="kvok" data-v="${it.id}" aria-label="Stimmt">${ico('check', 20)}</button></div></div>`;
 }
 function kvPaint() { const n = $('#kvl'); if (n) n.innerHTML = kvListHTML(); const o = $('#kvo'), h = kvOver(); if (o && o.dataset.h !== h) { o.dataset.h = h; o.innerHTML = h; } }
 VIEWS.kvid = () => {
@@ -3437,7 +3465,7 @@ VIEWS.kvid = () => {
   <p class="xs mut" style="margin-top:12px">Erkennung auf deinem Gerät, nichts wird hochgeladen außer der Suche in den Kartendatenbanken. Beim ersten Mal wird die Texterkennung geladen (etwa 10 MB).</p>`;
 };
 // Kamera: alle 250 ms ein Bild prüfen, solange die Ansicht offen ist
-setInterval(() => { const v = $('#kcv'), c = cur(); if (!v || !c || c.k !== 'kvid' || !KV || KV.src !== 'cam' || document.hidden) return; kvStep(v); }, 250);
+setInterval(() => { const v = $('#kcv'), c = cur(); if (!v || !c || (c.k !== 'kvid' && c.k !== 'kscan') || !KV || KV.src !== 'cam' || (c.k === 'kscan') !== !!KV.auto || document.hidden) return; kvStep(v); }, 250);
 // Video aus der Galerie: Bild für Bild (alle 0,25 s) durchgehen
 async function kvFile(file) {
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(file);
@@ -3457,7 +3485,13 @@ async function kvFile(file) {
 Object.assign(H, {
   kvid() { kcamStop(); kvNew('cam'); KV.items = []; KV.msg = ''; if (cur() && cur().k === 'kscan') U.st[U.st.length - 1] = { k: 'kvid' }; else U.st.push({ k: 'kvid' }); render(); scrollTo(0, 0); },
   ktorch() { kTorch(!(KC && KC.on)); },
-  kvx(v) { const it = KV && KV.items.find(x => x.id === +v); if (it) { it.on = !it.on; kvPaint(); } },
+  // × in der Anzeige: Karte ganz raus und dieselbe Karte neu scannen; in der Liste unten (Video) nur an/aus
+  kvx(v, el) {
+    const it = KV && KV.items.find(x => x.id === +v); if (!it) return;
+    if (el && el.closest('#kvo')) { if (KV.auto && it.kid && it.on) kvDrop(it); KV.items = KV.items.filter(x => x !== it); KV.last = null; KV.still = 0; kvSay('Entfernt. Ich scanne die Karte neu.'); kvPaint(); return; }
+    it.on = !it.on; kvPaint();
+  },
+  kvok(v) { const it = KV && KV.items.find(x => x.id === +v); if (it) { it.ok = 1; kvPaint(); } },
   kvfix(v) { const it = KV && KV.items.find(x => x.id === +v); if (!it) return; it.on = 0; kvPaint(); kGo(Object.assign({ g: U.kg || '', name: '' }, it.q || {}), 1); },
   async kvadd() {
     const L = KV.items.filter(x => x.on && x.st === 'ok'); let n = 0;
