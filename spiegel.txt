@@ -4,5 +4,4 @@ added 6 packages in 1s
 3 packages are looking for funding
   run `npm fund` for details
 
-Platzhalter entfernt (5): jojo#3@de lone-wolf#4@de lone-wolf#5@de lone-wolf#7@de punpun
-Gespiegelt: 428 neu, 2912 vorhanden, 0 nicht ladbar, 22 gelöscht
+Gespiegelt: 0 neu, 3335 vorhanden, 0 nicht ladbar, 0 gelöscht

@@ -3,18 +3,13 @@ Spiele fertig nach 15 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
 Aus de.json übernommen: 415 deutsche Cover
-Comic-Reihen zu suchen: 35 (fertig 657, kürzlich ohne Treffer 109)
-Comics fertig nach 226 s
+Comic-Reihen zu suchen: 0 (fertig 686, kürzlich ohne Treffer 115)
+Comics fertig nach 23 s
 
 Ohne Bild (Stand 2026-12-26):
-buddha-tezuka (US) Buddha
-demon-slayer (US) Demon Slayer
-dr-slump (deutsch Band 1) Dr. Slump
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
 f:oth-mask Die Maske
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
-lone-wolf (US) Lone Wolf & Cub
-monster-urasawa (US) Monster
