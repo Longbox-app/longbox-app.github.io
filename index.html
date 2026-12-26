@@ -3185,7 +3185,7 @@ VIEWS.kres = () => {
   return `<h1 style="margin:6px 0 12px">${r.busy ? 'Suche …' : r.res.length ? 'Welche Karte?' : r.q && r.q.name ? 'Nicht gefunden' : 'Karte suchen'}</h1>
   ${kDoneBar()}
   ${r.msg ? `<div class="msg" style="margin-bottom:12px">${esc(r.msg)}</div>` : ''}
-  <div class="card col" style="gap:10px"><div class="xs mut">${r.read ? 'Gelesen' : 'Suche'}${q.g ? ' · ' + KG[q.g][0] : ''}</div>
+  <div class="card col" style="gap:10px"><div class="xs mut">${r.last && !q.name ? 'Hinzugefügt: ' + esc(r.last) + '. Nächste Karte: Namen eingeben' : r.read ? 'Gelesen' : 'Suche'}${q.g ? ' · ' + KG[q.g][0] : ''}</div>
    <div class="chips" style="flex-wrap:wrap">${[['', 'Alle Spiele'], ...Object.entries(KG).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button class="chip ${(q.g || '') === k ? 'on' : ''}" data-a="krg" data-v="${k}">${n}</button>`).join('')}</div>
    <div class="grid2"><label class="f">Name<input class="in" id="krn" value="${esc(q.name || '')}" autocomplete="off"></label><label class="f">Nummer oder Code<input class="in" id="krnr" value="${esc(q.raw != null ? q.raw : q.yc || (q.nr ? q.nr + (q.tot ? '/' + q.tot : '') : ''))}" autocomplete="off" placeholder="z. B. 4 oder LOB-DE001"></label></div>
    ${(q.alt || []).length ? `<div class="xs mut">Auch gelesen: ${q.alt.map(a => `<button class="lk" data-a="kalt" data-v="${esc(a)}" style="min-height:0;padding:0 6px 0 0">${esc(a)}</button>`).join('')}</div>` : ''}
@@ -3302,11 +3302,17 @@ const KH = {
   },
   kpick(v) { const k = U.kr.res[+v]; if (k) kForm(k, U.kr.q); },
   async kquick(v) {
-    // Direkt aus der Trefferliste: speichern und in der Suche bleiben (Marvin: nicht rausgeworfen werden)
+    // Direkt aus der Trefferliste speichern, danach gleich leeres Namensfeld oben für die nächste Karte (Marvin, 26.12.2026).
+    // UI zuerst und Fokus noch in der Tipp-Geste, damit auf dem iPhone die Tastatur aufgeht; Speichern danach.
     const k = U.kr.res[+v]; if (!k) return; const q = U.kr.q;
     const f = Object.assign({ id: uid(), lang: (q && q.lang) || k.lang || 'de', cond: 'NM', qty: 1, ver: (k.vars || [])[0] || '', grd: '', pp: '', note: '', first: !!(q && q.first) }, clone(k));
+    U.kr = { q: { g: q.g || '', name: '' }, res: [], read: 0, last: f.n }; render(); scrollTo(0, 0);
+    const n = $('#krn'); if (n) n.focus();
     const r = await kStore(f); kDone(r.k, r.nw);
-    toast((r.nw ? 'Hinzugefügt: ' : 'Noch eine: ') + r.k.n + (r.nw ? '' : ' (jetzt ' + kQty(r.k) + '×)'), 1); U.keep = 1; render();
+    toast((r.nw ? 'Hinzugefügt: ' : 'Noch eine: ') + r.k.n + (r.nw ? '' : ' (jetzt ' + kQty(r.k) + '×)'), 1);
+    // Nur die Leiste "n hinzugefügt" auffrischen, Eingabe und Tastatur bleiben
+    const bar = $('.kdb'), html = kDoneBar();
+    if (bar) bar.outerHTML = html; else { const h = $('main h1'); if (h && html) h.insertAdjacentHTML('afterend', html); }
   },
   async ksave() {
     readK(); const f = U.kf, isNew = !S.k[f.id];
@@ -3314,7 +3320,7 @@ const KH = {
     const r = await kStore(f); kDone(r.k, r.nw); U.kf = null; U.kfNew = 0; U.tab = 'kart';
     // Nach dem Hinzufügen gleich die nächste Karte: zurück zum Scannen bzw. zur leeren Suche
     if (U.kfrom === 'scan') { U.kmsg = 'Hinzugefügt: ' + r.k.n + '. Nächste Karte?'; U.st = [{ k: 'kscan' }]; }
-    else { U.kr = { q: { g: f.g, name: '' }, res: [], read: 0 }; U.st = [{ k: 'kres' }]; setTimeout(() => { const n = $('#krn'); if (n) n.focus(); }, 60); }
+    else { U.kr = { q: { g: f.g, name: '' }, res: [], read: 0, last: f.n }; U.st = [{ k: 'kres' }]; setTimeout(() => { const n = $('#krn'); if (n) n.focus(); }, 60); }
     toast((r.nw ? 'Hinzugefügt: ' : 'Hattest du schon, jetzt ' + kQty(r.k) + '×: ') + r.k.n, 1); render(); scrollTo(0, 0);
   },
   kfin() { U.kdone = []; U.st = []; U.tab = 'kart'; kcamStop(); render(); scrollTo(0, 0); },
