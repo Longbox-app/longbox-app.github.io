@@ -2828,6 +2828,7 @@ const kLine = k => [KG[k.g] ? KG[k.g][0] : '', k.set, k.nr ? 'Nr. ' + k.nr : '',
 
 /* ---------- Reiter Karten ---------- */
 VIEWS.kart = () => {
+  if (!KBF && navigator.onLine !== false) setTimeout(kBackfill, 1500);
   const L0 = Object.values(S.k);
   if (!L0.length) return `<div class="empty"><div class="row" style="justify-content:center;gap:8px;margin:10px 0 22px">${['mtg', 'ygo', 'pkm'].map((g, i) => `<div class="kc" style="width:76px;height:106px;background:${KG[g][1]};transform:rotate(${(i - 1) * 7}deg)"><span style="font-size:11px">${KG[g][0]}</span></div>`).join('')}</div>
     <h2>Deine Karten</h2><p class="sm mut" style="margin:6px 0 18px">Magic, Yu-Gi-Oh! und Pokémon: Fotografiere eine Karte, Longbox liest Name und Nummer und sucht die genaue Version mit Set, Jahr und Marktwert.</p>
@@ -2869,7 +2870,7 @@ VIEWS.kc = v => {
   const rows = [['Spiel', KG[k.g] && KG[k.g][0]], ['Set', k.set + (k.sc ? ' (' + k.sc + ')' : '')], ['Nummer', k.nr], ['Erschienen', k.d ? (k.d.length > 4 ? fmtD(k.d) : k.d) : ''], ['Seltenheit', k.rar], ['Version', k.ver], ['Auflage', k.first ? '1. Auflage' : ''], ['Sprache', KLANG[k.lang] || k.lang], ['Zustand', (KCOND.find(c => c[0] === k.cond) || [, ''])[1]], ['Bewertet', k.grd], ['Kaufpreis', eur(k.pp)], ['Typ', k.typ], ['Englischer Name', k.en && k.en !== k.n ? k.en : '']].filter(r => r[1]);
   const cm = { mtg: 'Magic', ygo: 'YuGiOh', pkm: 'Pokemon' }[k.g];
   return `<div class="row" style="align-items:flex-start;gap:16px;margin-top:8px">${kImg(k, 150, 209, 'big')}<div class="grow col" style="gap:6px"><div class="xs b" style="color:${KG[k.g][1]}">${esc(KG[k.g][0])}</div><h1 style="font-size:26px">${esc(k.n)}</h1><div class="sm mut">${esc(kLine(k))}</div>
-   ${k.mp ? `<div style="margin-top:6px"><div class="xs mut">Marktwert</div><div class="b" style="font-size:20px">ca. ${eur(k.mp)}</div><div class="xs mut">Cardmarket${k.mpAt ? ', Stand ' + fmtD(k.mpAt) : ''}${kQty(k) > 1 ? ' · zusammen ' + eur(kVal(k)) : ''}</div></div>` : ''}</div></div>
+   ${k.mp ? `<div style="margin-top:6px"><div class="xs mut">Marktwert</div><div class="b" style="font-size:20px">ca. ${eur(k.mp)}</div><div class="xs mut">Cardmarket${k.mpe ? ' (Preis der englischen Ausgabe, deutsche kosten meist ähnlich)' : ''}${k.mpAt ? ', Stand ' + fmtD(k.mpAt) : ''}${kQty(k) > 1 ? ' · zusammen ' + eur(kVal(k)) : ''}</div></div>` : ''}</div></div>
   <div class="card row" style="margin-top:16px;justify-content:space-between"><span class="b">Anzahl</span><div class="row"><button class="ib" data-a="kqty" data-v="-1" aria-label="Eine weniger">−</button><b style="min-width:28px;text-align:center;font-size:18px">${kQty(k)}</b><button class="ib" data-a="kqty" data-v="1" aria-label="Eine mehr">${ico('plus', 18)}</button></div></div>
   <div class="sec"><h2>Details</h2><div class="card" style="padding:4px 14px">${rows.map(r => `<div class="row kv"><span class="mut sm">${r[0]}</span><span class="sm b" style="text-align:right">${esc(r[1])}</span></div>`).join('')}</div>${k.note ? `<p class="sm" style="white-space:pre-line">${esc(k.note)}</p>` : ''}</div>
   <div class="col" style="margin-top:16px"><button class="btn w full" data-a="kedit" data-v="${k.id}">${ico('edit', 18)} Bearbeiten</button><button class="lk" data-a="rmk" data-v="${k.id}" style="color:var(--red);align-self:flex-start">Karte entfernen</button>${k.ref ? `<button class="btn w full" data-a="kprice" data-v="${k.id}">Marktwert aktualisieren</button>` : ''}</div>
@@ -3086,10 +3087,18 @@ function mtgMap(c) {
   const vars = (c.finishes || ['nonfoil']).map(x => [KFIN[x] || x, ...extra].join(', '));
   return { g: 'mtg', ref: c.id, n: c.printed_name || c.name, en: c.name, set: c.set_name, sc: (c.set || '').toUpperCase(), nr: c.collector_number, d: c.released_at || '', rar: KRAR[c.rarity] || c.rarity || '', img: im.normal || im.large || '', lang: c.lang || '', vars, mp: kNum(c.prices && (c.prices.eur || c.prices.eur_foil)), mpn: kNum(c.prices && c.prices.eur), mpf: kNum(c.prices && c.prices.eur_foil), typ: c.printed_type_line || c.type_line || '', url: c.scryfall_uri || '' };
 }
+// Scryfall führt Preise meist nur bei der englischen Ausgabe (Cardmarket rechnet pro Karte über alle Sprachen).
+// Deutsche und andere Drucke ohne Preis bekommen den Preis der englischen Ausgabe mit gleichem Set und gleicher Nummer (mpe = 1).
+async function mtgEnPrice(L, max = 24) {
+  const need = L.filter(k => k.lang && k.lang !== 'en' && !k.mpn && !k.mpf && k.sc && k.nr), keys = [...new Set(need.map(k => k.sc.toLowerCase() + '/' + k.nr))].slice(0, max), P = {};
+  for (let i = 0; i < keys.length; i += 6) await Promise.all(keys.slice(i, i + 6).map(async key => { const c = await getJ('https://api.scryfall.com/cards/' + key + '/en').catch(() => null); if (c && c.prices) P[key] = c.prices; }));
+  for (const k of need) { const pr = P[k.sc.toLowerCase() + '/' + k.nr]; if (!pr) continue; k.mpn = kNum(pr.eur); k.mpf = kNum(pr.eur_foil); k.mp = k.mpn || k.mpf; if (k.mp) k.mpe = 1; }
+  return L;
+}
 async function mtgFind(q) {
   const A = 'https://api.scryfall.com/';
   if (q.sc && q.nr) {
-    for (const u of [A + 'cards/' + q.sc.toLowerCase() + '/' + q.nr + '/' + (q.lang || 'de'), A + 'cards/' + q.sc.toLowerCase() + '/' + q.nr]) { const c = await getJ(u).catch(() => null); if (c && c.id) return [mtgMap(c)]; }
+    for (const u of [A + 'cards/' + q.sc.toLowerCase() + '/' + q.nr + '/' + (q.lang || 'de'), A + 'cards/' + q.sc.toLowerCase() + '/' + q.nr]) { const c = await getJ(u).catch(() => null); if (c && c.id) return mtgEnPrice([mtgMap(c)]); }
   }
   if (!q.name) return [];
   let j = await getJ(A + 'cards/search?include_multilingual=true&unique=prints&order=released&dir=desc&q=' + encodeURIComponent('"' + q.name + '"')).catch(() => null);
@@ -3102,7 +3111,9 @@ async function mtgFind(q) {
   if (q.sc) { const m = L.filter(k => k.sc === q.sc); if (m.length) L = m; }
   // gleiche Sprache zuerst
   if (q.lang) L.sort((a, b) => (b.lang === q.lang) - (a.lang === q.lang));
-  return L.slice(0, 150);
+  // Preise für die vorderen Treffer nachladen (die zuerst gezeigt und beim Scan genommen werden)
+  L = L.slice(0, 150); await mtgEnPrice(L);
+  return L;
 }
 let YSETS = null;
 async function ygoSets() {
@@ -3152,8 +3163,9 @@ async function pkmDetail(lang, id) {
   const d = sid ? await PSETS[lang + sid] : '';
   let img = c.image ? c.image + '/high.webp' : '';
   if (!img && lang !== 'en') { const e = await getJ(A + 'en/cards/' + encodeURIComponent(id)).catch(() => null); if (e && e.image) img = e.image + '/high.webp'; }
-  const cmk = c.pricing && c.pricing.cardmarket;
-  return { g: 'pkm', ref: c.id, n: c.name, set: c.set ? c.set.name : '', sc: sid || '', nr: c.localId, tot: c.set && c.set.cardCount ? String(c.set.cardCount.official || '') : '', d, rar: c.rarity || '', img, lang, vars: Object.entries(c.variants || {}).filter(([, v]) => v).map(([k]) => PVAR[k] || k), mp: kNum(cmk && (cmk.trend || cmk.avg)), typ: [c.category, c.hp ? c.hp + ' KP' : ''].filter(Boolean).join(' · '), url: '' };
+  let cmk = c.pricing && c.pricing.cardmarket, pe = 0;
+  if (!cmk && lang !== 'en') { const e = await getJ(A + 'en/cards/' + encodeURIComponent(id)).catch(() => null); cmk = e && e.pricing && e.pricing.cardmarket; pe = cmk ? 1 : 0; }
+  return { g: 'pkm', mpe: pe, ref: c.id, n: c.name, set: c.set ? c.set.name : '', sc: sid || '', nr: c.localId, tot: c.set && c.set.cardCount ? String(c.set.cardCount.official || '') : '', d, rar: c.rarity || '', img, lang, vars: Object.entries(c.variants || {}).filter(([, v]) => v).map(([k]) => PVAR[k] || k), mp: kNum(cmk && (cmk.trend || cmk.avg)), typ: [c.category, c.hp ? c.hp + ' KP' : ''].filter(Boolean).join(' · '), url: '' };
 }
 async function pkmFind(q) {
   const A = 'https://api.tcgdex.net/v2/';
@@ -3347,10 +3359,10 @@ const KH = {
   async kprice(v) {
     const k = S.k[v]; toast('Marktwert wird abgerufen …'); render();
     let r = [];
-    try { r = k.g === 'pkm' ? [await pkmDetail(k.lang === 'en' ? 'en' : 'de', k.ref)] : k.g === 'mtg' ? [mtgMap(await getJ('https://api.scryfall.com/cards/' + k.ref))] : await ygoFind({ yc: /^[A-Z0-9]+-[A-Z]{0,2}\d{3}$/.test(k.sc) ? k.sc : '', name: k.en || k.n }); } catch (e) { }
+    try { r = k.g === 'pkm' ? [await pkmDetail(k.lang === 'en' ? 'en' : 'de', k.ref)] : k.g === 'mtg' ? await mtgEnPrice([mtgMap(await getJ('https://api.scryfall.com/cards/' + k.ref))]) : await ygoFind({ yc: /^[A-Z0-9]+-[A-Z]{0,2}\d{3}$/.test(k.sc) ? k.sc : '', name: k.en || k.n }); } catch (e) { }
     const x = (r || []).find(z => z && z.ref === k.ref);
     if (x && x.g === 'mtg') { k.mpn = x.mpn; k.mpf = x.mpf; x.mp = /foil/i.test(k.ver) ? x.mpf || x.mpn : x.mpn || x.mpf; }
-    if (x && x.mp) { k.mp = x.mp; k.mpAt = today(); save(); toast('Marktwert: ca. ' + eur(k.mp)); } else toast('Gerade kein Marktwert zu finden.');
+    if (x && x.mp) { k.mp = x.mp; k.mpe = x.mpe || 0; k.mpAt = today(); save(); toast('Marktwert: ca. ' + eur(k.mp)); } else toast('Gerade kein Marktwert zu finden.');
     U.keep = 1; render();
   },
   kdel() {
@@ -3360,6 +3372,23 @@ const KH = {
   }
 };
 Object.assign(H, KH);
+/* Preise nachtragen: Karten ohne Marktwert (meist deutsche Drucke) bekommen den Preis der englischen Ausgabe. Läuft still beim Öffnen des Karten-Reiters. */
+var KBF = 0;
+async function kBackfill() {
+  if (KBF) return; KBF = 1; const mon = today().slice(0, 7);
+  const L = Object.values(S.k).filter(k => !k.mp && (k.g === 'mtg' || k.g === 'pkm') && k.ref && k.mpTry !== mon).slice(0, 40); let n = 0;
+  for (const k of L) {
+    k.mpTry = mon; let x = null;
+    try {
+      if (k.g === 'mtg') { const c = await getJ('https://api.scryfall.com/cards/' + k.ref).catch(() => null); if (c && c.id) x = (await mtgEnPrice([mtgMap(c)]))[0]; }
+      else x = await pkmDetail(k.lang === 'en' ? 'en' : 'de', k.ref);
+    } catch (e) { }
+    if (x && x.g === 'mtg') { k.mpn = x.mpn; k.mpf = x.mpf; x.mp = /foil/i.test(k.ver) ? x.mpf || x.mpn : x.mpn || x.mpf; }
+    if (x && x.mp) { k.mp = x.mp; k.mpe = x.mpe || 0; k.mpAt = today(); n++; }
+    await new Promise(r => setTimeout(r, 120));
+  }
+  if (L.length) { save(); if (n && U.tab === 'kart' && !cur()) { U.keep = 1; render(); } }
+}
 /* ---------- Video-Scan: viele Karten nacheinander (26.12.2026, Marvin: Video starten, Karte hinlegen, weg, nächste, automatisch erkennen) ----------
    Läuft auf dem Gerät, ohne Kosten: kleines Vergleichsbild des Kartenbereichs alle 250 ms (kSig). Erst Untergrund merken (base),
    dann jede neue ruhig liegende Karte, die sich vom Untergrund und von der letzten Karte unterscheidet, fotografieren und in der
