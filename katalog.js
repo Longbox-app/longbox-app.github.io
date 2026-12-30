@@ -1322,6 +1322,10 @@ window.KAT = (function () {
   ].map(a => ({ id: a[0], n: a[1], pub: a[2], d: a[3], it: a[4].map(x => ({ t: x[0], s: x[1], n: x[2] })) }));
   // Von Hand geprüfte Cover: Cover-Schlüssel (Reihe, Reihe#Band, Reihe#Band@de) → ISBN (9783… = deutsch über die Nationalbibliothek, sonst Penguin Random House/Open Library) oder Bildadresse
   const CV = {
+    // 30.12.2026 per Websuche geprüft (Ersatz für falsche bzw. fehlende US-Cover)
+    'bm-hush': '9781401297244', 'monster-urasawa': '9781421569062', 'lone-wolf': '9781616551346', 'demon-slayer': '9781974700523',
+    'punpun': '9781421586205', 'bm-arkham': '9781779504333', 'frank-300': '9781569714027', 'wanted': '9781534309166',
+    'miracleman': '9780785154624', 'powers': '9781506730172',
     'cap-zdarsky': '9781302964030', 'cap-zdarsky#1@de': '9783741646560', 'bm-king': '9781401267773', 'ff-north': '9781302932633', 'gij-duke': '9781534398160',
     'tmnt-aaron': '9798887243061', 'bw-waid': '9780785199755', 'ult-ultimates': '9781302957513', 'jl-origin': '9781401237882',
     'jl-tower-babel': '9781563897276', 'sw-aphra': '9781302906771', 'avp-marvel': '9781506716145', 'ff-galactus': '9781302964832',
@@ -1342,6 +1346,38 @@ window.KAT = (function () {
   // Von Hand als falsch erkannte Bilder (Cover-Schlüssel → Bildadresse, '*' = jedes automatische Bild): werden nie gezeigt und nie wieder übernommen.
   // Pflegt die tägliche Cover-Prüfung (siehe CLAUDE.md, cover-todo.md).
   const CVX = {
+    // 30.12.2026 Durchsicht der Coverblätter: Romane, Sachbücher und andere Bücher mit gleichem Titel
+    'bm-endgame#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783866121928',
+    'bm-hush': 'https://covers.openlibrary.org/b/id/749064-M.jpg',
+    'jl-origin#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783866486478',
+    'annihilation#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783910869240',
+    'jl-tower-babel#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783959811965',
+    'ga-quiver#1@de': 'https://books.google.com/books/content?vid=ISBN9783958856134&printsec=frontcover&img=1&zoom=1&fife=w480',
+    'bone#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783903595088',
+    'miracleman': 'https://covers.openlibrary.org/b/id/13209604-M.jpg',
+    'the-mask#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783959450683',
+    'bm-mad-love#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783945164358',
+    'wanted': 'https://covers.openlibrary.org/b/id/5417005-M.jpg',
+    'wanted#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783770412440',
+    'reckless#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783903413405',
+    'velvet#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783551585783',
+    'powers': 'https://covers.openlibrary.org/b/id/844681-M.jpg',
+    'casanova#1@de': 'https://books.google.com/books/content?vid=ISBN9783548371061&printsec=frontcover&img=1&zoom=1&fife=w480',
+    'lazarus#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783959917308',
+    'empire-waid#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783987511011',
+    'sm-stranger#1@de': 'https://books.google.com/books/content?vid=ISBN9783843729130&printsec=frontcover&img=1&zoom=1&fife=w480',
+    'ex-machina#1@de': 'https://books.google.com/books/content?vid=ISBN9783756591275&printsec=frontcover&img=1&zoom=1&fife=w480',
+    'klaus#1@de': 'https://books.google.com/books/content?vid=ISBN9783770702077&printsec=frontcover&img=1&zoom=1&fife=w480',
+    'avengers-armageddon#1@de': 'https://images-na.ssl-images-amazon.com/images/P/3946207847.01.LZZZZZZZ.jpg',
+    'die-strasse#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783957133311',
+    'mosaik#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783945028254',
+    'schneemann#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783551041647',
+    'black-jack#1@de': 'https://images-na.ssl-images-amazon.com/images/P/3899411277.01.LZZZZZZZ.jpg',
+    'monster-urasawa#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783548076843',
+    'vagabond#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783958625082',
+    'crumb-genesis#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783833879227',
+    'smile-raina#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783987186943',
+    'frank-300': 'https://covers.openlibrary.org/b/id/869575-M.jpg',
     'bm-arkham': 'https://covers.openlibrary.org/b/id/8135459-M.jpg',
     'avengers-korvac': 'https://covers.openlibrary.org/b/id/15570137-M.jpg',
     'echo#1@de': 'https://portal.dnb.de/opac/mvb/cover?isbn=9783866483064',

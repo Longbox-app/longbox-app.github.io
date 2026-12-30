@@ -32,5 +32,6 @@ Oben: offene Punkte, die noch nicht lösbar waren, mit Grund und wann erneut ver
   - miracleman | Miracleman | DE Band 1 fehlt
 
 ## Protokoll
+- 30.12.2026: Alle 16 Coverblätter durchgesehen. 31 falsche Cover gesperrt (K.CVX, z. B. Romane mit gleichem Titel: Endgame, Wanted, Velvet, Reckless, Quiver, Mad Love, Mosaik, Schneemann, Die Straße, Black Jack, Monster DE). Neu von Hand (K.CV, per Websuche geprüft): bm-hush, monster-urasawa, lone-wolf, demon-slayer, punpun, bm-arkham, frank-300, wanted, miracleman, powers. CVX gilt jetzt auch für Bände aus de.json. Stand: 811 Reihen, 741 mit US-Cover, 116 Reihen mit Lücke (65 US, 46 deutscher Band 1, 5 beides), 2266 von 3145 deutschen Bänden mit Cover, 273 von 279 Filmplakaten.
 - 25.12.2026 abends: Server-Lauf mit neuen Regeln: 104 Cover neu, 9 weitere Platzhalter erkannt und entfernt. Fehlend von 78 auf 23 gesunken.
 - 25.12.2026: Deutsche Cover von Hand: White Knight (9783741609848), DCeased = "DC-Horror: Der Zombie-Virus" (9783741618000). 22 leere Platzhalter (Google "kein Bild") entfernt und gesperrt, 4 falsche Cover gesperrt (Arkham Asylum, Korvac-Saga, Echo deutsch, Hulk: Future Imperfect deutsch), 2 deutsche Cover von Hand (Das lange Halloween, Infinity Gauntlet).

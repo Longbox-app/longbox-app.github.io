@@ -404,7 +404,7 @@ function bixGet(id) {
   let m = id.match(/^([^#@]+)#1$/); if (m && BIX[m[1]]) return BIX[m[1]];
   // Deutscher Band 1 ohne deutsches Cover: lieber das US-Cover zeigen als ein gezeichnetes (Marvin: Cover sind das Wichtigste)
   // Deutscher Band aus der Liste aller deutschen Ausgaben (de.json, Cover vom Server geprüft)
-  m = id.match(/^([^#@]+)#(\d+)@de$/); if (m) { try { const A = deOf(m[1]).flatMap(x => x.b), b = A.find(b => b.nn === +m[2] && b.c && !BIXX.has(b.c)) || (m[2] === '1' && !A.some(b => b.n) && A.filter(b => b.c && !BIXX.has(b.c)).sort((a, b) => String(a.d || '9999').localeCompare(String(b.d || '9999')))[0]); if (b) return b.c; } catch (e) { } }
+  m = id.match(/^([^#@]+)#(\d+)@de$/); if (m) { try { const A = deOf(m[1]).flatMap(x => x.b), b = A.find(b => b.nn === +m[2] && b.c && !isBad(b.c)) || (m[2] === '1' && !A.some(b => b.n) && A.filter(b => b.c && !isBad(b.c)).sort((a, b) => String(a.d || '9999').localeCompare(String(b.d || '9999')))[0]); if (b) return b.c; } catch (e) { } }
   m = id.match(/^([^#@]+)#1@de$/); if (m && BIX[m[1]]) return BIX[m[1]];
   if (m && K.CV && K.CV[m[1]]) return bixGet(m[1]);
   return '';
