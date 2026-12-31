@@ -1,15 +1,73 @@
 Filme fertig nach 16 s
-Spiele fertig nach 16 s
+Filmklassiker fertig nach 40 s
+Spiele fertig nach 40 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
 Aus de.json übernommen: 415 deutsche Cover
-Comic-Reihen zu suchen: 0 (fertig 700, kürzlich ohne Treffer 111)
-Comics fertig nach 37 s
+Comic-Reihen zu suchen: 18 (fertig 705, kürzlich ohne Treffer 88)
+Comics fertig nach 75 s
 
-Ohne Bild (Stand 2026-12-30):
+Ohne Bild (Stand 2026-12-31):
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
 f:oth-mask Die Maske
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
+fk:a-nightmare-on-elm-street-1984 Nightmare – Mörderische Träume
+fk:adventureland-2009 Adventureland
+fk:aftersun-2022 Aftersun
+fk:alien-1979 Alien
+fk:beetlejuice-1988 Beetlejuice
+fk:brief-encounter-1945 Begegnung
+fk:call-me-by-your-name-2017 Call Me by Your Name
+fk:dirty-dancing-1987 Dirty Dancing
+fk:do-the-right-thing-1989 Do the Right Thing
+fk:donnie-darko-2001 Donnie Darko
+fk:ferris-bueller-s-day-off-1986 Ferris macht blau
+fk:get-out-2017 Get Out
+fk:ghostbusters-1984 Ghostbusters – Die Geisterjäger
+fk:ginger-snaps-2000 Ginger Snaps
+fk:grease-1978 Grease
+fk:halloween-1978 Halloween – Die Nacht des Grauens
+fk:her-2013 Her
+fk:hereditary-2018 Hereditary
+fk:hocus-pocus-1993 Hocus Pocus
+fk:hop-2011 Hop – Osterhase oder Superstar?
+fk:how-the-grinch-stole-christmas-2000 Der Grinch
+fk:il-vangelo-secondo-matteo-1964 Das 1. Evangelium – Matthäus
+fk:in-the-mood-for-love-2000 In the Mood for Love
+fk:it-2017 Es
+fk:jesus-christ-superstar-1973 Jesus Christ Superstar
+fk:jurassic-park-1993 Jurassic Park
+fk:life-of-brian-1979 Das Leben des Brian
+fk:little-miss-sunshine-2006 Little Miss Sunshine
+fk:mamma-mia-2008 Mamma Mia!
+fk:midsommar-2019 Midsommar
+fk:moonrise-kingdom-2012 Moonrise Kingdom
+fk:night-of-the-living-dead-1968 Die Nacht der lebenden Toten
+fk:palm-springs-2020 Palm Springs
+fk:past-lives-2023 Past Lives
+fk:peter-rabbit-2018 Peter Hase
+fk:point-break-1991 Gefährliche Brandung
+fk:roman-holiday-1953 Ein Herz und eine Krone
+fk:scream-1996 Scream – Schrei!
+fk:sleepy-hollow-1999 Sleepy Hollow
+fk:stand-by-me-1986 Stand by Me
+fk:the-babadook-2014 Der Babadook
+fk:the-curse-of-the-were-rabbit-2005 Wallace & Gromit – Auf der Jagd nach dem Riesenkaninchen
+fk:the-exorcist-1973 Der Exorzist
+fk:the-goonies-1985 Die Goonies
+fk:the-last-temptation-of-christ-1988 Die letzte Versuchung Christi
+fk:the-prince-of-egypt-1998 Der Prinz von Ägypten
+fk:the-shining-1980 Shining
+fk:the-talented-mr-ripley-1999 Der talentierte Mr. Ripley
+fk:the-thing-1982 Das Ding aus einer anderen Welt
+fk:the-vvitch-2015 The Witch
+fk:the-way-way-back-2013 Ganz weit hinten
+fk:top-gun-1986 Top Gun
+fk:tri-orisky-pro-popelku-1973 Drei Haselnüsse für Aschenbrödel
+fk:trick-r-treat-2007 Trick 'r Treat
+fk:watership-down-1978 Unten am Fluss
+fk:what-we-do-in-the-shadows-2014 5 Zimmer Küche Sarg
+fk:willy-wonka-the-chocolate-factory-1971 Charlie und die Schokoladenfabrik
