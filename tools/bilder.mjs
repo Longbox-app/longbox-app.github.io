@@ -122,6 +122,31 @@ async function films() {
   });
 }
 
+// Filmklassiker zur Jahreszeit (katalog.js FK): Plakat über Wikipedia-Suche "<Originaltitel> <Jahr> film", sonst iTunes
+const fkKey = x => 'fk:' + (x[1] + ' ' + x[2]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+async function fkFilms() {
+  const L = [], seen = new Set();
+  for (const f of Object.values(K.FK || {})) for (const x of f.L) { const k = fkKey(x); if (!seen.has(k)) { seen.add(k); L.push(x); } }
+  await pool(L, 3, async x => {
+    const key = fkKey(x); if (B[key]) return;
+    const y = String(x[2]); let u = '';
+    for (const q of [x[1] + ' ' + y + ' film', x[1] + ' film']) {
+      const j = await get(WPA + '&generator=search&gsrlimit=6&gsrsearch=' + encodeURIComponent(q));
+      const P = ((j && j.query && j.query.pages) || []).sort((a, b) => a.index - b.index);
+      const hit = P.find(p => p.thumbnail && new RegExp('\\b' + y + '\\b').test(p.description || '') && /film|movie|sketch|television/i.test(p.description || ''));
+      if (hit) { u = hit.thumbnail.source; break; }
+    }
+    if (!u) {
+      const j = await get('https://itunes.apple.com/search?country=de&media=movie&entity=movie&limit=15&term=' + encodeURIComponent(x[1]));
+      const W = [x[0], x[1]].map(n => norm(n)).filter(w => w.length >= 2);
+      const hit = ((j && j.results) || []).find(r => { const n = norm(r.trackName || ''); const ry = +(r.releaseDate || '').slice(0, 4); return r.artworkUrl100 && W.some(w => n === w || n.startsWith(w)) && (!ry || Math.abs(ry - +y) <= 1); });
+      if (hit) u = hit.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');
+      await sleep(3200);
+    }
+    if (u && await imgOk(u)) B[key] = u; else MISS.push(key + ' ' + x[0]);
+  });
+}
+
 /* ---------- Spiele: Steam ---------- */
 async function games() {
   await pool(Object.entries(GST), 6, async ([id, app]) => {
@@ -338,6 +363,7 @@ async function comics() {
 
 const t0 = T0, sec = () => ((Date.now() - t0) / 1000) | 0;
 await films(); LOG.push('Filme fertig nach ' + sec() + ' s'); console.log(LOG.at(-1));
+await fkFilms(); LOG.push('Filmklassiker fertig nach ' + sec() + ' s'); console.log(LOG.at(-1));
 await games(); LOG.push('Spiele fertig nach ' + sec() + ' s');
 await comics(); LOG.push('Comics fertig nach ' + sec() + ' s'); console.log(LOG.join('\n'));
 const sorted = Object.fromEntries(Object.entries(B).sort((a, b) => a[0] < b[0] ? -1 : 1));

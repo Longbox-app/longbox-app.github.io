@@ -108,6 +108,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 .hs::-webkit-scrollbar{display:none}
 .mc{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-weight:700;font-family:Inter,sans-serif;flex:none}
 .rt{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--sand)}
+.fkst{display:flex;flex:none}.fkst>*{margin-left:-18px;box-shadow:0 2px 8px rgba(0,0,0,.35);border-radius:5px}.fkst>*:first-child{margin-left:0}.fkc .fki{width:44px;height:44px;border-radius:12px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.fkc .fki svg{width:22px;height:22px}.fkl{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.fkp{position:relative;flex:none}.fkn{position:absolute;left:-6px;bottom:-6px;min-width:24px;height:24px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 5px}.fkb{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:8px;font-size:13px;text-decoration:none;color:inherit;background:var(--card2,rgba(127,127,127,.14));border:none}.fkb.imdb{background:#f5c518;color:#111}.fkb.on{background:var(--acc);color:#fff}.fkh{font-size:11px;padding:2px 7px;margin-left:4px;vertical-align:2px}
 .rtp{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 9px;border-radius:8px;color:#fff;font-weight:700;font-size:15px}
 .tile.gt{width:150px}
 .pips{display:inline-flex;gap:3px;flex:none}.pips i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
@@ -296,7 +297,7 @@ async function kvGet(k) { const d = await idb(); return new Promise((ok, no) => 
 async function kvSet(k, v) { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); }
 
 /* Zustand. c: Comics {id: Teil}, m: Filme/Serien {film-id: {st, stars, own, at}}, of: eigene Filme, w: Wunschliste, set: Einstellungen */
-const DEF = { v: 1, c: {}, m: {}, of: {}, w: [], k: {}, gm: {}, set: { shelf: 1, view: 'list' } };
+const DEF = { v: 1, c: {}, m: {}, of: {}, w: [], k: {}, gm: {}, fk: {}, set: { shelf: 1, view: 'list' } };
 let S = clone(DEF);
 const U = { tab: 'samm', st: [], sel: [], selM: false, q: '', pub: '', fw: 'marvel', fo: 'rel', toast: null };
 function fixS() {
@@ -1135,7 +1136,7 @@ VIEWS.film = () => {
     }).join('');
   }
   return `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px"><div><h1>Filme & Serien</h1><div class="xs mut">${seen} gesehen${up.length ? ' · ' + up.length + ' kommen noch' : ''}</div></div><button class="ib" data-a="fadd" aria-label="Eigenen Film eintragen">${ico('plus')}</button></div>
-  <div class="chips" style="margin-top:14px">${[['marvel', 'Marvel'], ['dc', 'DC'], ['sw', 'Star Wars'], ['andere', 'Andere'], ['bald', 'Bald'], ['pp', 'Personen'], ['mine', 'Meine']].map(([k, n]) => `<button class="chip ${U.fw === k ? 'on' : ''}" data-a="fw" data-v="${k}">${n}</button>`).join('')}</div>${body}`;
+  <div class="chips" style="margin-top:14px">${[['marvel', 'Marvel'], ['dc', 'DC'], ['sw', 'Star Wars'], ['andere', 'Andere'], ['bald', 'Bald'], ['pp', 'Personen'], ['mine', 'Meine']].map(([k, n]) => `<button class="chip ${U.fw === k ? 'on' : ''}" data-a="fw" data-v="${k}">${n}</button>`).join('')}</div>${U.fw === 'pp' || U.fw === 'mine' ? '' : fkCards()}${body}`;
 };
 function filmLineMerk(f) {
   const m = fm(f.id), d = daysTo(f.d);
@@ -1689,6 +1690,43 @@ function themeRows() {
     return `<div class="sec zeit"><h2>${esc(t)}</h2><div class="sub">${esc(sub)}</div><div class="hs">${L.map(s => serTile(s, own.has(s.id) ? 'Hast du' : pubName(s.pub), own.has(s.id))).join('')}</div></div>`;
   }).join('');
 }
+/* Filmklassiker zur Jahreszeit (31.12.2026, Marvin: kleine Anzeige, antippen zeigt alle, mit IMDb und Rotten Tomatoes) */
+const FKO = ['xmas', 'ny', 'val', 'easter', 'sommer', 'hw'];
+function fkBound(x, y) { const m = /^easter([+-]\d+)$/.exec(x); return m ? dAdd(easter(y), +m[1]) : y + '-' + x; }
+function fkNow(k) {
+  k = k || today(); const y = +k.slice(0, 4), F = K.FK || {};
+  return FKO.filter(id => {
+    const f = F[id]; if (!f) return false;
+    if (/^easter/.test(f.a)) return k >= fkBound(f.a, y) && k <= fkBound(f.b, y);
+    const md = k.slice(5); return f.a <= f.b ? md >= f.a && md <= f.b : md >= f.a || md <= f.b;
+  });
+}
+const fkSeen = t => (S.fk || {})[t];
+const fkKey = x => 'fk:' + (x[1] + ' ' + x[2]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function fkCard(id) {
+  const f = K.FK[id], top = f.L.slice(0, 3).map(x => x[0]).join(', ');
+  return `<button class="card row fkc" data-a="fk" data-v="${id}" style="width:100%;margin-top:14px;gap:12px;text-align:left;border:none;color:inherit">
+  <div class="fkst">${f.L.slice(0, 3).map(x => cov({ t: x[0], pub: 'andere', sid: fkKey(x) }, 40, 58)).join('')}</div><div class="grow"><div class="xs mut">Passend zur Zeit</div><div class="b">${esc(f.t)}</div><div class="xs mut" style="margin-top:2px">${esc(top)} und ${f.L.length - 3} weitere</div></div><span class="mut" aria-hidden="true">›</span></button>`;
+}
+const fkCards = () => fkNow().map(fkCard).join('');
+const fkImdb = (x) => 'https://www.imdb.com/find/?s=tt&q=' + encodeURIComponent(x[1] + ' ' + x[2]);
+const fkRt = (x) => 'https://www.rottentomatoes.com/search?search=' + encodeURIComponent(x[1]);
+VIEWS.fk = c => {
+  const v = c && c.id; const id = K.FK[v] ? v : (fkNow()[0] || 'xmas'), f = K.FK[id], seg = U.fks === 'h' ? 'h' : U.fks === 'k' ? 'k' : '';
+  const L = f.L.map((x, i) => ({ x, i })).filter(o => !seg || (seg === 'h' ? o.x[5] : !o.x[5]));
+  if (U.fkr === 'imdb') L.sort((a, b) => b.x[3] - a.x[3]); else if (U.fkr === 'rt') L.sort((a, b) => b.x[4] - a.x[4]);
+  const nh = f.L.filter(x => x[5]).length;
+  const row = ({ x }, n) => { const seen = fkSeen(x[0]);
+    return `<div class="fkl"><div class="fkp">${cov({ t: x[0], pub: 'andere', sid: fkKey(x) }, 64, 94)}<span class="fkn">${n + 1}</span></div><div class="grow"><div class="b" style="line-height:1.25">${esc(x[0])}${x[5] ? ' <span class="pill fkh">Geheimtipp</span>' : ''}</div>
+    <div class="xs mut">${x[1] !== x[0] ? esc(x[1]) + ' · ' : ''}${x[2]}</div><div class="xs" style="margin-top:3px">${esc(x[6])}</div>
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><a class="fkb imdb" href="${fkImdb(x)}" target="_blank" rel="noopener"><b>IMDb</b> ${String(x[3]).replace('.', ',')}</a>${x[4] ? `<a class="fkb" href="${fkRt(x)}" target="_blank" rel="noopener" style="background:${x[4] >= 60 ? '#e23b2e' : '#3bb54a'};color:#fff"><b>RT</b> ${x[4]} %</a>` : `<span class="fkb mut">RT keine Wertung</span>`}
+    <button class="fkb ${seen ? 'on' : ''}" data-a="fkm" data-v="${esc(x[0])}">${seen ? 'Gesehen' : 'Gesehen?'}</button></div></div></div>`; };
+  return `<h1 style="margin-top:4px">${esc(f.t)}</h1><div class="xs mut">${f.L.length} Filme, davon ${nh} Geheimtipps. Wertungen von IMDb (von 10) und Rotten Tomatoes (Kritiker), Stand Ende 2026.</div>
+  <div class="chips" style="margin-top:12px">${FKO.filter(k => K.FK[k]).map(k => `<button class="chip ${k === id ? 'on' : ''}" data-a="fkgo" data-v="${k}">${esc(K.FK[k].n)}</button>`).join('')}</div>
+  <div class="seg" style="margin:12px 0 4px"><button class="${!seg ? 'on' : ''}" data-a="fks" data-v="">Alle</button><button class="${seg === 'k' ? 'on' : ''}" data-a="fks" data-v="k">Klassiker</button><button class="${seg === 'h' ? 'on' : ''}" data-a="fks" data-v="h">Geheimtipps</button></div>
+  <div class="row xs" style="gap:6px;margin:8px 0 2px;align-items:center;flex-wrap:wrap"><span class="mut">Sortieren:</span>${[['', 'Empfohlen'], ['imdb', 'IMDb'], ['rt', 'Tomatometer']].map(([k, n]) => `<button class="chip ${(U.fkr || '') === k ? 'on' : ''}" data-a="fkr" data-v="${k}" style="height:32px">${n}</button>`).join('')}</div>
+  ${L.map(row).join('')}`;
+};
 // Filme, die in den nächsten 6 Wochen starten oder vor bis zu 2 Wochen gestartet sind, mit Vorlage
 function filmSoon() {
   return allFilms().filter(f => !f.own && (f.from || []).some(x => SERM[x]) && f.d && !f.m && daysTo(f.d) <= 42 && daysTo(f.d) >= -14)
@@ -1720,6 +1758,7 @@ VIEWS.ent = () => {
   if (U.ev === 'neu') return `<h1 style="margin-top:4px">Entdecken</h1>${seg}${neuHTML()}`;
   return `<h1 style="margin-top:4px">Entdecken</h1>${seg}
   ${filmSoonRows()}
+  ${fkCards()}
   ${themeRows()}
   ${empty ? `<div class="soft" style="margin-top:14px"><b>So lernt Longbox dich kennen</b><p class="sm" style="margin:4px 0 0">Trag deine Comics ein, bewerte sie mit Sternen und markiere Filme als gesehen. Je mehr du bewertest, desto besser passen die Vorschläge.</p></div>` : ''}
   ${(S.set.fol || []).length ? (setTimeout(relRun, 50), relL.length ? `<div class="sec"><h2>Kommt bald</h2><div class="sub">Angekündigte Bände aus Reihen, die du verfolgst</div><div class="hs">${relL.slice(0, 14).map(relTile).join('')}</div></div>` : `<div class="sec"><h2>Kommt bald</h2><div class="sub">Für deine verfolgten Reihen ist gerade nichts angekündigt.</div></div>`) : Object.keys(groups()).length ? `<div class="soft" style="margin-top:16px"><b>Neue Bände nicht verpassen</b><p class="sm" style="margin:4px 0 0">Öffne eine Reihe und tippe auf „Neue Bände verfolgen“. Dann siehst du hier, was bald erscheint und wann es auf Deutsch kommt.</p></div>` : ''}
@@ -3372,6 +3411,13 @@ const KH = {
   }
 };
 Object.assign(H, KH);
+Object.assign(H, {
+  fk(v) { go({ k: 'fk', id: v }); },
+  fkgo(v) { U.st[U.st.length - 1] = { k: 'fk', id: v }; render(); scrollTo(0, 0); },
+  fks(v) { U.fks = v; render(); },
+  fkr(v) { U.fkr = v; render(); },
+  fkm(v) { S.fk = S.fk || {}; if (S.fk[v]) delete S.fk[v]; else S.fk[v] = today(); save(); render(); },
+});
 /* Preise nachtragen: Karten ohne Marktwert (meist deutsche Drucke) bekommen den Preis der englischen Ausgabe. Läuft still beim Öffnen des Karten-Reiters. */
 var KBF = 0;
 async function kBackfill() {
@@ -3692,14 +3738,20 @@ async function mdAllRun(me, o, C, decks, up) {
       decks.push(d);
     }
   } else {
-    const sets = C ? [C.join('')] : pick(MCI, 4);
+    // Bis zu 10 Farben probieren, bis 4 vollständige Decks im Budget da sind (31.12.2026: vorher kam bei kleinem Budget manchmal kein vollständiges Deck)
+    const sets = C ? [C.join('')] : pick(MCI, 10), half = [];
     for (const ci of sets) {
       if (U.md !== me) return;
+      if (decks.length >= 4) break;
       me.msg = 'Deck ' + colName(ci) + ' wird gebaut …'; up();
-      const cand = (await sfSearch('f:modern -t:land cmc<=5 id<=' + ci + (B >= 0 ? ' eur<=' + Math.max(0.5, Math.round(B / 30 * 10) / 10) : ''), 2)).filter(m => m.c);
-      const d = mdBuild({ fmt: '60', ci, cand, bud: B, src: 'Scryfall', noOwn: 1 }); d.all = 1;
-      if (d.need <= 6) decks.push(d);
+      const cap = B >= 0 ? Math.max(0.5, Math.round(B / 30 * 10) / 10) : 0;
+      let cand = (await sfSearch('f:modern -t:land cmc<=5 id<=' + ci + (B >= 0 ? ' eur<=' + cap : ''), 2)).filter(m => m.c);
+      let d = mdBuild({ fmt: '60', ci, cand, bud: B, src: 'Scryfall', noOwn: 1 });
+      if (d.need && B >= 0) { cand = cand.concat((await sfSearch('f:modern -t:land cmc<=4 id<=' + ci + ' eur<=' + Math.max(0.2, Math.round(cap / 3 * 100) / 100), 2)).filter(m => m.c)); d = mdBuild({ fmt: '60', ci, cand, bud: B, src: 'Scryfall', noOwn: 1 }); }
+      d.all = 1;
+      if (!d.need) decks.push(d); else if (d.need <= 6) half.push(d);
     }
+    if (!decks.length) decks.push(...half.slice(0, 4));
   }
   for (const d of decks) d.have = d.buy.filter(x => own[mdKey(x.m.n)]).length + (d.cmd && own[mdKey(d.cmd.n)] ? 1 : 0);
   decks.sort((a, b) => a.cost - b.cost);
@@ -3791,7 +3843,7 @@ function stab(v) {
 function hsh(v) { const s = stab(v); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length; }
 // Ein Eintrag je Comic (c/), je Film (m/), je eigenem Film (f/), dazu Wunschliste und Einstellungen
 function keysOf() {
-  const o = { w: S.w, set: S.set };
+  const o = { w: S.w, set: S.set, fk: S.fk || {} };
   for (const [k, v] of Object.entries(S.c)) o['c/' + k] = v;
   for (const [k, v] of Object.entries(S.m)) o['m/' + k] = v;
   for (const [k, v] of Object.entries(S.of)) o['f/' + k] = v;
@@ -3801,6 +3853,7 @@ function keysOf() {
 }
 function setK(k, v) {
   if (k === 'w') S.w = Array.isArray(v) ? v : [];
+  else if (k === 'fk') S.fk = v && typeof v === 'object' ? v : {};
   else if (k === 'set') S.set = Object.assign(clone(DEF.set), v || {});
   else { const p = k.slice(0, 2), id = k.slice(2), T = p === 'c/' ? S.c : p === 'm/' ? S.m : p === 'f/' ? S.of : p === 'k/' ? S.k : p === 'g/' ? S.gm : null; if (!T) return; if (v) T[id] = v; else delete T[id]; }
 }
