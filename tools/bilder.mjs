@@ -34,9 +34,9 @@ if ((old.v || 1) < 2) for (const k of Object.keys(B)) {
 // Von Hand geprüfte (CV) und die aus de.json kommen in diesem Lauf sowieso wieder.
 if ((old.v || 1) < 3) for (const k of Object.keys(B)) if (!/^(f|g):/.test(k)) delete B[k];
 // Verlage von Comics: deutsch (DNB/lobid) und US (Open Library)
-const DEPUB = /panini|splitter|cross ?cult|carlsen|egmont|ehapa|dino|schreiber|skinless|dantes|hachette|altraverse|all verlag|toonfish|comicplus|salleck|bahoe|reprodukt|avant|ullstein|kult ?comics|popcom|manga cult|piredda|mycomics|eidalon|weissblech|finix|zwerchfell|epsilon|hethke|tokyopop/i;
+const DEPUB = /panini|splitter|cross ?cult|carlsen|egmont|ehapa|dino|schreiber|skinless|dantes|hachette|altraverse|all verlag|toonfish|comicplus|salleck|bahoe|reprodukt|avant|ullstein|kult ?comics|popcom|manga cult|piredda|mycomics|eidalon|weissblech|finix|zwerchfell|epsilon|hethke|tokyopop|kaz[eé]|crunchyroll/i;
 const DEISBN = /^978(3741|3957|3862|3866|3833|3899|3987|3962|3958|3966|3959|3551|3770|3756|3736|3939|3945|3964|3949|3910|3903|3946)/;
-const USPUB = /marvel|\bdc\b|dc comics|vertigo|wildstorm|image|dark horse|idw|boom|skybound|dynamite|titan|top shelf|oni|fantagraphics|aftershock|ghost machine|lucasfilm|del rey|abrams|pantheon|drawn|kodansha|viz|first second|mad cave|valiant|archie|zenescope|vault|black mask|humanoids|ahoy|awa|scout|source point|massive|tokyopop|yen press|seven seas|darkhorse/i;
+const USPUB = /marvel|\bdc\b|dc comics|vertigo|wildstorm|image|dark horse|idw|boom|skybound|dynamite|titan|top shelf|oni|fantagraphics|aftershock|ghost machine|lucasfilm|del rey|abrams|pantheon|drawn|kodansha|viz|first second|mad cave|valiant|archie|zenescope|vault|black mask|humanoids|ahoy|awa|scout|source point|massive|tokyopop|yen press|seven seas|darkhorse|square enix|vertical|ghost ship|j-novel|udon/i;
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
