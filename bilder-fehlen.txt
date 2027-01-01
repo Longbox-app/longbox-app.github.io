@@ -1,24 +1,32 @@
 Filme fertig nach 15 s
-Filmklassiker fertig nach 22 s
-Spiele fertig nach 22 s
+Filmklassiker fertig nach 23 s
+Spiele fertig nach 23 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
-Aus de.json übernommen: 335 deutsche Cover
-Comic-Reihen zu suchen: 24 (fertig 707, kürzlich ohne Treffer 104)
-Comics fertig nach 66 s
+Aus de.json übernommen: 355 deutsche Cover
+Comic-Reihen zu suchen: 56 (fertig 728, kürzlich ohne Treffer 107)
+Comics fertig nach 360 s
 
 Ohne Bild (Stand 2027-01-01):
-canary (US) Canary
+bm-dark-patterns (deutsch Band 1) Batman: Dark Patterns
+bm-last-halloween (deutsch Band 1) Batman: The Long Halloween – The Last Halloween
+cable-xforce (US) Cable & X-Force
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
 f:oth-mask Die Maske
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
+fall-of-x (US) Fall of X
 fk:halloween-1978 Halloween – Die Nacht des Grauens
 fk:how-the-grinch-stole-christmas-2000 Der Grinch
 fk:roman-holiday-1953 Ein Herz und eine Krone
 fk:scream-1996 Scream – Schrei!
 fk:the-vvitch-2015 The Witch
 fk:tri-orisky-pro-popelku-1973 Drei Haselnüsse für Aschenbrödel
-sunstone (deutsch Band 1) Sunstone
+inferno-hickman (US) Inferno (Hickman)
+luke-cage-azz (US) Luke Cage (Azzarello)
+new-gods-king (deutsch Band 1) New Gods (Ram V)
+nova-abnett (US) Nova (Abnett/Lanning)
+spectacular-spidermen (deutsch Band 1) Spectacular Spider-Men
+storm-ayala (US) Storm (Murewa Ayodele)
