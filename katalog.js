@@ -705,6 +705,31 @@ window.KAT = (function () {
     ['rocket-young', 'Rocket Raccoon (Skottie Young)', 'marvel', '', 'guardians', 'Skottie Young', '', ''],
     ['strange-academy', 'Strange Academy', 'marvel', '', 'doctorstrange', 'Skottie Young,Humberto Ramos', '', ''],
     ['middlewest', 'Middlewest', 'image', '', '', 'Skottie Young,Jorge Corona', '', '1'],
+    // 01.01.2027 (Marvin: Comics wie Feral): aktuelle Indie-Hits
+    ['feral', 'Feral', 'image', '', '', 'Tony Fleecs,Trish Forstner', '', 'e'],
+    ['local-man', 'Local Man', 'image', '', '', 'Tim Seeley,Tony Fleecs', '', ''],
+    ['power-fantasy', 'The Power Fantasy', 'image', '', '', 'Kieron Gillen,Caspar Wijngaard', 'Power Fantasy', 'e'],
+    ['assorted-crisis', 'Assorted Crisis Events', 'image', '', '', 'Deniz Camp,Eric Zawadzki', '', ''],
+    ['animal-pound', 'Animal Pound', 'boom', '', '', 'Tom King,Peter Gross', '', '1'],
+    ['helen-wyndhorn', 'Helen of Wyndhorn', 'dh', '', '', 'Tom King,Bilquis Evely', '', '1'],
+    ['deep-cuts', 'Deep Cuts', 'image', '', '', 'Kyle Higgins,Joe Clark', '', '1'],
+    ['minor-arcana', 'Minor Arcana', 'boom', '', '', 'Jeff Lemire', '', ''],
+    ['fishflies', 'Fishflies', 'image', '', '', 'Jeff Lemire', '', '1'],
+    ['die3', 'Die!Die!Die!', 'image', '', '', 'Robert Kirkman,Scott M. Gimple,Chris Burnham', 'Die Die Die', ''],
+    ['sea-of-stars', 'Sea of Stars', 'image', '', '', 'Jason Aaron,Dennis Hallum,Stephen Green', '', '1'],
+    ['sunstone', 'Sunstone', 'image', '', '', 'Stjepan Šejić', 'Sonnenstein', ''],
+    ['bone-orchard', 'The Bone Orchard Mythos', 'image', '', '', 'Jeff Lemire,Andrea Sorrentino', 'Bone Orchard,The Passageway,Tenement', ''],
+    ['gunslinger-spawn', 'Gunslinger Spawn', 'image', '', 'spawn', 'Todd McFarlane', '', ''],
+    ['king-spawn', 'King Spawn', 'image', '', 'spawn', 'Todd McFarlane,Sean Lewis', '', ''],
+    ['dead-lucky', 'The Dead Lucky', 'image', '', '', 'Melissa Flores,French Carlomagno', 'Dead Lucky', ''],
+    ['black-cloak', 'Black Cloak', 'image', '', '', 'Kelly Thompson,Meredith McClaren', '', ''],
+    ['briar', 'Briar', 'boom', '', '', 'Christopher Cantwell,Germán García', '', '1'],
+    ['tartarus', 'Tartarus', 'image', '', '', 'Johnnie Christmas,Jack T. Cole', '', ''],
+    ['kaya', 'Kaya', 'image', '', '', 'Wes Craig', '', ''],
+    ['silver-coin', 'The Silver Coin', 'image', '', '', 'Michael Walsh', 'Silver Coin', ''],
+    ['we-called-giants', 'We Called Them Giants', 'image', '', '', 'Kieron Gillen,Stephanie Hans', '', '1'],
+    ['night-ghoul', 'Night of the Ghoul', 'dh', '', '', 'Scott Snyder,Francesco Francavilla', '', '1'],
+    ['canary', 'Canary', 'dh', '', '', 'Scott Snyder,Dan Panosian', '', '1'],
     ['stray-dogs', 'Stray Dogs', 'image', '', '', 'Tony Fleecs,Trish Forstner', '', '1'],
     ['action-pkj', 'Action Comics (Phillip Kennedy Johnson)', 'dc', '', 'superman', 'Phillip Kennedy Johnson,Daniel Sampere', '', ''],
     ['ultramega', 'Ultramega', 'image', '', '', 'James Harren', '', ''],
@@ -1322,6 +1347,10 @@ window.KAT = (function () {
   ].map(a => ({ id: a[0], n: a[1], pub: a[2], d: a[3], it: a[4].map(x => ({ t: x[0], s: x[1], n: x[2] })) }));
   // Von Hand geprüfte Cover: Cover-Schlüssel (Reihe, Reihe#Band, Reihe#Band@de) → ISBN (9783… = deutsch über die Nationalbibliothek, sonst Penguin Random House/Open Library) oder Bildadresse
   const CV = {
+    // 01.01.2027 per Websuche geprüft (neue Indie-Reihen)
+    'feral': '9781534372962', 'local-man': '9781534399587', 'power-fantasy': '9781534395565', 'assorted-crisis': '9781534333963',
+    'animal-pound': '9781637969779', 'helen-wyndhorn': '9781506740065', 'deep-cuts': '9781534398627', 'minor-arcana': '9798892151764',
+    'fishflies': '9781534395176', 'die3': '9781534312142', 'sea-of-stars': '9781534314955', 'sunstone': '9781632152121',
     // 31.12.2026 per Websuche geprüft (fehlende US-Cover und deutsche Band 1)
     'penguin-king#1@de': '9783741637681', 'bm-zdarsky#1@de': '9783741642807',
     'avengers-aaron': '9781302911874',
