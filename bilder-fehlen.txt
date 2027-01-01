@@ -1,45 +1,22 @@
 Filme fertig nach 15 s
-Filmklassiker fertig nach 29 s
-Spiele fertig nach 29 s
+Filmklassiker fertig nach 27 s
+Spiele fertig nach 27 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
-Aus de.json übernommen: 415 deutsche Cover
+Aus de.json übernommen: 319 deutsche Cover
 Comic-Reihen zu suchen: 0 (fertig 707, kürzlich ohne Treffer 104)
-Comics fertig nach 39 s
+Comics fertig nach 49 s
 
-Ohne Bild (Stand 2026-12-31):
+Ohne Bild (Stand 2027-01-01):
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
 f:oth-mask Die Maske
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
-fk:a-nightmare-on-elm-street-1984 Nightmare – Mörderische Träume
-fk:adventureland-2009 Adventureland
-fk:aftersun-2022 Aftersun
-fk:alien-1979 Alien
-fk:beetlejuice-1988 Beetlejuice
-fk:call-me-by-your-name-2017 Call Me by Your Name
-fk:do-the-right-thing-1989 Do the Right Thing
-fk:get-out-2017 Get Out
-fk:ghostbusters-1984 Ghostbusters – Die Geisterjäger
 fk:halloween-1978 Halloween – Die Nacht des Grauens
-fk:hocus-pocus-1993 Hocus Pocus
 fk:how-the-grinch-stole-christmas-2000 Der Grinch
-fk:it-2017 Es
-fk:little-miss-sunshine-2006 Little Miss Sunshine
-fk:mamma-mia-2008 Mamma Mia!
-fk:midsommar-2019 Midsommar
-fk:moonrise-kingdom-2012 Moonrise Kingdom
-fk:night-of-the-living-dead-1968 Die Nacht der lebenden Toten
-fk:point-break-1991 Gefährliche Brandung
 fk:roman-holiday-1953 Ein Herz und eine Krone
 fk:scream-1996 Scream – Schrei!
-fk:the-babadook-2014 Der Babadook
-fk:the-exorcist-1973 Der Exorzist
-fk:the-shining-1980 Shining
-fk:the-talented-mr-ripley-1999 Der talentierte Mr. Ripley
-fk:the-thing-1982 Das Ding aus einer anderen Welt
 fk:the-vvitch-2015 The Witch
-fk:the-way-way-back-2013 Ganz weit hinten
 fk:tri-orisky-pro-popelku-1973 Drei Haselnüsse für Aschenbrödel
