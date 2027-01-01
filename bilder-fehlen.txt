@@ -1,11 +1,11 @@
 Filme fertig nach 15 s
-Filmklassiker fertig nach 23 s
-Spiele fertig nach 23 s
+Filmklassiker fertig nach 22 s
+Spiele fertig nach 22 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
 Aus de.json übernommen: 335 deutsche Cover
 Comic-Reihen zu suchen: 24 (fertig 707, kürzlich ohne Treffer 104)
-Comics fertig nach 104 s
+Comics fertig nach 66 s
 
 Ohne Bild (Stand 2027-01-01):
 canary (US) Canary
