@@ -5,4 +5,4 @@ added 6 packages in 2s
   run `npm fund` for details
 
 Platzhalter entfernt (11): ancient-magus#21@de baki#2@de great-teacher#11@de great-teacher#12@de gundam-origin#10@de heavenly-delusion#13@de ichi-killer#6@de kingdom-hara#12@de mushoku#12@de mushoku#2@de mushoku#5@de
-Gespiegelt: 2007 neu, 3768 vorhanden, 0 nicht ladbar, 12 gelöscht
+Gespiegelt: 2020 neu, 3768 vorhanden, 0 nicht ladbar, 12 gelöscht

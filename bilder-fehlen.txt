@@ -1,11 +1,11 @@
-Filme fertig nach 15 s
-Filmklassiker fertig nach 23 s
-Spiele fertig nach 23 s
+Filme fertig nach 16 s
+Filmklassiker fertig nach 25 s
+Spiele fertig nach 25 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
 Aus de.json übernommen: 355 deutsche Cover
 Comic-Reihen zu suchen: 248 (fertig 772, kürzlich ohne Treffer 119)
-Comics fertig nach 1812 s
+Comics fertig nach 1512 s
 
 Ohne Bild (Stand 2027-01-01):
 a-sign-affection (deutsch Band 1) A Sign of Affection
@@ -14,8 +14,8 @@ ao-ashi (US) Ao Ashi
 apothecary (US) Die Tagebücher der Apothekerin
 beelzebub (US) Beelzebub
 billy-bat (deutsch Band 1) Billy Bat
+blade-immortal (deutsch Band 1) Blade of the Immortal
 blue-box (deutsch Band 1) Blue Box
-bocchi (US) Bocchi the Rock!
 btooom (deutsch Band 1) Btooom!
 cherry-magic (deutsch Band 1) Cherry Magic!
 dead-dead-demons (US) Dead Dead Demons Dededede Destruction
@@ -41,6 +41,7 @@ gundam-origin (deutsch Band 1) Mobile Suit Gundam: The Origin
 happiness-oshimi (US) Happiness
 heavenly-delusion (deutsch Band 1) Heavenly Delusion
 hikaru-go (deutsch Band 1) Hikaru no Go
+i-am-hero (deutsch Band 1) I Am a Hero
 junji-hellstar (US) Hellstar Remina
 junji-smashed (US) Junji Ito: Smashed
 lone-gourmet (US) Der Gourmet
@@ -50,16 +51,14 @@ made-abyss (deutsch Band 1) Made in Abyss
 megalo-box (US) Megalo Box
 mieruko (deutsch Band 1) Mieruko-chan
 ode-kirihito (US) Ode an Kirihito
-reborn (US) Reborn!
 record-lodoss (US) Record of Lodoss War
-record-lodoss (deutsch Band 1) Record of Lodoss War
 rose-versailles (US) Die Rosen von Versailles
 rose-versailles (deutsch Band 1) Die Rosen von Versailles
 sasaki-miyano (US) Sasaki und Miyano
 seraph (deutsch Band 1) Seraph of the End
-shangri-la-frontier (deutsch Band 1) Shangri-La Frontier
 slime (US) Meine Wiedergeburt als Schleim in einer anderen Welt
 sunny-matsumoto (US) Sunny
+sunny-matsumoto (deutsch Band 1) Sunny
 the-walking-man (US) Der spazierende Mann
 tower-god (US) Tower of God
 trigun (deutsch Band 1) Trigun
