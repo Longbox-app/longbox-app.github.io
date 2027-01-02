@@ -109,6 +109,8 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 .mc{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-weight:700;font-family:Inter,sans-serif;flex:none}
 .rt{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--sand)}
 .fkst{display:flex;flex:none}.fkst>*{margin-left:-18px;box-shadow:0 2px 8px rgba(0,0,0,.35);border-radius:5px}.fkst>*:first-child{margin-left:0}.fkc .fki{width:44px;height:44px;border-radius:12px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.fkc .fki svg{width:22px;height:22px}.fkl{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.fkp{position:relative;flex:none}.fkn{position:absolute;left:-6px;bottom:-6px;min-width:24px;height:24px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 5px}.fkb{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:8px;font-size:13px;text-decoration:none;color:inherit;background:var(--card2,rgba(127,127,127,.14));border:none}.fkb.imdb{background:#f5c518;color:#111}.fkb.on{background:var(--acc);color:#fff}.fkh{font-size:11px;padding:2px 7px;margin-left:4px;vertical-align:2px}
+.mgfb{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:30px;margin-top:6px;border-radius:15px;border:1px solid var(--line,#2a3142);background:none;color:inherit;font-size:12px;font-weight:600}.mgfb.on{background:var(--acc);color:var(--onacc,#0f131b);border-color:var(--acc)}.mgf{flex:none;min-width:0}
+.vgr{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.vb{height:44px;border-radius:12px;border:1px solid var(--line,#2a3142);background:var(--card2,transparent);color:inherit;font:600 15px Inter,sans-serif}.vb.on{background:var(--acc,#35d49b);color:var(--onacc,#0f131b);border-color:transparent}
 .mgw{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:14px 10px}.mgw .tile{width:auto;min-width:0}.mgw .tn{font-size:12px}
 .rtp{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 9px;border-radius:8px;color:#fff;font-weight:700;font-size:15px}
 .tile.gt{width:150px}
@@ -345,7 +347,7 @@ function cov(o, w = 104, h = 156, cls = '') {
 }
 // "Cover falsch?": nur bei automatisch gefundenen Bildern (data-ck), blendet das Bild auf diesem Gerät und im Konto aus (S.set.cvx)
 function hero(cv, kick, title, sub, act) { const ck = (cv.match(/data-ck="([^"]+)"/) || [])[1]; return `<div class="hero"><div class="hbg">${cv}</div>${cv}${ck ? `<button class="cvbad" data-a="cvbad" data-v="${ck}">Cover falsch?</button>` : ''}${kick ? `<span class="kick">${kick}</span>` : ''}<h1>${esc(title)}</h1>${sub ? `<div class="hsub">${sub}</div>` : ''}${act ? `<div class="hact">${act}</div>` : ''}</div>`; }
-const heartB = (a, v, on) => `<button class="ibtn${on ? ' on' : ''}"${on ? '' : ` data-a="${a}" data-v="${esc(v)}"`} aria-label="${on ? 'Auf der Wunschliste' : 'Auf die Wunschliste'}">${ico('heart', 20)}</button>`;
+const heartB = (a, v, on) => `<button class="ibtn${on ? ' on' : ''}" data-a="${a}" data-v="${esc(v)}" aria-label="${on ? 'Von der Wunschliste nehmen' : 'Auf die Wunschliste'}" aria-pressed="${on ? 'true' : 'false'}">${ico('heart', 20)}</button>`;
 function ghost(n, w = 44, h = 66) { return `<div class="cov ghost" style="width:${w}px;height:${h}px" aria-hidden="true"><div class="cn" style="font-size:${Math.round(w / 2.6)}px">${esc(n)}</div></div>`; }
 const filmCov = (f, w = 52, h = 76) => cov({ t: f.n, pub: f.u === 'mcu' || f.u === 'marvel' ? 'marvel' : /^dc/.test(f.u) ? 'dc' : 'andere', sid: f.own ? '' : 'f:' + f.id }, w, h);
 
@@ -711,7 +713,13 @@ const vlShort = p => /panini/i.test(p) ? 'Panini' : /splitter/i.test(p) ? 'Split
 function relC() { try { return JSON.parse(localStorage.getItem('longbox-rel')) || {}; } catch (e) { return {}; } }
 function relPut(k, r) { const C = relC(); C[k] = { t: Date.now(), r }; try { localStorage.setItem('longbox-rel', JSON.stringify(C)); } catch (e) { } }
 async function relDnb(k) {
-  const name = folName(k).replace(/\s*\(.*\)/, '').replace(/["]/g, '').trim(), y = +today().slice(0, 4), head = norm(name);
+  const s0 = SERM[k], names = [folName(k), ...((s0 && s0.pub === 'manga' && s0.al) || []).slice(0, 2)].map(n => n.replace(/\s*\(.*\)/, '').replace(/["]/g, '').trim()).filter((n, i, a) => n && a.indexOf(n) === i);
+  const out = [];
+  for (const name of names) { const r = await relDnb1(name); for (const o of r) if (!out.some(x => (o.isbn && x.isbn === o.isbn) || (o.n && x.n === o.n))) out.push(o); }
+  return out;
+}
+async function relDnb1(name) {
+  const y = +today().slice(0, 4), head = norm(name);
   const txt = await dnbSru('tit="' + name + '" and (jhr=' + y + ' or jhr=' + (y + 1) + ')'); if (!txt) return [];
   const x = new DOMParser().parseFromString(txt, 'application/xml'), DC = 'http://purl.org/dc/elements/1.1/', out = [];
   for (const rec of x.getElementsByTagNameNS('*', 'recordData')) {
@@ -942,7 +950,7 @@ VIEWS.ser = v => {
   ${g.max > 1 ? `<div class="prog">${Array.from({ length: g.max }, (_, i) => `<i class="${g.miss.includes(i + 1) ? 'g' : ''}"></i>`).join('')}</div>` : ''}
   ${nx ? `<div class="xs mut" style="margin-top:8px">${nx.gap ? 'Lücke: Band ' + nx.n : 'Als Nächstes: Band ' + nx.n}${nx.wished ? (nx.wished.date ? ' · auf der Wunschliste, erscheint ' + fmtD(nx.wished.date) : ' · auf der Wunschliste') : ''}</div>` : ''}</div>
   <div class="sec"><h2>Deine Bände</h2><div class="cgrid">${g.items.map(c => `<button class="tile" data-a="cm" data-v="${c.id}">${cCov(c, 104, 156)}<div class="tn">${c.n ? 'Band ' + c.n : esc(c.t || serName(c))}</div><div class="tr">${STL[c.st]}${c.var ? ' · ' + esc(c.var) : ''}</div></button>`).join('')}${nx ? `<button class="tile" data-a="quick" data-v="${esc(g.k)}|${nx.n}" aria-label="Band ${nx.n} habe ich">${ghost('+', 104, 156)}<div class="tn">Band ${nx.n}</div><div class="tr">Fehlt</div></button>` : ''}</div></div>
-  ${g.s ? deSec(deOf(g.s), 'Alle deutschen Bände') : deIdx().k[norm(g.n).replace(/^(der|die|das|the) /, '')] ? deSec([deIdx().k[norm(g.n).replace(/^(der|die|das|the) /, '')]], 'Alle deutschen Bände') : ''}
+  ${g.s ? infoCard(g.s) + vgrid(g.s) : ''}${g.s ? deSec(deOf(g.s), 'Alle deutschen Bände') : deIdx().k[norm(g.n).replace(/^(der|die|das|the) /, '')] ? deSec([deIdx().k[norm(g.n).replace(/^(der|die|das|the) /, '')]], 'Alle deutschen Bände') : ''}
   ${folOn(g.k) ? relRows(g.k) : ''}
   ${recRow(r, 'Könnte dir auch gefallen', '')}
   ${filmRow(fl, 'Auf dem Bildschirm')}
@@ -1064,13 +1072,34 @@ VIEWS.kat = v => {
   return `${hero(cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 150, 225, 'big'), esc(pubName(s.pub)) + (s.line ? ' · ' + esc(K.LINE[s.line]) : ''), s.n, esc(s.au.join(', ')), `<button class="btn" data-a="addser" data-v="${s.id}">Habe ich</button>${heartB('wser', s.id, !!w)}`)}
   ${folBtn(s.id)}${folOn(s.id) ? (setTimeout(relRun, 50), '') : ''}${lnLink(s)}
   ${tg.length ? `<div class="row" style="flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px">${tg.map(t => `<span class="pill l">${t}</span>`).join('')}</div>` : ''}${w ? '<div class="xs mut" style="text-align:center;margin-top:8px">Auf der Wunschliste</div>' : ''}
-  ${deKat(s.id)}
+  ${infoCard(s.id)}${deKat(s.id)}${vgrid(s.id)}
   ${folOn(s.id) ? relRows(s.id) : ''}
   ${filmRow(fl, 'Auf dem Bildschirm')}
   ${recRow(r, 'Ähnlich', '')}
   <div class="sec"><a class="lk" href="https://www.google.de/search?q=${encodeURIComponent(s.n.replace(/\s*\(.*\)/, '') + ' Panini Comic')}" target="_blank" rel="noopener">Im Netz nach deutscher Ausgabe suchen</a></div>`;
 };
 
+
+// Einzelne Bände per Tipp eintragen (Manga ohne Bandliste aus der Nationalbibliothek, Marvin 02.01.2027)
+function vgrid(sid) {
+  const s = SERM[sid]; if (!s || s.pub !== 'manga' || (edDe() && deOf(sid).length)) return '';
+  const lang = edDe() ? 'de' : 'en', mine = Object.values(S.c).filter(c => c.s === sid && (c.lang === 'en') === (lang === 'en'));
+  const mx = Math.max(0, ...mine.map(c => +c.n || 0)), N = Math.max((U.vn || {})[sid] || 0, 12, Math.ceil((mx + 4) / 6) * 6);
+  return `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Bände eintragen</h2><span class="xs mut">${mine.length} hast du</span></div><div class="sub">Tippe auf die Bände, die du hast. Nochmal tippen öffnet den Band.</div>
+  <div class="vgr">${Array.from({ length: N }, (_, i) => { const n = i + 1, h = mine.find(c => +c.n === n); return `<button class="vb${h ? ' on' : ''}" data-a="vadd" data-v="${sid}|${n}" aria-label="Band ${n}${h ? ', hast du' : ''}">${n}</button>`; }).join('')}</div>
+  <button class="lk" data-a="vmore" data-v="${sid}" style="margin-top:8px">Mehr Bände</button></div>`;
+}
+const VH = {
+  vadd(v) {
+    const [sid, n] = v.split('|'), s = SERM[sid]; if (!s) return; const lang = edDe() ? 'de' : 'en';
+    const h = Object.values(S.c).find(c => c.s === sid && +c.n === +n && (c.lang === 'en') === (lang === 'en'));
+    if (h) return go({ k: 'cm', id: h.id });
+    const c = newF({ s: sid, pub: s.pub, au: s.au.join(', '), n: +n, lang, added: Date.now() });
+    S.c[c.id] = c; doneWish(c); save(); U.undo = () => { delete S.c[c.id]; save(); };
+    toast(s.n + ' · Band ' + n + ' eingetragen.', 1); U.keep = 1; render();
+  },
+  vmore(sid) { U.vn = U.vn || {}; const cur = document.querySelectorAll('.vgr .vb').length; U.vn[sid] = cur + 12; U.keep = 1; render(); },
+};
 /* ---------- Figur ---------- */
 VIEWS.ch = v => {
   const c = K.CH[v.id]; if (!c) return '';
@@ -1398,6 +1427,16 @@ function deIdx() {
   }
   return DEX;
 }
+
+// Infotext "Worum geht's" (info.json vom Server, aus der deutschen Wikipedia)
+let INFO = (() => { try { return JSON.parse(localStorage.getItem('longbox-info') || 'null'); } catch (e) { return null; } })();
+async function infoLoad() {
+  try { const r = await fetch('info.json', { cache: 'no-cache' }); if (!r.ok) return; const tx = await r.text(); if (INFO && tx === localStorage.getItem('longbox-info')) return; INFO = JSON.parse(tx); try { localStorage.setItem('longbox-info', tx); } catch (e) { } const t = U.st[U.st.length - 1]; if (t && (t.k === 'kat' || t.k === 'ser')) { U.keep = 1; render(); } } catch (e) { }
+}
+function infoCard(sid) {
+  const x = INFO && INFO.i && INFO.i[sid]; if (!x) return '';
+  return `<div class="card col info" style="gap:6px;margin-top:16px"><div class="xs b mut">Worum geht's</div><p class="sm" style="margin:0;line-height:1.5">${esc(x.t)}</p><a class="xs mut" href="${esc(x.u)}" target="_blank" rel="noopener">Quelle: Wikipedia (CC BY-SA)</a></div>`;
+}
 async function deLoad() {
   // Vergleich über den Text: deIdx verändert die geladenen Objekte (Varianten zusammengefasst), ein Objektvergleich wäre nie gleich
   if (deLoad.on) return; deLoad.on = 1;
@@ -1405,7 +1444,7 @@ async function deLoad() {
 }
 const deOf = sid => (deIdx().sid[sid] || []);
 // Nur auf Englisch: Server weiß "nicht auf Deutsch" (nde:) und die Liste der deutschen Ausgaben kennt die Reihe nicht
-const enOnly = sid => !!BIX['nde:' + sid] && !deOf(sid).length && !(K.DEI && Object.keys(K.DEI).some(k => k.startsWith(sid + '#')));
+const enOnly = sid => !(SERM[sid] && SERM[sid].pub === 'manga') && !!BIX['nde:' + sid] && !deOf(sid).length && !(K.DEI && Object.keys(K.DEI).some(k => k.startsWith(sid + '#')));
 function deKat(sid) {
   const L = deOf(sid);
   if (L.length) return deSec(L);
@@ -1756,6 +1795,14 @@ function mgGenres() {
 }
 const mgSub = (s, own) => own.has(s.id) ? 'Hast du' : [MGDN[mgOf(s)[0]], mgOf(s)[2] || ''].filter(Boolean).join(' · ');
 const mgTile = (s, own, w = 104) => `<button class="tile${w < 104 ? ' mgt' : ''}" data-a="kat" data-v="${s.id}">${cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, w, Math.round(w * 1.5))}<div class="tn">${esc(s.n)}</div><div class="tr"${own.has(s.id) ? ' style="color:var(--acc);font-weight:700"' : ''}>${esc(mgSub(s, own))}</div></button>`;
+// Kachel mit Verfolgen-Knopf darunter (laufende Reihen)
+const mgFTile = (s, own, w = 104) => `<div class="mgf" style="width:${w >= 104 ? '104px' : 'auto'}">${mgTile(s, own, w)}${s.f.includes('1') ? '' : `<button class="mgfb${folOn(s.id) ? ' on' : ''}" data-a="fol" data-v="${s.id}" aria-pressed="${folOn(s.id)}">${folOn(s.id) ? ico('check', 12) + ' Verfolgt' : 'Verfolgen'}</button>`}</div>`;
+// Verfolgte Manga: nächster angekündigter Band
+function mgNext(s, own) {
+  const x = relList(s.id)[0];
+  const sub = x ? (x.n ? 'Bd. ' + x.n + ' · ' : '') + relWhen(x) : 'Noch kein neuer Band angekündigt';
+  return `<button class="tile" data-a="kat" data-v="${s.id}">${x ? relCov(x, 104, 156) : cov({ t: s.n.replace(/\s*\(.*\)/, ''), pub: s.pub, sid: s.id }, 104, 156)}<div class="tn">${esc(s.n)}</div><div class="tr"${x ? ' style="color:var(--acc);font-weight:700"' : ''}>${esc(sub)}</div></button>`;
+}
 const mgRow = (t, sub, L, own) => L.length ? `<div class="sec"><h2>${esc(t)}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}<div class="hs">${L.map(s => mgTile(s, own)).join('')}</div></div>` : '';
 function mangaHTML() {
   const own = ownSer(), A = mgAll(), d = U.mgd || '', g = U.mgg || '', st = U.mgs || '', o = U.mgo || '';
@@ -1764,10 +1811,17 @@ function mangaHTML() {
   const head = `<div class="xs mut" style="margin-top:10px">${A.length} Manga-Reihen${have ? ' · ' + have + ' hast du' : ''}</div>
   <div class="chips" style="margin-top:12px">${MGD.map(([k, n]) => chip('mgd', k, n, d === k)).join('')}</div>
   <div class="chips" style="margin-top:8px">${chip('mgg', '', 'Alle Genres', !g)}${mgGenres().map(x => chip('mgg', x, x, g === x)).join('')}</div>`;
+  popLoad();
   if (!d && !g && !st && !o) {
-    const by = f => A.filter(f).sort((a, b) => (b.f.includes('k') - a.f.includes('k')) || (mgOf(b)[2] - mgOf(a)[2]));
+    const by = f => A.filter(f).sort((a, b) => (popScore(b.id) - popScore(a.id)) || (b.f.includes('k') - a.f.includes('k')) || (mgOf(b)[2] - mgOf(a)[2]));
     const yr = s => mgOf(s)[2];
+    const mine = A.filter(s => folOn(s.id)), run = A.filter(s => !s.f.includes('1') && yr(s) >= 2012 && !folOn(s.id)).sort((a, b) => yr(b) - yr(a));
+    if (mine.length) setTimeout(relRun, 50);
     return `${head}
+    ${mine.length ? `<div class="sec"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0">Deine Manga</h2><button class="lk" data-a="mgs" data-v="fol">Alle ${mine.length}</button></div><div class="sub">Du verfolgst sie. Neue Bände stehen hier und unter „Kommt bald“.</div><div class="hs">${mine.map(s => mgNext(s, own)).join('')}</div></div>`
+      : `<div class="soft" style="margin-top:14px"><b>Neue Bände nie verpassen</b><p class="sm" style="margin:4px 0 0">Tippe bei einem laufenden Manga auf „Verfolgen“. Sobald ein neuer Band angekündigt ist, siehst du ihn hier und in Entdecken unter „Kommt bald“.</p></div>`}
+    ${mgRow('Beliebt bei Longbox-Nutzern', 'Am häufigsten gemocht und gesammelt', A.filter(s => popScore(s.id) > 0).sort((a, b) => popScore(b.id) - popScore(a.id)).slice(0, 20), own)}
+    ${run.length ? `<div class="sec"><h2>Läuft gerade</h2><div class="sub">Laufende Reihen: verfolgen und keinen Band verpassen</div><div class="hs">${run.slice(0, 40).map(s => mgFTile(s, own)).join('')}</div></div>` : ''}
     ${mgRow('Die großen Klassiker', 'Manga, die man gelesen haben muss', A.filter(s => s.f.includes('k')).sort((a, b) => yr(a) - yr(b)), own)}
     ${mgRow('Aktuell angesagt', 'Seit 2018 gestartet', A.filter(s => yr(s) >= 2018).sort((a, b) => yr(b) - yr(a)), own)}
     ${mgRow('Zum Einsteigen', 'Abgeschlossen, komplett lesbar', by(s => s.f.includes('1') && yr(s) >= 1995).slice(0, 24), own)}
@@ -1775,14 +1829,14 @@ function mangaHTML() {
     ${['Horror', 'Sport', 'Romantik', 'Isekai', 'Sci-Fi', 'Slice of Life'].map(x => mgRow(x, '', by(s => mgOf(s)[1].split(',').includes(x)), own)).join('')}
     <button class="card row" data-a="mgs" data-v="all" style="width:100%;margin-top:16px;gap:12px;text-align:left;border:none;color:inherit"><div class="grow"><div class="b">Alle Manga von A bis Z</div><div class="xs mut">Mit Filter nach Status und Sortierung</div></div>${ico('chev', 16)}</button>`;
   }
-  let L = A.filter(s => (!d || mgOf(s)[0] === d) && (!g || mgOf(s)[1].split(',').includes(g)) && (st !== 'run' || !s.f.includes('1')) && (st !== 'end' || s.f.includes('1')));
-  const cmp = { '': (a, b) => (b.f.includes('k') - a.f.includes('k')) || a.n.localeCompare(b.n, 'de'), az: (a, b) => a.n.localeCompare(b.n, 'de'), neu: (a, b) => mgOf(b)[2] - mgOf(a)[2], alt: (a, b) => mgOf(a)[2] - mgOf(b)[2] };
+  let L = A.filter(s => (!d || mgOf(s)[0] === d) && (!g || mgOf(s)[1].split(',').includes(g)) && (st !== 'run' || !s.f.includes('1')) && (st !== 'end' || s.f.includes('1')) && (st !== 'fol' || folOn(s.id)));
+  const cmp = { '': (a, b) => (popScore(b.id) - popScore(a.id)) || (b.f.includes('k') - a.f.includes('k')) || a.n.localeCompare(b.n, 'de'), az: (a, b) => a.n.localeCompare(b.n, 'de'), neu: (a, b) => mgOf(b)[2] - mgOf(a)[2], alt: (a, b) => mgOf(a)[2] - mgOf(b)[2] };
   L.sort(cmp[o] || cmp['']);
   return `${head}
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${chip('mgs', 'all', 'Alle', st === 'all' || !st)}${chip('mgs', 'run', 'Laufend', st === 'run')}${chip('mgs', 'end', 'Abgeschlossen', st === 'end')}</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${chip('mgs', 'all', 'Alle', st === 'all' || !st)}${chip('mgs', 'run', 'Laufend', st === 'run')}${chip('mgs', 'end', 'Abgeschlossen', st === 'end')}${chip('mgs', 'fol', 'Verfolge ich', st === 'fol')}</div>
   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><span class="xs mut">Sortieren:</span>${chip('mgo', '', 'Beliebt', !o)}${chip('mgo', 'az', 'A bis Z', o === 'az')}${chip('mgo', 'neu', 'Neueste', o === 'neu')}${chip('mgo', 'alt', 'Älteste', o === 'alt')}</div>
   <div class="xs mut" style="margin:12px 0 8px">${L.length} Treffer${d || g || st || o ? ' · <button class="lk" data-a="mgx">Filter zurücksetzen</button>' : ''}</div>
-  ${L.length ? `<div class="mgw">${L.map(s => mgTile(s, own, 88)).join('')}</div>` : '<div class="soft">Keine Manga mit diesen Filtern.</div>'}`;
+  ${L.length ? `<div class="mgw">${L.map(s => mgFTile(s, own, 88)).join('')}</div>` : '<div class="soft">Keine Manga mit diesen Filtern.</div>'}`;
 }
 const MH = {
   mgd(v) { U.mgd = v; render(); }, mgg(v) { U.mgg = v; render(); },
@@ -2594,6 +2648,8 @@ VIEWS.menu = () => `<h1 style="margin:6px 0 14px">Menü</h1>
    <label class="sw"><span><b>Regal-Ansicht</b><br><span class="xs mut">In der Sammlung zwischen Liste und Regal wechseln</span></span><input type="checkbox" data-a2="shelf" ${S.set.shelf ? 'checked' : ''}></label></div>
   <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.k).length} Karten, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
   <div class="card col" style="gap:8px"><h2 style="font-size:18px">Cover und Plakate prüfen</h2><p class="sm mut" style="margin:0">Fehlen Bilder, prüft das, welche Bildquellen dein Gerät erreicht. Mach dann ein Bildschirmfoto.</p>${U.cvt ? `<div class="col sm" style="gap:2px">${U.cvt.map(r => `<div><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join('')}</div>` : ''}<button class="btn w" data-a="cvtest">${U.cvt && U.cvt.run ? 'Prüfe …' : 'Jetzt prüfen'}</button></div>
+  <div class="card col" style="gap:10px"><h2 style="font-size:18px">Longbox weitersagen</h2><p class="sm mut" style="margin:0">Schick Freunden den Link. Sie öffnen ihn in Safari und legen die App über Teilen › Zum Home-Bildschirm ab.</p><div class="xs b" style="user-select:all">${APPURL.replace('https://', '')}</div><button class="btn" data-a="appshare" style="width:100%">App an Freunde schicken</button></div>
+  <div class="card col" style="gap:10px"><h2 style="font-size:18px">Verbesserungen</h2><p class="sm mut" style="margin:0">Wünsche, Ideen oder Fehler direkt an den Entwickler.</p><button class="btn w" data-a="fb" style="width:100%">Verbesserung vorschlagen</button>${CL.adm ? '<button class="btn w" data-a="fba" style="width:100%">Alle Vorschläge ansehen</button>' : ''}</div>
   <button class="lk" data-a="legal">Datenschutz und Impressum</button>
   <p class="xs mut">Longbox · Buchdaten von Deutscher Nationalbibliothek, lobid, Google Books und Open Library. Kartendaten von Scryfall, YGOPRODeck und TCGdex. Filmtermine, Kritiker-Werte (Rotten Tomatoes, Metacritic) und Spiele-Wertungen ohne Gewähr, Stand ${fmtD(K.STAND)}. Sie werden alle zwei Wochen geprüft.</p></div>`;
 VIEWS.legal = () => {
@@ -2608,6 +2664,9 @@ VIEWS.legal = () => {
   <p><b>Cover</b><br>Für Reihen aus dem Katalog sucht Longbox ein Coverbild bei Open Library (Internet Archive), für Filme und Serien ein Plakat bei der englischen Wikipedia, sonst über die iTunes-Suche von Apple, und merkt es sich auf deinem Gerät. Bilder deutscher Ausgaben kommen über die Deutsche Nationalbibliothek und lobid. Spielbilder kommen von Steam. Bei der Suche nach deutschen Comics geht dein Suchbegriff an die Nationalbibliothek. Dabei wird nur der Reihen- bzw. Filmname, der Suchbegriff oder die ISBN übertragen, dazu deine IP-Adresse.</p>
   <p><b>Link einfügen</b><br>Fügst du einen Link ein, liest Longbox zuerst nur die Adresse auf deinem Gerät. Bist du angemeldet und reicht die Adresse nicht, ruft unser Server (Supabase, Frankfurt) die Seite einmal ab und gibt Titel und Bild zurück. Gespeichert wird dabei nichts außer dem, was du in deine Sammlung übernimmst.</p>
   <p><b>Links</b><br>"Als Figur finden" und Suchlinks öffnen Google in einem neuen Fenster. Erst dann gelten die Regeln von Google.</p>
+  <p><b>Verbesserungen vorschlagen</b><br>Schickst du einen Vorschlag, speichern wir den Text, die Art (Wunsch, Idee, Fehler) und den Zeitpunkt in unserer Datenbank (Supabase, Frankfurt), mit Konto auch deine Nutzerkennung und E-Mail-Adresse, damit wir nachfragen können. Nur der Entwickler kann die Vorschläge lesen. Ohne Verbindung wartet der Vorschlag auf deinem Gerät und wird später gesendet.</p>
+  <p><b>Beliebt bei Longbox-Nutzern</b><br>Für die Sortierung "Beliebt" zählt unser Server, wie viele Nutzer eine Reihe besitzen, gut bewerten oder verfolgen. Die App bekommt nur diese Zahlen je Reihe, nie Namen oder Sammlungen, und nur für Reihen mit mindestens drei Nutzern.</p>
+  <p><b>Infotexte</b><br>Die kurzen Texte "Worum geht's" stammen aus der deutschen Wikipedia (Lizenz CC BY-SA) und werden von unserem Server geholt, nicht von deinem Gerät.</p>
   <p><b>Löschen</b><br>Einträge löschst du in der App. Dein ganzes Konto kannst du in armoire unter Konto löschen, das löscht auch die Daten von Longbox.</p>
   <p class="xs mut">Dieser Text ist keine Rechtsberatung.</p></div>`;
 };
@@ -2721,6 +2780,8 @@ const H = {
   },
   wquick(v) {
     const [k, n] = v.split('|'), g = groups()[k], c0 = g.items[0];
+    const i = S.w.findIndex(w => !w.got && (c0.s ? w.s === c0.s : w.sn === g.n) && +w.n === +n);
+    if (i >= 0) { const w0 = S.w.splice(i, 1)[0]; save(); U.undo = () => { S.w.push(w0); save(); }; toast('Band ' + n + ' von der Wunschliste genommen.', 1); U.keep = 1; return render(); }
     S.w.push({ id: uid(), s: c0.s, sn: c0.s ? '' : g.n, pub: g.pub, n: +n, date: '', note: '', at: Date.now() }); save();
     toast('Band ' + n + ' steht auf der Wunschliste. Trag dort den Termin ein.'); U.keep = 1; render();
   },
@@ -2735,7 +2796,10 @@ const H = {
     S.w.push({ id: uid(), s: s ? k : '', sn: s ? '' : folName(k), pub: s ? s.pub : g ? g.pub : 'andere', n: x.n || '', date: x.d && !x.m ? x.d : '', note: [x.v, x.d ? '' : x.y ? 'angekündigt für ' + x.y : '', x.m ? 'erscheint ' + fmtM(x.d) : ''].filter(Boolean).join(', '), at: Date.now() });
     save(); toast('Auf der Wunschliste' + (x.d && !x.m ? ', mit Termin.' : '.')); U.keep = 1; render();
   },
-  wser(v) { const s = SERM[v]; S.w.push({ id: uid(), s: v, pub: s.pub, n: s.f.includes('1') ? '' : 1, date: '', note: '', at: Date.now() }); save(); toast('Auf der Wunschliste.'); U.keep = 1; render(); },
+  wser(v) {
+    const i = S.w.findIndex(w => !w.got && w.s === v);
+    if (i >= 0) { const w0 = S.w.splice(i, 1)[0]; save(); U.undo = () => { S.w.push(w0); save(); }; toast('Von der Wunschliste genommen.', 1); U.keep = 1; return render(); }
+    const s = SERM[v]; S.w.push({ id: uid(), s: v, pub: s.pub, n: s.f.includes('1') ? '' : 1, date: '', note: '', at: Date.now() }); save(); toast('Auf der Wunschliste.'); U.keep = 1; render(); },
   wadd() { U.wf = { id: uid(), s: '', sn: '', n: '', date: '', note: '', link: '' }; go({ k: 'wnew' }); },
   wsave() {
     const f = U.wf; readW();
@@ -3458,6 +3522,7 @@ const KH = {
 };
 Object.assign(H, KH);
 Object.assign(H, MH);
+Object.assign(H, VH);
 Object.assign(H, {
   fk(v) { go({ k: 'fk', id: v }); },
   fkgo(v) { U.st[U.st.length - 1] = { k: 'fk', id: v }; render(); scrollTo(0, 0); },
@@ -3881,6 +3946,94 @@ const CFG = window.LONGBOX_CONFIG || {};
 const MDEF = { uid: '', cur: '', h: {}, mt: {} };
 let M = clone(MDEF);
 let sb = null;
+/* ---------- Beliebt bei allen, Verbesserungen, App teilen (02.01.2027) ---------- */
+// Beliebt: Zählung über alle Nutzer vom Server (longbox_beliebt, nur Reihen mit mind. 3 Nutzern), alle 6 Std. neu
+let POP = (() => { try { return JSON.parse(localStorage.getItem('longbox-pop') || 'null') || { at: 0, m: {} }; } catch (e) { return { at: 0, m: {} }; } })();
+const popScore = id => { const v = POP.m[id]; return v ? v[0] * 2 + v[1] : 0; };
+async function popLoad(force) {
+  if (!sb || !navigator.onLine || (!force && Date.now() - POP.at < 6 * 36e5) || popLoad.on) return; popLoad.on = 1;
+  try {
+    const { data, error } = await sb.rpc('longbox_beliebt'); if (error) throw error;
+    const m = {}; for (const r of data || []) if (r && r.s) m[r.s] = [r.likes | 0, r.have | 0];
+    POP = { at: Date.now(), m }; localStorage.setItem('longbox-pop', JSON.stringify(POP));
+    if (U.tab === 'ent' && U.ev === 'manga' && !U.st.length) { U.keep = 1; render(); }
+  } catch (e) { POP.at = Date.now() - 5 * 36e5; } finally { popLoad.on = 0; }
+}
+// Verbesserungen: erst lokal vormerken, dann senden (auch ohne Konto)
+const FBK = ['Wunsch', 'Idee', 'Fehler'];
+const fbQ = () => { try { return JSON.parse(localStorage.getItem('longbox-fbq') || '[]'); } catch (e) { return []; } };
+async function fbFlush() {
+  if (!sb || !navigator.onLine || fbFlush.on) return; fbFlush.on = 1;
+  try {
+    for (const f of fbQ()) {
+      let error; try { ({ error } = await sb.rpc('longbox_send_feedback', { p_client_id: f.id, p_kind: f.kind, p_text: f.text })); } catch (e) { error = { message: 'offline' }; }
+      if (error) { U.fbe = /function|schema cache|does not exist/i.test(error.message || '') ? 'setup' : 'err'; break; }
+      localStorage.setItem('longbox-fbq', JSON.stringify(fbQ().filter(x => x.id !== f.id))); U.fbe = '';
+    }
+  } finally { fbFlush.on = 0; if ((U.st[U.st.length - 1] || {}).k === 'fb') { U.keep = 1; render(); } }
+}
+VIEWS.fb = () => {
+  const q = fbQ(), k = U.fbk || 'Wunsch';
+  return `<h1 style="margin:6px 0 6px">Verbesserung vorschlagen</h1><div class="xs mut" style="margin-bottom:14px">Was fehlt dir, was nervt, was geht kaputt? Alles landet direkt beim Entwickler.</div>
+  <div class="seg">${FBK.map(x => `<button class="${k === x ? 'on' : ''}" data-a="fbk" data-v="${x}">${x === 'Fehler' ? 'Fehler melden' : x}</button>`).join('')}</div>
+  <textarea class="in" id="fbt" rows="6" maxlength="5000" style="margin-top:12px;height:auto;padding:12px;resize:vertical" placeholder="${k === 'Fehler' ? 'Was ist passiert, und wo in der App?' : 'Deine Idee oder dein Wunsch'}"></textarea>
+  <button class="btn" data-a="fbsend" style="width:100%;margin-top:12px">Senden</button>
+  ${!sb ? '<p class="xs mut" style="margin-top:10px">Senden ist gerade nicht möglich. Dein Vorschlag wird auf dem Gerät gemerkt und später gesendet.</p>' : ''}
+  ${q.length ? `<p class="xs mut" style="margin-top:10px">${q.length === 1 ? 'Ein Vorschlag wartet' : q.length + ' Vorschläge warten'} aufs Senden${navigator.onLine ? '' : ' (du bist offline)'}.${U.fbe === 'setup' ? ' Die Datenbank ist noch nicht eingerichtet.' : ''}</p>` : ''}
+  ${CL.adm ? '<button class="lk" data-a="fba" style="margin-top:16px">Alle Vorschläge ansehen</button>' : ''}`;
+};
+// Admin-Ansicht (nur mit is_admin(), Marvin ist aus armoire eingetragen)
+let FBA = null;
+async function fbaLoad() {
+  FBA = { load: 1, L: FBA && FBA.L || [] }; U.keep = 1; render();
+  let data, error; try { ({ data, error } = await sb.from('longbox_feedback').select('id,created_at,email,kind,text,status').order('created_at', { ascending: false }).limit(500)); } catch (e) { error = { message: 'Keine Verbindung' }; }
+  FBA = error ? { err: /relation|does not exist|schema cache/i.test(error.message || '') ? 'setup' : error.message, L: [] } : { L: data || [] };
+  if ((U.st[U.st.length - 1] || {}).k === 'fba') { U.keep = 1; render(); }
+}
+VIEWS.fba = () => {
+  if (!FBA) { setTimeout(fbaLoad, 0); return '<h1 style="margin:6px 0 14px">Vorschläge</h1><p class="mut">Wird geladen …</p>'; }
+  const f = U.fbf || 'neu', L = FBA.L.filter(x => f === 'alle' || x.status === f), n = FBA.L.filter(x => x.status === 'neu').length;
+  return `<h1 style="margin:6px 0 6px">Vorschläge</h1><div class="xs mut" style="margin-bottom:12px">${FBA.L.length} insgesamt, ${n} neu</div>
+  <div class="seg"><button class="${f === 'neu' ? 'on' : ''}" data-a="fbf" data-v="neu">Neu</button><button class="${f === 'erledigt' ? 'on' : ''}" data-a="fbf" data-v="erledigt">Erledigt</button><button class="${f === 'alle' ? 'on' : ''}" data-a="fbf" data-v="alle">Alle</button></div>
+  ${FBA.err ? `<div class="soft" style="margin-top:14px">${FBA.err === 'setup' ? 'Die Tabelle fehlt noch. Führe supabase/setup.sql einmal im SQL Editor aus (Anleitung SETUP.md, Teil E).' : 'Laden fehlgeschlagen: ' + esc(FBA.err)}</div>` : ''}
+  ${FBA.load ? '<p class="mut">Wird geladen …</p>' : L.length ? L.map(x => `<div class="card col" style="gap:6px;margin-top:10px"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(x.kind)}</b><span class="xs mut">${fmtD(x.created_at.slice(0, 10))}</span></div><div class="sm" style="white-space:pre-wrap">${esc(x.text)}</div><div class="xs mut">${esc(x.email || 'ohne Konto')}</div><div class="row" style="gap:8px;margin-top:4px"><button class="btn w" data-a="fbdone" data-v="${x.id}" style="height:34px;font-size:13px;flex:1">${x.status === 'neu' ? 'Erledigt' : 'Wieder offen'}</button><button class="btn w" data-a="fbdel" data-v="${x.id}" style="height:34px;font-size:13px;flex:1;color:var(--red)">Löschen</button></div></div>`).join('') : '<p class="mut" style="margin-top:14px">Keine Vorschläge.</p>'}
+  <button class="lk" data-a="fbar" style="margin-top:16px">Neu laden</button>`;
+};
+const APPURL = 'https://longbox-app.github.io/';
+const FBH = {
+  fb() { go({ k: 'fb' }); if (sb) fbFlush(); },
+  fbk(v) { const t = (document.getElementById('fbt') || {}).value || ''; U.fbk = v; render(); const e = document.getElementById('fbt'); if (e) e.value = t; },
+  fbsend() {
+    const e = document.getElementById('fbt'), t = (e && e.value || '').trim();
+    if (!t) { toast('Schreib erst etwas hinein.'); return; }
+    localStorage.setItem('longbox-fbq', JSON.stringify([...fbQ(), { id: 'lb-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), kind: U.fbk || 'Wunsch', text: t.slice(0, 5000) }]));
+    e.value = ''; toast('Danke! Dein Vorschlag ist angekommen.'); fbFlush(); U.keep = 1; render();
+  },
+  fba() { FBA = null; go({ k: 'fba' }); },
+  fbf(v) { U.fbf = v; render(); },
+  fbar() { fbaLoad(); },
+  async fbdone(v) {
+    const x = FBA.L.find(y => String(y.id) === v); if (!x) return; const st = x.status === 'neu' ? 'erledigt' : 'neu';
+    const { error } = await sb.from('longbox_feedback').update({ status: st }).eq('id', x.id); if (error) { toast('Ging nicht: ' + error.message); return; }
+    x.status = st; U.keep = 1; render();
+  },
+  async fbdel(v) {
+    if (!confirm('Diesen Vorschlag löschen?')) return;
+    const { error } = await sb.from('longbox_feedback').delete().eq('id', +v); if (error) { toast('Ging nicht: ' + error.message); return; }
+    FBA.L = FBA.L.filter(y => String(y.id) !== v); U.keep = 1; render();
+  },
+  async appshare() {
+    const d = { title: 'Longbox', text: 'Longbox: deine Comics, Manga, Filme und Sammelkarten an einem Ort. Öffne den Link in Safari und tippe auf Teilen › Zum Home-Bildschirm.', url: APPURL };
+    if (navigator.share) { try { await navigator.share(d); } catch (e) { } return; }
+    try { await navigator.clipboard.writeText(APPURL); toast('Link kopiert: ' + APPURL); } catch (e) { prompt('Diesen Link schicken:', APPURL); }
+  },
+};
+Object.assign(H, FBH);
+async function admCheck() {
+  if (!sb || !CL.uid) { CL.adm = false; return; }
+  try { const { data } = await sb.rpc('is_admin'); CL.adm = !!data; if (CL.adm && (U.st[U.st.length - 1] || {}).k === 'menu') { U.keep = 1; render(); } } catch (e) { }
+}
+
 const CL = { st: 'off', uid: '', email: '', msg: '', err: '', step: 'login', busy: 0, again: 0, mode: 'in' };
 function stab(v) {
   if (Array.isArray(v)) return '[' + v.map(stab).join(',') + ']';
@@ -4027,7 +4180,7 @@ async function onSession(sess) {
   }
   CL.uid = id;
   acctR();
-  cSync();
+  cSync(); admCheck(); fbFlush();
 }
 async function cloudInit() {
   if (!CFG.supabaseUrl || !CFG.supabaseKey || !window.supabase) return;
@@ -4041,9 +4194,10 @@ async function cloudInit() {
     });
     const { data } = await sb.auth.getSession();
     await onSession(data.session);
+    popLoad(); fbFlush();
   } catch (e) { console.warn(e); CL.st = 'off'; }
 }
-addEventListener('online', () => CL.uid && cSync());
+addEventListener('online', () => { if (CL.uid) cSync(); fbFlush(); popLoad(); });
 const flush = () => { clearTimeout(saveT); kvSet('state', S).catch(() => {}); };
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => {
@@ -4063,7 +4217,7 @@ addEventListener('scroll', () => { const h = $('header.top'); if (h) h.classList
   try { const s = await kvGet('state'); if (s) S = s; } catch (e) { }
   try { const m = await kvGet('sync'); if (m) M = Object.assign(clone(MDEF), m); } catch (e) { }
   fixS(); render();
-  bixLoad(); neuLoad(); deLoad();
+  bixLoad(); neuLoad(); deLoad(); infoLoad();
   cloudInit();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const had = !!navigator.serviceWorker.controller;

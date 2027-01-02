@@ -37,6 +37,18 @@ GitHub Pages ist für private Repos nur mit einem bezahlten GitHub-Konto möglic
 3. In Longbox oben links auf "···" tippen und mit dem Konto von armoire anmelden.
 
 
+## Teil E: Verbesserungs-Vorschläge und "Beliebt" (neu seit 02.01.2027)
+
+Einmal nötig, damit Vorschläge aus der App bei dir ankommen und "Beliebt" nach allen Nutzern sortiert. Es ist derselbe Ablauf wie in Teil B.
+
+1. In Safari supabase.com öffnen und das Projekt von armoire aufrufen.
+2. Links auf **SQL Editor** tippen.
+3. Auf **New query** tippen.
+4. Den ganzen Inhalt der Datei `supabase/setup.sql` aus dem Repo kopieren und einfügen (die Datei ist neuer als beim letzten Mal).
+5. Auf **Run** tippen. Es sollte "Success" erscheinen. Vorhandene Daten bleiben erhalten.
+
+Danach siehst du in Longbox unter **···** (Menü) den Knopf **Alle Vorschläge ansehen**, weil du in armoire als Admin eingetragen bist. Alle anderen sehen nur **Verbesserung vorschlagen**.
+
 ## Zusatz: Comic-Suche über den Server (Funktion "isbn")
 
 Damit das Scannen sicher Daten findet, fragt Longbox die Buchdatenbanken notfalls über deinen Supabase-Server ab.

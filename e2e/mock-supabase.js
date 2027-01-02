@@ -22,6 +22,8 @@
           gt(c, v) { st.gt = v; return o; }, order() { return o; }, range(a, b) { st.a = a; st.b = b; return o; },
           eq(c, v) { st.eq[c] = v; return o; }, limit(n) { st.b = n - 1; return o; },
           then(res, rej) { return call('select', { uid: q.uid(), ...st }).then(res, rej); } }; return o; },
+        update(set) { return { eq(c, v) { return call('fbupd', { uid: q.uid(), t, id: v, set }); } }; },
+        delete() { return { eq(c, v) { return call('fbdel', { uid: q.uid(), t, id: v }); } }; },
         upsert(rows) { return { select() { return { then(res, rej) { return call('upsert', { uid: q.uid(), rows }).then(res, rej); } }; } }; }
       };
     }

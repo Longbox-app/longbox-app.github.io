@@ -48,7 +48,7 @@ BOOKS.__wpr = { 'Thor (film)': 'Thor (2011 film)' };
   t((await txt()).includes('Neue Bände verfolgen'), 'Reihe: Knopf "Neue Bände verfolgen"');
   await tap('[data-a="fol"]'); await p.waitForTimeout(1200);
   t(await p.evaluate(() => S.set.fol.includes('abs-batman')), 'Reihe wird verfolgt');
-  t(/jhr=2026/.test(BOOKS.__dnblast || ''), 'Nationalbibliothek: nur dieses und nächstes Jahr');
+  t(new RegExp('jhr=' + new Date().getFullYear()).test(BOOKS.__dnblast || ''), 'Nationalbibliothek: nur dieses und nächstes Jahr');
   let s = await txt();
   t(s.includes('Du verfolgst neue Bände') && s.includes('Kommt bald'), 'Reihe zeigt Kommt bald');
   t(s.includes('Band 8') && s.includes('2. Februar 2027') && s.includes('Band 9'), 'deutscher Termin aus dem Katalog: Band 8 am 2. Februar 2027');

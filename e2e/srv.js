@@ -97,6 +97,15 @@ async function serve(ctx, opts = {}) {
     if (DB.offline) return r.abort();
     if (p === 'signup') { if (DB.users[b.email]) return j({ error: { message: 'User already registered' } }); DB.users[b.email] = { pw: b.password, id: 'u-' + Object.keys(DB.users).length, ok: 1 }; return j({}); }
     if (p === 'login') { const u = DB.users[b.email]; if (!u || u.pw !== b.password) return j({ error: { message: 'Invalid login credentials' } }); return j({ session: { user: { id: u.id, email: b.email } } }); }
+    if (p === 'rpc') {
+      (DB.rpcs = DB.rpcs || []).push(b.name);
+      if (b.name === 'longbox_beliebt') return j({ data: DB.pop || [], error: null });
+      if (b.name === 'longbox_send_feedback') { DB.fb = DB.fb || []; if (!DB.fb.some(x => x.client_id === b.args.p_client_id)) DB.fb.push({ id: DB.fb.length + 1, client_id: b.args.p_client_id, kind: b.args.p_kind, text: b.args.p_text, email: b.uid ? 'marvin@test' : null, status: 'neu', created_at: '2027-01-02T10:00:00Z' }); return j({ data: null, error: null }); }
+      if (b.name === 'is_admin') return j({ data: !!b.uid && b.uid === DB.admin, error: null });
+    }
+    if (p === 'select' && b.t === 'longbox_feedback') return j(b.uid && b.uid === DB.admin ? { data: (DB.fb || []).slice().reverse(), error: null } : { data: [], error: null });
+    if (p === 'fbupd') { const x = (DB.fb || []).find(y => y.id === b.id); if (x) Object.assign(x, b.set); return j({ error: null }); }
+    if (p === 'fbdel') { DB.fb = (DB.fb || []).filter(y => y.id !== b.id); return j({ error: null }); }
     if (!b.uid) return j({ data: null, error: { message: 'JWT' } });
     if (DB.fail) return j({ data: null, error: { message: 'permission denied' } });
     if (DB.noTable) return j({ data: null, error: { message: 'relation "public.longbox_records" does not exist' } });
@@ -116,6 +125,7 @@ async function serve(ctx, opts = {}) {
   await ctx.route('**/bilder.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ b: opts.bix || {} }) }));
   await ctx.route('**/neu.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(BOOKS.__neu || { at: '2026-12-14', it: [] }) }));
   await ctx.route('**/de.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(opts.de || { at: '2026-12-14', s: [] }) }));
+  await ctx.route('**/info.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(opts.info || { at: '2026-12-14', v: 1, i: {}, n: {} }) }));
 
   // nach mock.test registriert, damit diese Route Vorrang hat
   // Eigene Server-Abfrage (Edge Function isbn): kommt an DNB und lobid heran, auch wenn der Browser gesperrt ist

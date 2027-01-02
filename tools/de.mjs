@@ -127,6 +127,31 @@ export function run(recs, { dwj = new Set() } = {}) {
   for (const s of out) s.b.sort((a, b) => (a.n || 999) - (b.n || 999) || (a.d < b.d ? -1 : 1));
   return out.sort((a, b) => a.t.localeCompare(b.t, 'de'));
 }
+
+// Manga (02.01.2027, Marvin: deutsche Cover, die meisten Manga gibt es auf Deutsch): je Katalog-Manga eine Titelsuche,
+// nur Manga-Verlage, Reihenname muss genau passen (kein "Perfect Edition", kein Artbook, keine Light Novel)
+export const MGPUB = /carlsen|egmont|tokyopop|kaz[eé]|crunchyroll|altraverse|panini|manga cult|hayabusa|dokico|reprodukt|ehapa|planet manga|schreiber|cross cult|splitter|skinless|loewe|feest|delfinium|j-novel|papertoons|toon|manhwa/i;
+const MGBAD = /\b(light novel|roman|artbook|art book|fanbook|guidebook|databook|anime comic|kochbuch|kalender|postkarten|notizbuch|malbuch|sticker|quiz|official|charakterbuch|character book|the art of)\b/;
+export const mgNames = s => [...new Set([s.n.replace(/\s*\(.*\)/, ''), ...s.al].map(n => norm(n).replace(/^(der|die|das|the) /, '')).filter(n => n.length >= 3))];
+export function runManga(bySid) {
+  const out = [];
+  for (const [sid, recs] of Object.entries(bySid)) {
+    const s = K.SER.find(x => x.id === sid); if (!s) continue;
+    const ns = new Set(mgNames(s)), b = [];
+    for (const r of recs) {
+      if (!r.isbn || b.some(x => x.isbn === r.isbn)) continue;
+      if (!MGPUB.test(r.v || '')) continue;
+      const name = serName(r), nn = norm(name).replace(/^(der|die|das|the) /, '');
+      if (!ns.has(nn) || MGBAD.test(norm(name + ' ' + r.b + ' ' + r.p))) continue;
+      const x = [r.p, r.b].filter(Boolean).join(': ').replace(/\s*[:/;]\s*$/, '');
+      b.push({ n: volNo(r.vol) || volNo(r.a.slice(name.length)) || 0, isbn: r.isbn, d: dateOf(r), x: x.slice(0, 90), v: (r.v || '').replace(/\s*[:;,]\s*$/, '').slice(0, 30) });
+    }
+    if (!b.length) continue;
+    b.sort((a, c) => (a.n || 999) - (c.n || 999) || (a.d < c.d ? -1 : 1));
+    out.push({ k: 'manga ' + sid, t: s.n, p: 'manga', sid, b });
+  }
+  return out;
+}
 if (process.argv[1] && process.argv[1].endsWith('de.mjs')) {
   const now = new Date(), Y = now.getFullYear(), all = [], dwj = new Set();
   const Q = [];
@@ -143,6 +168,22 @@ if (process.argv[1] && process.argv[1].endsWith('de.mjs')) {
     }
   }
   const s = run(all, { dwj });
+  // Manga je Reihe (höchstens 15 Min.)
+  const MDL = Date.now() + 15 * 60e3, bySid = {}; let mq = 0, mr = 0;
+  for (const ms of K.SER.filter(x => x.pub === 'manga')) {
+    if (Date.now() > MDL) { LOG.push('Manga: Zeit abgelaufen nach ' + mq + ' Reihen'); break; }
+    for (const nm of [ms.n.replace(/\s*\(.*\)/, ''), ...ms.al].filter(n => n.length >= 3).slice(0, 2)) {
+      for (let start = 1; start <= 401; start += 100) {
+        const xml = await get('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=MARC21-xml&maximumRecords=100&startRecord=' + start + '&query=' + encodeURIComponent('tit="' + nm.replace(/"/g, '') + '"'));
+        const R = records(xml || ''); (bySid[ms.id] = bySid[ms.id] || []).push(...R); mr += R.length;
+        const tot = +((xml || '').match(/<numberOfRecords>(\d+)<\/numberOfRecords>/) || [])[1] || 0;
+        await sleep(300); if (start + 100 > tot) break;
+      }
+    }
+    mq++;
+  }
+  const mg = runManga(bySid); s.push(...mg);
+  LOG.push('Manga: ' + mq + ' Reihen abgefragt, ' + mr + ' Datensätze, ' + mg.length + ' Reihen auf Deutsch, ' + mg.reduce((a, x) => a + x.b.length, 0) + ' Bände');
   // Zur Kontrolle: Rohdaten einiger Bände (Felder mit Bandzählung), damit man nachbessern kann
   for (const r of all.filter(r => /absolute|spider-man/i.test(r.a)).slice(0, 6)) RAW.push({ isbn: r.isbn, a: r.a, n: r.n, p: r.p, b: r.b, vol: r.vol, ser: r.ser, tags: Object.keys(r.df).join(',') });
   const nb = s.reduce((a, x) => a + x.b.length, 0), nn = s.reduce((a, x) => a + x.b.filter(b => b.n).length, 0);
