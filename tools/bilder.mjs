@@ -352,6 +352,24 @@ const TV = 2; // bei geänderten Suchregeln hochzählen: dann wird alles Unferti
 const TRY = Object.assign({}, (old.v === 3 && old.tv === TV && old.t) || {}), TODAY = new Date().toISOString().slice(0, 10);
 const daysAgo = d => d ? (Date.parse(TODAY) - Date.parse(d)) / 864e5 : 999;
 const done = s => !!B[s.id] && (!!B[s.id + '#1@de'] || !!B['nde:' + s.id]);
+
+// Originalcover der Manga (Japan/Korea) aus der englischen Wikipedia (dort meist das Cover von Band 1 der Originalausgabe),
+// Schlüssel jp:<reihe>. Marvin 02.01.2027: ohne deutsches Cover wahlweise englisch oder japanisch zeigen.
+async function jpCovers() {
+  const L = K.SER.filter(s => s.pub === 'manga' && !B['jp:' + s.id] && daysAgo(TRY['jp:' + s.id]) >= 7);
+  await pool(L, 4, async s => {
+    const ns = new Set(enNames(s).map(norm));
+    for (const name of enNames(s).slice(0, 2)) {
+      const j = await get(WPA + '&generator=search&gsrlimit=6&gsrsearch=' + encodeURIComponent(name + ' manga'));
+      const P = ((j && j.query && j.query.pages) || []).sort((a, b) => a.index - b.index);
+      const hit = P.find(p => p.thumbnail && ns.has(norm(p.title.replace(/\s*\((manga|manhwa|webtoon|comics?)\)$/i, ''))) && /manga|manhwa|webtoon|manhua/i.test(p.description || '') && !/film|video game|character|anime television|tv series|novel series|light novel/i.test(p.description || ''));
+      if (hit) { const u = hit.thumbnail.source; if (await imgOk(u)) { B['jp:' + s.id] = u; break; } }
+      await sleep(300);
+    }
+    TRY['jp:' + s.id] = TODAY;
+  });
+  LOG.push('Originalcover Manga: ' + K.SER.filter(s => s.pub === 'manga' && B['jp:' + s.id]).length + ' von ' + K.SER.filter(s => s.pub === 'manga').length);
+}
 async function comics() {
   await curated();
   fromDe();
@@ -365,6 +383,7 @@ const t0 = T0, sec = () => ((Date.now() - t0) / 1000) | 0;
 await films(); LOG.push('Filme fertig nach ' + sec() + ' s'); console.log(LOG.at(-1));
 await fkFilms(); LOG.push('Filmklassiker fertig nach ' + sec() + ' s'); console.log(LOG.at(-1));
 await games(); LOG.push('Spiele fertig nach ' + sec() + ' s');
+await jpCovers(); LOG.push('Manga-Originalcover fertig nach ' + sec() + ' s'); console.log(LOG.at(-1));
 await comics(); LOG.push('Comics fertig nach ' + sec() + ' s'); console.log(LOG.join('\n'));
 const sorted = Object.fromEntries(Object.entries(B).sort((a, b) => a[0] < b[0] ? -1 : 1));
 // Gesperrte und von Hand als falsch markierte Bilder nie übernehmen

@@ -46,10 +46,10 @@ for (const x of DE.s) if (x.sid === 'abs-superman') for (const b of x.b) if (b.n
   await p.evaluate(() => { U.st = [{ k: 'kat', id: 'chainkata' }]; render(); }); await p.waitForTimeout(300);
   s = await txt();
   t(s.includes('Bisher nur auf Englisch'), 'Hinweis "Bisher nur auf Englisch"');
-  t(await p.locator('.hero .enb').first().innerText().catch(() => '') === 'Englisches Cover', 'großes Cover mit "Englisches Cover" markiert');
+  t(await p.locator('.enb').count() === 0, 'keine EN-Plakette (Marvin)');
   await tap('[data-a="addser"]');
   t(await p.evaluate(() => (Object.values(S.c).find(c => c.s === 'chainkata') || {}).lang === 'en'), 'Habe ich trägt sie als englische Ausgabe ein');
-  t(await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = cov({ t: 'x', sid: 'chainkata' }, 104, 156); return (d.querySelector('.enb') || {}).textContent; }) === 'EN', 'kleines Cover mit "EN" markiert');
+  t(await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = cov({ t: 'x', sid: 'chainkata' }, 104, 156); return !d.querySelector('.enb'); }), 'kleines Cover ohne EN');
   t(await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = cov({ t: 'x', sid: 'abs-superman' }, 104, 156); return !d.querySelector('.enb'); }), 'deutsches Cover ohne EN');
 
   // Entdecken: Liste aller deutschen Ausgaben

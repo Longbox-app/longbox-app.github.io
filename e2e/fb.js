@@ -73,6 +73,12 @@ const { chromium } = require('playwright'); const { serve, DB, URL } = require('
   t(await p.locator('[data-a="fbdone"]').count() === 1, 'Erledigtes verschwindet aus Neu');
   p.once('dialog', d => d.accept()); await p.locator('[data-a="fbdel"]').first().click(); await p.waitForTimeout(300);
   t(DB.fb.length === 1, 'Löschen');
+  // Kein deutsches Cover: englisch oder japanisch (Einstellung)
+  const jp = await p.evaluate(() => { BIX['naruto'] = 'https://x.test/us.jpg'; BIX['jp:naruto'] = 'https://x.test/jp.jpg'; delete BIX['naruto#1@de']; S.set.ed = 'de';
+    const a = bixGet('naruto#1@de'); S.set.cvf = 'jp'; const b = bixGet('naruto#1@de'); delete BIX['naruto']; S.set.cvf = 'en'; const c = bixGet('naruto#1@de'); return [a, b, c].join(' '); });
+  t(jp === 'https://x.test/us.jpg https://x.test/jp.jpg https://x.test/jp.jpg', 'Ersatz-Cover englisch/japanisch: ' + jp);
+  await p.evaluate(() => { U.st = []; go({ k: 'menu' }); }); await p.locator('[data-a="scvf"][data-v="jp"]').click();
+  t(await p.evaluate(() => S.set.cvf) === 'jp', 'Einstellung Original (Japan)');
   for (const w of [320, 390]) { await p.setViewportSize({ width: w, height: 800 }); await p.evaluate(() => { U.st = []; go({ k: 'fb' }); });
     t(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'kein Querscrollen ' + w); }
   t(!errs.length, 'JS-Fehler: ' + errs.join(' | '));

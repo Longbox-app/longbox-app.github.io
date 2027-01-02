@@ -337,7 +337,7 @@ function cov(o, w = 104, h = 156, cls = '') {
   const ck = !o.img && o.sid ? o.sid : '';
   if (ck) o.img = serImg(ck);
   // Deutscher Band, aber nur das US-Cover gefunden: kennzeichnen (Marvin: immer dabeistehen, wenn es die englische Version ist)
-  const en = ck && /@de$/.test(ck) && o.img && !BIX[ck] && !(K.CV || {})[ck] && o.img === BIX[ck.split('#')[0]];
+  const en = false; // Marvin: keine EN-Plakette auf Covern
   // Ersatzkette: eigene Kopie (cv/) zuerst, dann Original, dann weitere Ersatzbilder (o.img2, mit | getrennt)
   if (o.img && BIXM[o.img]) { o.img2 = [o.img].concat(o.img2 ? [o.img2] : []).join('|'); o.img = BIXM[o.img]; }
   else if (o.img && BIXR[o.img]) o.img2 = [BIXR[o.img]].concat(o.img2 ? [o.img2] : []).join('|');
@@ -398,6 +398,7 @@ function scPut(id, u) { const C = scLoad(); C[id] = { u: u || '', t: Date.now() 
 let BIX = {}, BIXR = {}, BIXM = {}; try { BIX = JSON.parse(localStorage.getItem('longbox-bix')) || {}; BIXR = JSON.parse(localStorage.getItem('longbox-bixr')) || {}; } catch (e) { }
 // BIXM: Original-Adresse → eigene Kopie (auch für Bilder, die an eigenen Comics gespeichert sind)
 const bixm = () => { BIXM = {}; for (const k in BIXR) BIXM[BIXR[k]] = k; }; bixm();
+const cvfOf = () => (S && S.set && S.set.cvf) || 'en';
 function bixGet(id) {
   // Von Hand geprüftes Cover (katalog.js CV) geht vor, auch bevor der Server-Lauf es übernommen hat
   const cv = K.CV && K.CV[id];
@@ -409,7 +410,9 @@ function bixGet(id) {
   // Deutscher Band 1 ohne deutsches Cover: lieber das US-Cover zeigen als ein gezeichnetes (Marvin: Cover sind das Wichtigste)
   // Deutscher Band aus der Liste aller deutschen Ausgaben (de.json, Cover vom Server geprüft)
   m = id.match(/^([^#@]+)#(\d+)@de$/); if (m) { try { const A = deOf(m[1]).flatMap(x => x.b), b = A.find(b => b.nn === +m[2] && b.c && !isBad(b.c)) || (m[2] === '1' && !A.some(b => b.n) && A.filter(b => b.c && !isBad(b.c)).sort((a, b) => String(a.d || '9999').localeCompare(String(b.d || '9999')))[0]); if (b) return b.c; } catch (e) { } }
-  m = id.match(/^([^#@]+)#1@de$/); if (m && BIX[m[1]]) return BIX[m[1]];
+  m = id.match(/^([^#@]+)#1@de$/); if (m && cvfOf() === 'jp' && BIX['jp:' + m[1]] && !isBad(BIX['jp:' + m[1]])) return BIX['jp:' + m[1]];
+  if (m && BIX[m[1]]) return BIX[m[1]];
+  if (m && BIX['jp:' + m[1]] && !isBad(BIX['jp:' + m[1]])) return BIX['jp:' + m[1]];
   if (m && K.CV && K.CV[m[1]]) return bixGet(m[1]);
   return '';
 }
@@ -1785,8 +1788,9 @@ function filmSoonRows() {
   }).join('');
 }
 /* ---------- Manga (01.01.2027, Marvin: eigene Manga-Sektion) ---------- */
-const MGD = [['', 'Alle'], ['s', 'Shōnen'], ['se', 'Seinen'], ['sj', 'Shōjo'], ['j', 'Josei'], ['k', 'Kinder']];
-const MGDN = { s: 'Shōnen', se: 'Seinen', sj: 'Shōjo', j: 'Josei', k: 'Kinder' };
+// Zielgruppen auf Deutsch (Marvin: "Seinen, was soll das sein?"); die japanischen Begriffe stehen nur noch in der Erklärung
+const MGD = [['', 'Alle'], ['s', 'Action und Abenteuer'], ['se', 'Für Erwachsene'], ['sj', 'Romantik und Gefühle'], ['j', 'Liebe und Alltag'], ['k', 'Für Kinder']];
+const MGDN = { s: 'Action und Abenteuer', se: 'Für Erwachsene', sj: 'Romantik und Gefühle', j: 'Liebe und Alltag', k: 'Für Kinder' };
 const mgOf = s => (K.MG || {})[s.id] || ['', '', 0];
 const mgAll = () => K.SER.filter(s => s.pub === 'manga');
 function mgGenres() {
@@ -1825,7 +1829,7 @@ function mangaHTML() {
     ${mgRow('Die großen Klassiker', 'Manga, die man gelesen haben muss', A.filter(s => s.f.includes('k')).sort((a, b) => yr(a) - yr(b)), own)}
     ${mgRow('Aktuell angesagt', 'Seit 2018 gestartet', A.filter(s => yr(s) >= 2018).sort((a, b) => yr(b) - yr(a)), own)}
     ${mgRow('Zum Einsteigen', 'Abgeschlossen, komplett lesbar', by(s => s.f.includes('1') && yr(s) >= 1995).slice(0, 24), own)}
-    ${MGD.slice(1).map(([k, n]) => mgRow(n, { s: 'Für Jugendliche, viel Action und Abenteuer', se: 'Für Erwachsene, oft düsterer und komplexer', sj: 'Für junge Leserinnen, Gefühle und Romantik', j: 'Für erwachsene Frauen, Alltag und Beziehungen', k: 'Für Kinder und die ganze Familie' }[k], by(s => mgOf(s)[0] === k), own)).join('')}
+    ${MGD.slice(1).map(([k, n]) => mgRow(n, { s: 'Kämpfe, Freundschaft und große Ziele, ab etwa 12 (in Japan "Shōnen")', se: 'Düsterer, härter und komplexer, ab etwa 16 (in Japan "Seinen")', sj: 'Erste Liebe, Freundschaft und Gefühle, ab etwa 12 (in Japan "Shōjo")', j: 'Beziehungen und Alltag von Erwachsenen (in Japan "Josei")', k: 'Für Kinder und die ganze Familie' }[k], by(s => mgOf(s)[0] === k), own)).join('')}
     ${['Horror', 'Sport', 'Romantik', 'Isekai', 'Sci-Fi', 'Slice of Life'].map(x => mgRow(x, '', by(s => mgOf(s)[1].split(',').includes(x)), own)).join('')}
     <button class="card row" data-a="mgs" data-v="all" style="width:100%;margin-top:16px;gap:12px;text-align:left;border:none;color:inherit"><div class="grow"><div class="b">Alle Manga von A bis Z</div><div class="xs mut">Mit Filter nach Status und Sortierung</div></div>${ico('chev', 16)}</button>`;
   }
@@ -2645,6 +2649,7 @@ VIEWS.menu = () => `<h1 style="margin:6px 0 14px">Menü</h1>
   <div class="card col" style="gap:4px"><h2 style="font-size:18px">Einstellungen</h2>
    <div style="padding:6px 0 10px"><b>Aussehen</b><div class="seg" style="margin-top:8px"><button class="${thOf() === 'd' ? 'on' : ''}" data-a="sth" data-v="d">Dunkel</button><button class="${thOf() === 'l' ? 'on' : ''}" data-a="sth" data-v="l">Hell</button></div></div>
    <div style="padding:6px 0 10px"><b>Welche Ausgaben sammelst du?</b><div class="xs mut" style="margin:2px 0 8px">Danach richten sich Cover, Bandnummern und „Kommt bald“. Deutsche Bände fassen oft mehrere US-Hefte zusammen.</div><div class="seg"><button class="${edDe() ? 'on' : ''}" data-a="sed" data-v="de">Deutsche Ausgaben</button><button class="${edDe() ? '' : 'on'}" data-a="sed" data-v="en">Englische (US)</button></div></div>
+   <div style="padding:6px 0 10px"><b>Kein deutsches Cover gefunden?</b><div class="xs mut" style="margin:2px 0 8px">Dann zeigt Longbox stattdessen dieses Cover. Das Original gibt es nur bei Manga, sonst bleibt es beim englischen.</div><div class="seg"><button class="${cvfOf() === 'en' ? 'on' : ''}" data-a="scvf" data-v="en">Englisches Cover</button><button class="${cvfOf() === 'jp' ? 'on' : ''}" data-a="scvf" data-v="jp">Original (Japan)</button></div></div>
    <label class="sw"><span><b>Regal-Ansicht</b><br><span class="xs mut">In der Sammlung zwischen Liste und Regal wechseln</span></span><input type="checkbox" data-a2="shelf" ${S.set.shelf ? 'checked' : ''}></label></div>
   <div class="card col"><h2 style="font-size:18px">Deine Daten</h2><p class="sm mut" style="margin:0">${Object.keys(S.c).length} Comics, ${Object.values(S.k).length} Karten, ${Object.values(S.m).filter(m => m.st).length} Filme und Serien, ${S.w.filter(w => !w.got).length} Wünsche.</p><button class="btn w" data-a="exp">Daten herunterladen</button></div>
   <div class="card col" style="gap:8px"><h2 style="font-size:18px">Cover und Plakate prüfen</h2><p class="sm mut" style="margin:0">Fehlen Bilder, prüft das, welche Bildquellen dein Gerät erreicht. Mach dann ein Bildschirmfoto.</p>${U.cvt ? `<div class="col sm" style="gap:2px">${U.cvt.map(r => `<div><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join('')}</div>` : ''}<button class="btn w" data-a="cvtest">${U.cvt && U.cvt.run ? 'Prüfe …' : 'Jetzt prüfen'}</button></div>
@@ -2707,6 +2712,7 @@ const H = {
   },
   pub(v) { U.pub = v; render(); },
   sth(v) { S.set.th = v; save(); thApply(); U.keep = 1; render(); },
+  scvf(v) { S.set.cvf = v; save(); toast(v === 'jp' ? 'Ohne deutsches Cover: Originalcover aus Japan (bei Manga).' : 'Ohne deutsches Cover: englisches Cover.'); U.keep = 1; render(); },
   sed(v) { S.set.ed = v; save(); toast(v === 'en' ? 'Englische Ausgaben: Cover und Termine aus den USA.' : 'Deutsche Ausgaben: Cover und Termine der deutschen Bände.'); U.keep = 1; render(); },
   sview(v) { S.set.view = v; save(); render(); },
   ser(v) { go({ k: 'ser', id: v }); },

@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const { serve, URL } = require('./sr
   t(await p.evaluate(() => K.SER.filter(s => s.pub === 'manga').length) > 250, 'über 250 Manga');
   await p.evaluate(() => H.tab('ent')); await p.locator('[data-a="ev"][data-v="manga"]').click(); await p.waitForTimeout(200);
   t(await p.locator('.sec h2', { hasText: 'Die großen Klassiker' }).count() === 1, 'Klassiker-Reihe');
-  t(await p.locator('.sec h2', { hasText: 'Seinen' }).count() === 1, 'Seinen-Reihe');
+  t(await p.locator('.sec h2', { hasText: 'Für Erwachsene' }).count() === 1, 'Reihe Für Erwachsene');
   await p.locator('[data-a="mgd"][data-v="sj"]').click();
   const n1 = await p.locator('.mgw .tile').count(); t(n1 > 10, 'Shōjo-Raster ' + n1);
   await p.locator('[data-a="mgg"][data-v="Romantik"]').click();
