@@ -1,8 +1,8 @@
 
-added 6 packages in 2s
+added 6 packages in 1s
 
 3 packages are looking for funding
   run `npm fund` for details
 
-Platzhalter entfernt (11): ancient-magus#21@de baki#2@de great-teacher#11@de great-teacher#12@de gundam-origin#10@de heavenly-delusion#13@de ichi-killer#6@de kingdom-hara#12@de mushoku#12@de mushoku#2@de mushoku#5@de
-Gespiegelt: 2020 neu, 3768 vorhanden, 0 nicht ladbar, 12 gelöscht
+Platzhalter entfernt (67): akira#11@de akira#12@de akira#15@de akira#16@de alita#14@de alita#15@de alita#17@de alita#18@de alita#19@de alita#210@de alita#211@de ayashimon#1@de ayashimon#2@de beastars#18@de beastars#19@de blue-exorcist#28@de blue-lock#10@de blue-lock#11@de blue-lock#12@de crying-freeman#11@de crying-freeman#13@de crying-freeman#14@de crying-freeman#15@de crying-freeman#16@de crying-freeman#17@de crying-freeman#211@de crying-freeman#19@de crying-freeman#215@de crying-freeman#216@de crying-freeman#217@de dandadan#3@de dandadan#4@de dandadan#5@de demon-slayer#32@de dragon-head#17@de dragon-head#18@de dragon-head#19@de dragon-head#210@de fairy-tail#7@de gantz#4@de great-teacher#210@de great-teacher#224@de haikyu#30@de hellsing#4@de honey-lemon#13@de jujutsu#20@de jujutsu#21@de jujutsu#22@de kaiju-8#4@de kaiju-8#5@de kaiju-8#6@de kill-blue#7@de one-punch#26@de parasyte#3@de rurouni#1@de rurouni#5@de rurouni#6@de sailor-moon#2@de sailor-moon#3@de sailor-moon#4@de sailor-moon#5@de seraph#27@de shy-manga#13@de shy-manga#15@de shy-manga#14@de slam-dunk#15@de slam-dunk#18@de
+Gespiegelt: 3524 neu, 4755 vorhanden, 0 nicht ladbar, 1119 gelöscht

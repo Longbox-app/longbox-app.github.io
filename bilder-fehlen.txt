@@ -1,68 +1,100 @@
-Filme fertig nach 16 s
-Filmklassiker fertig nach 25 s
-Spiele fertig nach 25 s
+Filme fertig nach 15 s
+Filmklassiker fertig nach 23 s
+Spiele fertig nach 23 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
-Aus de.json übernommen: 355 deutsche Cover
-Comic-Reihen zu suchen: 248 (fertig 772, kürzlich ohne Treffer 119)
-Comics fertig nach 1512 s
+Aus de.json übernommen: 4256 deutsche Cover
+Comic-Reihen zu suchen: 130 (fertig 979, kürzlich ohne Treffer 72)
+Comics fertig nach 553 s
 
-Ohne Bild (Stand 2027-01-01):
-a-sign-affection (deutsch Band 1) A Sign of Affection
-after-rain (US) After the Rain
-ao-ashi (US) Ao Ashi
-apothecary (US) Die Tagebücher der Apothekerin
-beelzebub (US) Beelzebub
-billy-bat (deutsch Band 1) Billy Bat
-blade-immortal (deutsch Band 1) Blade of the Immortal
-blue-box (deutsch Band 1) Blue Box
-btooom (deutsch Band 1) Btooom!
-cherry-magic (deutsch Band 1) Cherry Magic!
-dead-dead-demons (US) Dead Dead Demons Dededede Destruction
-dead-dead-demons (deutsch Band 1) Dead Dead Demons Dededede Destruction
-devilman (deutsch Band 1) Devilman
-evangelion (deutsch Band 1) Neon Genesis Evangelion
+Ohne Bild (Stand 2027-01-02):
+abs-catwoman (deutsch Band 1) Absolute Catwoman
+abs-ev (US) Absolute Evil
+abs-ga (deutsch Band 1) Absolute Green Arrow
+abs-justice (US) Absolute Justice
+arrugas (US) Kopf in den Wolken
+asm-wells (deutsch Band 1) Amazing Spider-Man (Zeb Wells)
+avengers-armageddon (US) Avengers: Armageddon
+avengers-mackay (US) Avengers (Jed MacKay)
+avengers-mackay (deutsch Band 1) Avengers (Jed MacKay)
+bewegte-mann (US) Der bewegte Mann
+bm-fraction (deutsch Band 1) Batman (Matt Fraction)
+bm-red-rain (deutsch Band 1) Batman & Dracula: Red Rain
+brutal-dark (US) The Peril of Brutal Dark
+cerebus (US) Cerebus
+clayface-sl (US) Batman: Clayface
+crumb-genesis (US) Genesis
+dd-bendis (deutsch Band 1) Daredevil (Bendis/Maleev)
+dd-phillips (US) Daredevil (Stephanie Phillips)
+death-gaiman (deutsch Band 1) Death: The High Cost of Living
+die-strasse (US) Die Straße
+dire-wolf (US) Dire Wolf
+dracula-tomb (deutsch Band 1) Die Gruft von Dracula
+eleceed (US) Eleceed
+eleceed (deutsch Band 1) Eleceed
+empire-waid (US) Empire
+escape-remender (US) Escape
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
 f:oth-mask Die Maske
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
+fix-foxi (US) Fix und Foxi
 fk:halloween-1978 Halloween – Die Nacht des Grauens
 fk:how-the-grinch-stole-christmas-2000 Der Grinch
 fk:roman-holiday-1953 Ein Herz und eine Krone
 fk:scream-1996 Scream – Schrei!
 fk:the-vvitch-2015 The Witch
 fk:tri-orisky-pro-popelku-1973 Drei Haselnüsse für Aschenbrödel
-golden-kamuy (deutsch Band 1) Golden Kamuy
-golgo13 (deutsch Band 1) Golgo 13
-great-teacher (deutsch Band 1) GTO – Great Teacher Onizuka
-gundam-origin (deutsch Band 1) Mobile Suit Gundam: The Origin
-happiness-oshimi (US) Happiness
-heavenly-delusion (deutsch Band 1) Heavenly Delusion
-hikaru-go (deutsch Band 1) Hikaru no Go
-i-am-hero (deutsch Band 1) I Am a Hero
-junji-hellstar (US) Hellstar Remina
-junji-smashed (US) Junji Ito: Smashed
-lone-gourmet (US) Der Gourmet
-love-hina (deutsch Band 1) Love Hina
-lovely-complex (US) Lovely Complex
-made-abyss (deutsch Band 1) Made in Abyss
-megalo-box (US) Megalo Box
-mieruko (deutsch Band 1) Mieruko-chan
-ode-kirihito (US) Ode an Kirihito
-record-lodoss (US) Record of Lodoss War
-rose-versailles (US) Die Rosen von Versailles
-rose-versailles (deutsch Band 1) Die Rosen von Versailles
-sasaki-miyano (US) Sasaki und Miyano
-seraph (deutsch Band 1) Seraph of the End
-slime (US) Meine Wiedergeburt als Schleim in einer anderen Welt
-sunny-matsumoto (US) Sunny
-sunny-matsumoto (deutsch Band 1) Sunny
-the-walking-man (US) Der spazierende Mann
-tower-god (US) Tower of God
-trigun (deutsch Band 1) Trigun
-wandering-witch (US) Die Reise der Hexe
-x-clamp (US) X/1999
-yu-yu-hakusho (US) Yu Yu Hakusho
-yuru-camp (deutsch Band 1) Laid-Back Camp
+flash-spurrier (US) The Flash (Simon Spurrier)
+flash-spurrier (deutsch Band 1) The Flash (Simon Spurrier)
+flash-waid (deutsch Band 1) The Flash (Mark Waid)
+ga-lemire (deutsch Band 1) Green Arrow (Jeff Lemire)
+ga-percy (deutsch Band 1) Green Arrow (Benjamin Percy)
+godzilla-dominion (US) Godzilla Dominion
+godzilla-marvel (US) Godzilla (Marvel 1977)
+gotg-ewing (deutsch Band 1) Guardians of the Galaxy (Al Ewing)
+hanako-kun (deutsch Band 1) Toilet-Bound Hanako-kun
+hulk-pkj (US) Der unglaubliche Hulk (Phillip Kennedy Johnson)
+im-williamson (US) Iron Man (Joshua Williamson)
+jj-alias26 (US) Jessica Jones: Alias (2026)
+katze-rabbiner (US) Die Katze des Rabbiners
+kleines-arschloch (US) Das kleine Arschloch
+kleist-boxer (US) Der Boxer
+light-brigade (US) The Light Brigade
+lookism (US) Lookism
+marriagetoxin (deutsch Band 1) Marriagetoxin
+maximum-xmen (US) Maximum X-Men
+mid-ff (deutsch Band 1) Midnight Fantastic Four
+mid-spider (deutsch Band 1) Midnight Spider-Man
+mid-xmen (deutsch Band 1) Midnight X-Men
+mind-mgmt (deutsch Band 1) Mind MGMT
+miracleman (deutsch Band 1) Miracleman
+mosaik (US) Mosaik
+mount-hua (US) Return of the Mount Hua Sect
+nailbiter (deutsch Band 1) Nailbiter
+nano-machine (US) Nano Machine
+newburn (deutsch Band 1) Newburn
+nice-house (deutsch Band 1) The Nice House on the Lake
+nice-house-sea (deutsch Band 1) The Nice House by the Sea
+nl-barbara (deutsch Band 1) Barbara Gordon: Breakout
+nl-lobo (deutsch Band 1) Lobo (2026)
+orv (US) Omniscient Reader's Viewpoint
+peter-pan-loisel (US) Peter Pan (Régis Loisel)
+pjoengjang (US) Pjöngjang
+predator-dh (US) Predator: Concrete Jungle
+schneemann (US) Der Schneemann
+sm-son-kalel (deutsch Band 1) Superman: Son of Kal-El
+sm-williamson (deutsch Band 1) Superman (Joshua Williamson)
+spirou (US) Spirou und Fantasio
+teenage-mercenary (US) Teenage Mercenary
+thor-cates (deutsch Band 1) Thor (Donny Cates)
+tmnt-coll (deutsch Band 1) Teenage Mutant Ninja Turtles Splitter Collection
+ult-hawkeye (US) Ultimate Hawkeye
+um-bride (US) Universal Monsters: The Bride of Frankenstein Lives
+um-creature (US) Universal Monsters: Creature from the Black Lagoon Lives!
+um-invisible (US) Universal Monsters: The Invisible Man
+vatermilch (US) Vatermilch
+wind-breaker-kr (US) Wind Breaker (Webtoon)
+xiii (deutsch Band 1) XIII
