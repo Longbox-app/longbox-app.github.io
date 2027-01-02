@@ -1,32 +1,68 @@
-Filme fertig nach 15 s
-Filmklassiker fertig nach 22 s
-Spiele fertig nach 22 s
+Filme fertig nach 16 s
+Filmklassiker fertig nach 25 s
+Spiele fertig nach 25 s
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#5@de 9783741653230
 Von Hand eingetragenes Cover lädt nicht: cap-zdarsky#6@de 9783741653247
 Aus de.json übernommen: 355 deutsche Cover
-Comic-Reihen zu suchen: 56 (fertig 728, kürzlich ohne Treffer 107)
-Comics fertig nach 351 s
+Comic-Reihen zu suchen: 248 (fertig 772, kürzlich ohne Treffer 119)
+Comics fertig nach 1512 s
 
 Ohne Bild (Stand 2027-01-01):
-bm-dark-patterns (deutsch Band 1) Batman: Dark Patterns
-bm-last-halloween (deutsch Band 1) Batman: The Long Halloween – The Last Halloween
-cable-xforce (US) Cable & X-Force
+a-sign-affection (deutsch Band 1) A Sign of Affection
+after-rain (US) After the Rain
+ao-ashi (US) Ao Ashi
+apothecary (US) Die Tagebücher der Apothekerin
+beelzebub (US) Beelzebub
+billy-bat (deutsch Band 1) Billy Bat
+blade-immortal (deutsch Band 1) Blade of the Immortal
+blue-box (deutsch Band 1) Blue Box
+btooom (deutsch Band 1) Btooom!
+cherry-magic (deutsch Band 1) Cherry Magic!
+dead-dead-demons (US) Dead Dead Demons Dededede Destruction
+dead-dead-demons (deutsch Band 1) Dead Dead Demons Dededede Destruction
+devilman (deutsch Band 1) Devilman
+evangelion (deutsch Band 1) Neon Genesis Evangelion
 f:dcu-man-tomorrow Man of Tomorrow
 f:mcu-bp-3 Black Panther 3
 f:mcu-ghost-rider Ghost Rider
 f:mcu-xmen-2028 X-Men
 f:oth-mask Die Maske
 f:tmnt-mm2 Teenage Mutant Ninja Turtles: Mutant Mayhem 2
-fall-of-x (US) Fall of X
 fk:halloween-1978 Halloween – Die Nacht des Grauens
 fk:how-the-grinch-stole-christmas-2000 Der Grinch
 fk:roman-holiday-1953 Ein Herz und eine Krone
 fk:scream-1996 Scream – Schrei!
 fk:the-vvitch-2015 The Witch
 fk:tri-orisky-pro-popelku-1973 Drei Haselnüsse für Aschenbrödel
-inferno-hickman (US) Inferno (Hickman)
-luke-cage-azz (US) Luke Cage (Azzarello)
-new-gods-king (deutsch Band 1) New Gods (Ram V)
-nova-abnett (US) Nova (Abnett/Lanning)
-spectacular-spidermen (deutsch Band 1) Spectacular Spider-Men
-storm-ayala (US) Storm (Murewa Ayodele)
+golden-kamuy (deutsch Band 1) Golden Kamuy
+golgo13 (deutsch Band 1) Golgo 13
+great-teacher (deutsch Band 1) GTO – Great Teacher Onizuka
+gundam-origin (deutsch Band 1) Mobile Suit Gundam: The Origin
+happiness-oshimi (US) Happiness
+heavenly-delusion (deutsch Band 1) Heavenly Delusion
+hikaru-go (deutsch Band 1) Hikaru no Go
+i-am-hero (deutsch Band 1) I Am a Hero
+junji-hellstar (US) Hellstar Remina
+junji-smashed (US) Junji Ito: Smashed
+lone-gourmet (US) Der Gourmet
+love-hina (deutsch Band 1) Love Hina
+lovely-complex (US) Lovely Complex
+made-abyss (deutsch Band 1) Made in Abyss
+megalo-box (US) Megalo Box
+mieruko (deutsch Band 1) Mieruko-chan
+ode-kirihito (US) Ode an Kirihito
+record-lodoss (US) Record of Lodoss War
+rose-versailles (US) Die Rosen von Versailles
+rose-versailles (deutsch Band 1) Die Rosen von Versailles
+sasaki-miyano (US) Sasaki und Miyano
+seraph (deutsch Band 1) Seraph of the End
+slime (US) Meine Wiedergeburt als Schleim in einer anderen Welt
+sunny-matsumoto (US) Sunny
+sunny-matsumoto (deutsch Band 1) Sunny
+the-walking-man (US) Der spazierende Mann
+tower-god (US) Tower of God
+trigun (deutsch Band 1) Trigun
+wandering-witch (US) Die Reise der Hexe
+x-clamp (US) X/1999
+yu-yu-hakusho (US) Yu Yu Hakusho
+yuru-camp (deutsch Band 1) Laid-Back Camp
