@@ -24,7 +24,7 @@ BOOKS.__wpr = { 'Thor (film)': 'Thor (2011 film)' };
   t(BOOKS.__wpq - (BOOKS.__wpsn || 0) <= 7, 'alle Filme mit höchstens 7 Sammel-Abfragen (' + (BOOKS.__wpq - (BOOKS.__wpsn || 0)) + ')');
   t(await p.evaluate(w => serImg('f:mcu-thor') === w, W2), 'Weiterleitung (Thor (film) → Thor (2011 film)) aufgelöst');
   t(await p.evaluate(() => Object.keys(WPT).every(id => FILMM[id])), 'alle Wikipedia-Titel gehören zu Filmen im Katalog');
-  t(await p.evaluate(() => K.FILM.filter(f => !WPT[f.id]).map(f => f.id).every(id => /2028|ghost-rider|bp-3|dd-ba-3/.test(id) || id === 'mcu-xmen-2028')), 'fast alle Filme haben einen Wikipedia-Titel');
+  t(await p.evaluate(() => K.FILM.filter(f => !WPT[f.id]).map(f => f.id).every(id => /2028|ghost-rider|bp-3|dd-ba-3|^ani-/.test(id) || id === 'mcu-xmen-2028')), 'fast alle Filme haben einen Wikipedia-Titel');
   // neuer Film ohne Eintrag: Suche, Beschreibung muss passen
   BOOKS.__wps = [{ title: 'Neuer Film', description: '2019 American film', thumbnail: { source: 'https://upload.wikimedia.org/x/alt.jpg' } }, { title: 'Neuer Film (2027 film)', description: 'Upcoming 2027 American superhero film', thumbnail: { source: W3 } }];
   t(await p.evaluate(async w => (await wpFind({ id: 'x-neu', n: 'Neuer Film', d: '2027-05-01', t: 'f' })) === w, W3), 'neuer Film: Suche nimmt den Treffer mit passendem Jahr');

@@ -80,7 +80,7 @@ const DE = JSON.parse(fs.readFileSync(__dirname + '/../de.json', 'utf8'));
   t(s.includes('30 Days of Night') && !s.includes('Heartstopper'), 'Genre Horror filtert');
   await p.locator('button[data-a="fg"][data-v=""]').click(); await p.waitForTimeout(200);
   s = await txt();
-  t(['Road to Perdition', 'Akira', 'Snowpiercer', 'Men in Black', 'Sweet Tooth'].every(x => s.includes(x)), 'neue Comic-Verfilmungen in Andere');
+  t(['Road to Perdition', 'Snowpiercer', 'Men in Black', 'Sweet Tooth'].every(x => s.includes(x)), 'neue Comic-Verfilmungen in Andere');
   await p.evaluate(() => { U.st = [{ k: 'fl', id: 'gz-minus' }]; render(); }); await p.waitForTimeout(300);
   t((await txt()).includes('Half-Century War'), 'Godzilla-Film zeigt neue Comic-Vorlage');
   for (const w of [320, 390]) { await p.setViewportSize({ width: w, height: 800 }); await p.evaluate(() => { U.st = [{ k: 'au' }]; render(); }); await p.waitForTimeout(200); t(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'kein Querscrollen bei ' + w); }

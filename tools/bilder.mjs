@@ -103,10 +103,12 @@ async function films() {
     let u = WPT[f.id] ? wp[WPT[f.id]] : '';
     if (!u && WPT[f.id]) u = await wpSum(WPT[f.id]);
     if (!u) {
-      const q = (FEN[f.id] || f.n.replace(/\s*\(.*\)/, '')) + (serie ? ' TV series' : ' ' + y + ' film');
+      const ani = /^anime/.test(f.u), nm = FEN[f.id] || f.n.replace(/\s*\(.*\)/, '');
+      const q = nm + (ani ? (serie ? ' anime television series' : ' ' + y + ' anime film') : serie ? ' TV series' : ' ' + y + ' film');
       const j = await get(WPA + '&generator=search&gsrlimit=6&gsrsearch=' + encodeURIComponent(q));
       const P = ((j && j.query && j.query.pages) || []).sort((a, b) => a.index - b.index);
-      const hit = P.find(p => p.thumbnail && (serie ? /series|miniseries|show/i : new RegExp('\\b' + y + '\\b.*film|film.*\\b' + y + '\\b', 'i')).test(p.description || ''));
+      const w0 = norm(nm).split(' ')[0];
+      const hit = P.find(p => p.thumbnail && (serie ? /series|miniseries|show/i : new RegExp('\\b' + y + '\\b.*film|film.*\\b' + y + '\\b', 'i')).test(p.description || '') && (!ani || (/anime|animated|animation/i.test(p.description || '') && norm(p.title).startsWith(w0))));
       if (hit) u = hit.thumbnail.source;
     }
     if (!u) {
